@@ -260,12 +260,19 @@ def capture_looped_replay_basis(
 
     pred = target_module_pred or _default_pred
 
+    eigh_device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
+
     def _make_hook(param_key: str):
         def _hook(_mod: nn.Module, inputs: tuple[torch.Tensor, ...]) -> None:
             if not inputs or not isinstance(inputs[0], torch.Tensor):
                 return
-            x = inputs[0].detach().reshape(-1, inputs[0].shape[-1]).to(dtype=torch.float64, device="cpu")
-            gram_batch = x.T @ x
+            x_raw = inputs[0].detach().reshape(-1, inputs[0].shape[-1])
+            if x_raw.is_cuda:
+                xf = x_raw.to(dtype=torch.float32)
+                gram_batch = (xf.T @ xf).to(dtype=torch.float64, device="cpu")
+            else:
+                xd = x_raw.to(dtype=torch.float64, device="cpu")
+                gram_batch = xd.T @ xd
             if param_key not in grams:
                 grams[param_key] = gram_batch
                 pass_counts[param_key] = 1
@@ -293,7 +300,7 @@ def capture_looped_replay_basis(
 
     bases: dict[str, torch.Tensor] = {}
     for param_key, gram in grams.items():
-        eigvals, eigvecs = torch.linalg.eigh(gram)
+        eigvals, eigvecs = torch.linalg.eigh(gram.to(device=eigh_device))
         eigvals = eigvals.flip(0).clamp_min(0.0)
         eigvecs = eigvecs.flip(1)
         total = eigvals.sum()
@@ -302,7 +309,7 @@ def capture_looped_replay_basis(
         cum = torch.cumsum(eigvals, dim=0) / total
         k_energy = int((cum < energy_threshold).sum().item()) + 1
         k = min(max_rank, k_energy, eigvecs.shape[1])
-        bases[param_key] = eigvecs[:, :k].to(dtype=torch.float32).contiguous()
+        bases[param_key] = eigvecs[:, :k].to(dtype=torch.float32, device="cpu").contiguous()
 
     if is_global_main_process():
         max_passes = max(pass_counts.values(), default=0)
