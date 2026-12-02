@@ -17,7 +17,9 @@ CUSTOM_NAMES = tuple(NAMED_OPTIMIZER_BUILDERS)
 
 def test_the_registry_holds_the_optimizers_the_configs_name():
     """A registry entry lost from ``NAMED_OPTIMIZER_BUILDERS`` would make the loops below pass vacuously."""
-    assert set(CUSTOM_NAMES) == {"muon", "flash_adamw"}, f"custom-optimizer registry changed: {CUSTOM_NAMES}"
+    assert set(CUSTOM_NAMES) == {"muon", "flash_adamw", "nullspace_echelon"}, (
+        f"custom-optimizer registry changed: {CUSTOM_NAMES}"
+    )
 
 
 def test_call_returns_genuine_member():

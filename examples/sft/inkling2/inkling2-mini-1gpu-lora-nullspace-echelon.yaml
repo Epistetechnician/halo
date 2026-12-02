@@ -1,0 +1,47 @@
+# Inkling-2-Mini (24 layers, layers 6-17 looped three times) — Continual LoRA SFT on 1 GPU with NullSpaceEchelon.
+# Launch:
+#   HALO_ECHELON_RANK=16 HALO_ECHELON_NULLSPACE_PATH=/path/to/replay_q.pt \
+#     CUDA_VISIBLE_DEVICES=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+#     python scripts/training/sft.py examples/sft/inkling2/inkling2-mini-1gpu-lora-nullspace-echelon.yaml
+
+# --- Model ---
+model_name_or_path: thinkingmachines/Inkling-2-Mini
+pad_token: "<|endoftext|>"
+moe_balancing: none
+
+# --- LoRA (r=16 on language_model attention; frozen experts) ---
+use_peft: true
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|relative_position_bias|o_proj)\.linear'
+
+# --- Dataset ---
+dataset:
+- HuggingFaceH4/ultrachat_200k@train_sft
+conversation_field: messages
+assistant_message_template: "<|message_model|>"
+test_size: 0.01
+dataset_num_proc: 16
+
+# --- Sequence ---
+packing: true
+max_length: 8192
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 16
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+
+# --- Optimizer & LR ---
+optim: nullspace_echelon
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 16
+num_train_epochs: 1.0
+report_to: none
+
+# --- Checkpointing & eval ---
+output_dir: /tmp/halo-inkling2-mini-nullspace-echelon
+save_total_limit: 2
+eval_strategy: steps
+eval_steps: 500
+logging_steps: 1
