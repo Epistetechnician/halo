@@ -1,6 +1,8 @@
-# Inkling-2-Mini (24 layers, layers 6-17 looped three times) — Continual LoRA SFT on 1 GPU with NullSpaceEchelon.
-# Launch:
-#   HALO_ECHELON_RANK=16 HALO_ECHELON_NULLSPACE_PATH=/path/to/replay_q.pt \
+# Inkling-2-Mini — NullSpaceEchelon LoRA for continual compositional text-to-SQL post-training on one GPU.
+# First capture replay bases after the same PEFT injection:
+#   python -m competition.text_to_sql.capture_replay_basis --output /tmp/replay_q.pt
+# Then launch:
+#   HALO_ECHELON_RANK=16 HALO_ECHELON_NULLSPACE_PATH=/tmp/replay_q.pt \
 #     CUDA_VISIBLE_DEVICES=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
 #     python scripts/training/sft.py examples/sft/inkling2/inkling2-mini-1gpu-lora-nullspace-echelon.yaml
 
@@ -14,12 +16,11 @@ use_peft: true
 lora_dropout: 0.0
 lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|relative_position_bias|o_proj)\.linear'
 
-# --- Dataset ---
+# --- Dataset (the eval split is deliberately not re-split; Halo maps it to test) ---
 dataset:
-- HuggingFaceH4/ultrachat_200k@train_sft
+- Epistetechnician/halo-compositional-sqlite
 conversation_field: messages
 assistant_message_template: "<|message_model|>"
-test_size: 0.01
 dataset_num_proc: 16
 
 # --- Sequence ---
@@ -33,15 +34,16 @@ gradient_checkpointing_kwargs:
 
 # --- Optimizer & LR ---
 optim: nullspace_echelon
-learning_rate: 1.5e-03
+learning_rate: 1.0e-04
+weight_decay: 0.0
 lr_scheduler_type: cosine
 warmup_steps: 16
 num_train_epochs: 1.0
 report_to: none
 
 # --- Checkpointing & eval ---
-output_dir: /tmp/halo-inkling2-mini-nullspace-echelon
+output_dir: /tmp/halo-inkling2-mini-nullspace-echelon-compositional-sql
 save_total_limit: 2
 eval_strategy: steps
-eval_steps: 500
+eval_steps: 100
 logging_steps: 1

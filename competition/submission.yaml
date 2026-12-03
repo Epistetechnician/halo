@@ -28,13 +28,13 @@ track: "ft-inkling"
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: ["modal", "baseten", "nebius", "openrouter", "firecrawl", "lovable", "white-circle"]
+partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Halo-Playbox: Zero-forgetting continual post-training for Inkling-2-Mini via NullSpaceEchelon & attested kernel verification"
+title: "Continual compositional text-to-SQL post-training of Inkling-2-Mini with NullSpaceEchelon LoRA"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "Post-train Inkling-2-Mini on a synthetic compositional SQLite text-to-SQL benchmark with ordinary LoRA as the control and NullSpaceEchelon LoRA as the continual-learning method. The evaluation executes generated SQL on heldout database instances, schema variants, and query families, then tracks valid-SQL rate and a small general-retention probe. All result numbers remain empty until measured."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -68,8 +68,8 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
+  metric: "heldout compositional SQL execution accuracy"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "accuracy"
   baseline: null    # headline number WITHOUT your change (base commit, or the base model)
   value: null       # the same WITH it
   repeats: null     # how many times you measured each side. At least 3.
@@ -104,13 +104,13 @@ optimization:
 finetune:
   checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
+  recipe: "examples/sft/inkling2/inkling2-mini-1gpu-lora-nullspace-echelon.yaml"            # path of the Halo config you trained with
+  command: "HALO_ECHELON_RANK=16 HALO_ECHELON_NULLSPACE_PATH=/tmp/replay_q.pt python scripts/training/sft.py examples/sft/inkling2/inkling2-mini-1gpu-lora-nullspace-echelon.yaml"           # the training command you ran. Its seed goes in result.seed.
+  dataset: "Epistetechnician/halo-compositional-sqlite"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "competition/text_to_sql/generate_benchmark.py"      # path of the code that generated it
   generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  eval_command: "python -m competition.text_to_sql.evaluate_sql --dataset Epistetechnician/halo-compositional-sqlite --output /tmp/halo-sql-eval.json"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "Epistetechnician/halo-compositional-sqlite"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -156,9 +156,9 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
 artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
+agents: [{name: "Devin", model: "Devin by Cognition AI"}]          # coding agents used: - {name: "Claude Code", model: "..."}
 notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+limitations: "Work in progress: no training or evaluation numbers have been measured yet. The synthetic schemas vary in surface columns but share one core commerce schema; results may not transfer to arbitrary databases or natural text-to-SQL benchmarks."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

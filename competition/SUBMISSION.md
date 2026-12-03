@@ -9,18 +9,17 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: `thinkingmachines/Inkling-2-Mini`
 - Category (optimization tracks): n/a
 - Reference row (optimization tracks): n/a
-- Best-use tracks: `modal`, `baseten`, `nebius`, `openrouter`, `firecrawl`, `lovable`, `white-circle`
+- Best-use tracks: none currently claimed
 - Team lead: `@Epistetechnician`
 - Branch of the public fork that holds the final code: `work`
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+The submission post-trains Inkling-2-Mini on a synthetic compositional SQLite text-to-SQL benchmark. `competition/text_to_sql/generate_benchmark.py` creates deterministic training and evaluation rows with disjoint query families, database instances, and schema variants; `competition/text_to_sql/evaluate_sql.py` scores execution accuracy rather than string match. The control recipe is ordinary attention LoRA in `examples/sft/inkling2/inkling2-mini-1gpu-lora-compositional-sql.yaml`. The method recipe uses the same data and hyperparameters with NullSpaceEchelon in `examples/sft/inkling2/inkling2-mini-1gpu-lora-nullspace-echelon.yaml`, with replay bases captured after PEFT injection. No result is claimed yet because no training or evaluation run has completed.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+Not measured yet. The manifest leaves every result number empty rather than estimating one.
 
 ## How to reproduce
 
@@ -36,7 +35,7 @@ count, model, sequence length, batch size, seed, repeats. Then one line per meas
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+The benchmark uses one core commerce schema with surface-column variants, so it does not establish arbitrary-schema text-to-SQL ability. The retention probe is small and is a regression check, not a broad capability benchmark. Training throughput, final accuracy, replay drift, and checkpoint quality are not yet measured.
 
 ## Acknowledgment
 
