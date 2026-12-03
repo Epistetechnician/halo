@@ -34,7 +34,7 @@ learning_rate: 1.0e-04
 weight_decay: 0.0
 lr_scheduler_type: cosine
 warmup_steps: 16
-num_train_epochs: 1.0
+num_train_epochs: 2.0
 report_to: none
 
 # --- Checkpointing & eval ---
