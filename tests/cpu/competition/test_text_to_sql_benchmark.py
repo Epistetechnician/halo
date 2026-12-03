@@ -3,8 +3,13 @@
 import json
 import sqlite3
 
+import torch
+from peft import LoraConfig, get_peft_model
+from transformers import GPT2Config, GPT2LMHeadModel
+
 from competition.text_to_sql.evaluate_sql import execute_pair, extract_sql, rows_match
 from competition.text_to_sql.generate_benchmark import build_database, generate_benchmark, insert_database
+from halo.optimizers.nullspace_echelon import capture_looped_replay_basis
 
 
 def test_generated_benchmark_executes_and_separates_train_eval(tmp_path):
@@ -59,3 +64,18 @@ def test_rows_match_float_tolerance_and_order_fallback():
     assert rows_match([(1.0000001, "a")], [(1.0, "a")])
     assert rows_match([(2, "b"), (1, "a")], [(1, "a"), (2, "b")])
     assert not rows_match([(2, "b")], [(1, "a")])
+
+
+def test_capture_basis_keys_match_peft_lora_parameters():
+    torch.manual_seed(5)
+    config = GPT2Config(vocab_size=32, n_positions=16, n_embd=8, n_layer=1, n_head=2)
+    model = get_peft_model(
+        GPT2LMHeadModel(config),
+        LoraConfig(r=2, lora_alpha=4, target_modules=["c_attn"], task_type="CAUSAL_LM"),
+    )
+    batch = {"input_ids": torch.randint(0, 32, (2, 4)), "attention_mask": torch.ones(2, 4, dtype=torch.long)}
+    bases = capture_looped_replay_basis(model, [batch], max_rank=4)
+    trainable = {name for name, param in model.named_parameters() if param.requires_grad and name.endswith(".weight")}
+    assert trainable
+    assert set(bases) == trainable
+    assert all(name.endswith((".lora_A.default.weight", ".lora_B.default.weight")) for name in bases)
