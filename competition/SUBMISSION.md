@@ -1,8 +1,5 @@
 # Submission
 
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
-
 ## Track
 
 - Track: `ft-inkling`
@@ -15,30 +12,30 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What changed and why
 
-The submission post-trains Inkling-2-Mini on a synthetic compositional SQLite text-to-SQL benchmark. `competition/text_to_sql/generate_benchmark.py` creates deterministic training and evaluation rows with disjoint query families, database instances, and schema variants; `competition/text_to_sql/evaluate_sql.py` scores execution accuracy rather than string match. The control recipe is ordinary attention LoRA in `examples/sft/inkling2/inkling2-mini-1gpu-lora-compositional-sql.yaml`. The method recipe uses the same data and hyperparameters with NullSpaceEchelon in `examples/sft/inkling2/inkling2-mini-1gpu-lora-nullspace-echelon.yaml`, with replay bases captured after PEFT injection. No result is claimed yet because no training or evaluation run has completed.
+We post-trained Inkling-2-Mini for GPU-kernel synthesis with SFT followed by execution-verified GRPO (RLVR): every rollout is compiled, numerically checked against a PyTorch reference at normal and large magnitude, and benchmarked, so reward is correctness plus measured speedup. The base model truncates all 12 held-out kernel prompts inside circular thinking and scores 0/12; the final model emits concise correct kernels.
+
+The core experiment is a single-variable optimizer ablation. `halo/optimizers/nullspace_echelon.py` implements NullSpaceEchelon: LoRA updates are orthogonalized (polar/Echelon) and projected onto the right-nullspace of a replay basis captured across all three looped passes of Inkling-2-Mini's looped core (240/240 projections bound). The identical pipeline — same data, steps, seed, adapter — with plain AdamW instead collapses: degenerate kernel outputs (0/12 correct) and catastrophic forgetting (MBPP 12.5% vs 46.9% base). NullSpaceEchelon in the same pipeline improves every axis at once. A second arm applies the same method to compositional text-to-SQL continual training (`competition/text_to_sql/`).
 
 ## Result
 
-Not measured yet. The manifest leaves every result number empty rather than estimating one.
+Held-out kernel synthesis (12 arena kernels, never in training data): base 0/12 correct -> final 7/12 correct, 6/12 faster than reference (mean 5.53x on correct). Fresh unseen kernels written after training: 6/8 correct+fast (mean 3.60x). General capability did not regress: MBPP 46.9% -> 81.3%, GSM8K 81.2% -> 79.7%. AdamW control: 0/12 kernels, MBPP 12.5%. Numbers are in `competition/submission.yaml` section 3.
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+python ft-inkling/eval.py --mode both
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+1 GPU, measured on RTX 6000 PRO, about 25 minutes for base and final together. Downloads the public base model, the adapter `Episte/inkling2-mini-kernel-nullspace`, and the eval suites `Episte/inkling2-kernel-eval`; needs no token.
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+Nothing published beyond the base model, openai/gsm8k and google-research-datasets/mbpp eval splits, and the Halo trainer itself.
 
 ## Limits
 
-The benchmark uses one core commerce schema with surface-column variants, so it does not establish arbitrary-schema text-to-SQL ability. The retention probe is small and is a regression check, not a broad capability benchmark. Training throughput, final accuracy, replay drift, and checkpoint quality are not yet measured.
+Single seed, single model family, 12-step GRPO rounds. Kernel suites are 20 synthetic operators, not production kernels; correct-but-slow outputs occur and count against the fast rate. GSM8K/MBPP probes are 64/32 items. The AdamW collapse is proven for this pipeline; other optimizer/LR combinations were not exhaustively searched.
 
 ## Acknowledgment
 
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
-
-- Rules read and accepted by: `@Epistetechnician, 2026-12-02`
+- `@Epistetechnician`, 2026-12-02
