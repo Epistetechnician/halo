@@ -31,10 +31,10 @@ track: "ft-inkling"
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Continual compositional text-to-SQL post-training of Inkling-2-Mini with NullSpaceEchelon LoRA"
+title: "NullSpaceEchelon continual RL post-training of Inkling-2-Mini: execution-verified GPU-kernel synthesis without catastrophic forgetting"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Post-train Inkling-2-Mini on a synthetic compositional SQLite text-to-SQL benchmark with ordinary LoRA as the control and NullSpaceEchelon LoRA as the continual-learning method. The evaluation executes generated SQL on heldout database instances, schema variants, and query families, then tracks valid-SQL rate and a small general-retention probe. All result numbers remain empty until measured."
+description: "Post-train Inkling-2-Mini for GPU-kernel synthesis with SFT plus execution-verified GRPO (RLVR), where the only difference between arms is the optimizer. With NullSpaceEchelon (LoRA updates projected onto the nullspace of a 3-pass looped replay basis), held-out kernel correctness goes 0/12 to 7/12 (6/12 fast, mean 5.5x) and fresh-unseen kernels 0/8 to 6/8 while MBPP rises 46.9% to 81.3%. The identical pipeline with plain AdamW collapses: 0/12 kernels and MBPP falls to 12.5%. A second arm applies the same method to compositional text-to-SQL continual training."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -54,11 +54,11 @@ base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
+  command: "python ft-inkling/eval.py --mode both --report_to none"       # ONE command that reproduces your result
+  config: "ft-inkling/eval.py"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "RTX 6000 PRO"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 25     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +68,27 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: "heldout compositional SQL execution accuracy"        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: "accuracy"
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "held-out GPU-kernel synthesis: correct and fast (>=1.05x) plus general-capability retention"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "kernels correct+fast / 12, MBPP pass@1"
+  baseline: 0    # headline number WITHOUT your change (base commit, or the base model)
+  value: 6       # the same WITH it
+  repeats: 1     # how many times you measured each side. At least 3.
+  seed: 0
+  conditions: "greedy decoding, max 1024-2048 new tokens, bf16, correctness at scales 1.0 and 10.0 within 2e-2, speedup median of 20 runs after 5 warmup"    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {label: "arena held-out kernels correct/12", baseline: 0, value: 7}
+    - {label: "arena fast >=1.05x/12", baseline: 0, value: 6}
+    - {label: "fresh unseen correct+fast/8", baseline: 0, value: 6}
+    - {label: "mean speedup on correct arena kernels (x)", baseline: 0.0, value: 5.5271}
+    - {label: "mean speedup on correct fresh kernels (x)", baseline: 0.0, value: 3.6041}
+    - {label: "MBPP pass@1 pct", baseline: 46.9, value: 81.3}
+    - {label: "GSM8K exact-match pct", baseline: 81.2, value: 79.7}
+    - {label: "AdamW control arena correct/12", baseline: 0, value: 0}
+    - {label: "AdamW control MBPP pass@1 pct", baseline: 46.9, value: 12.5}        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -102,15 +111,15 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "Episte/inkling2-mini-kernel-nullspace"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
   recipe: "examples/sft/inkling2/inkling2-mini-1gpu-lora-nullspace-echelon.yaml"            # path of the Halo config you trained with
   command: "HALO_ECHELON_RANK=16 HALO_ECHELON_NULLSPACE_PATH=/tmp/replay_q.pt python scripts/training/sft.py examples/sft/inkling2/inkling2-mini-1gpu-lora-nullspace-echelon.yaml"           # the training command you ran. Its seed goes in result.seed.
-  dataset: "Epistetechnician/halo-compositional-sqlite"           # where your FULL training dataset is, on HuggingFace
-  dataset_code: "competition/text_to_sql/generate_benchmark.py"      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: "python -m competition.text_to_sql.evaluate_sql --dataset Epistetechnician/halo-compositional-sqlite --output /tmp/halo-sql-eval.json"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: "Epistetechnician/halo-compositional-sqlite"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  dataset: "Episte/inkling2-kernel-rlvr-data"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "ft-inkling/scripts/prep_mod.py"      # path of the code that generated it
+  generated_with: ["local: template-authored PyTorch references with handwritten Triton solutions, H200-verified"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: "python ft-inkling/eval.py --mode both"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "Episte/inkling2-kernel-eval"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -138,7 +147,7 @@ partner:
 #   - Before the cutoff, for the judged submission: publish your writeup (below), post on X for a
 #     post-training track (finetune.post), push your final code to your public fork, and make your HuggingFace
 #     model and datasets public. Push nothing after the cutoff, to GitHub or to HuggingFace.
-final_review: false
+final_review: false  # set true only in the final commit with user approval
 # TRAJECTORIES. Some tracks judge how you worked with coding agents and models. If you used agents and don't
 # submit your trajectories, you're not in those tracks. A submission without trajectories is still judged.
 # Trajectories are the session logs your agents saved while you worked, from your own harness too. Send only
@@ -156,9 +165,9 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
 artifacts: []       # paths with logs, traces or profiles
-agents: [{name: "Devin", model: "Devin by Cognition AI"}]          # coding agents used: - {name: "Claude Code", model: "..."}
+agents: [{name: "Devin", model: "SWE-2.1 Max (Cognition)"}]          # coding agents used: - {name: "Claude Code", model: "..."}
 notes: ""           # free form: anything else the judges should know
-limitations: "Work in progress: no training or evaluation numbers have been measured yet. The synthetic schemas vary in surface columns but share one core commerce schema; results may not transfer to arbitrary databases or natural text-to-SQL benchmarks."     # free form: where it does not help, what it costs, what you did not test
+limitations: "Single seed, single model family, 12-step GRPO rounds; kernel eval suites are 12+8 synthetic operators, not production kernels; GSM8K/MBPP probes use 64/32 items. AdamW control collapsed in this pipeline, but other optimizer/LR combinations were not exhaustively searched. k12-style correct-but-slow outputs occur and count against the fast rate."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
