@@ -13,14 +13,13 @@ EVAL_KERNEL_MAX_TOK.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import re
-import statistics
 import subprocess
 import sys
 import tempfile
-import time
 
 def extract_code(text: str) -> str:
     blocks = re.findall(r"```(?:python)?\s*\n(.*?)```", text, flags=re.DOTALL)
@@ -102,11 +101,9 @@ except Exception as e:
         f.write(harness)
         path = f.name
     def _limits():
-        try:
+        with contextlib.suppress(Exception):
             import resource
             resource.setrlimit(resource.RLIMIT_AS, (24 * 1024**3, 24 * 1024**3))
-        except Exception:
-            pass
     try:
         proc = subprocess.run([sys.executable, path], capture_output=True, text=True, timeout=60,
                               preexec_fn=_limits if os.name == "posix" else None)
@@ -117,10 +114,8 @@ except Exception as e:
     except subprocess.TimeoutExpired:
         return {"compiled": True, "correct": False, "error": "TimeoutExpired"}
     finally:
-        try:
+        with contextlib.suppress(OSError):
             os.unlink(path)
-        except OSError:
-            pass
 
 
 def make_prompt(item: dict) -> str:
@@ -132,34 +127,52 @@ def make_prompt(item: dict) -> str:
     )
 
 
-def eval_kernel_suite(model, tokenizer, suite, tag, max_tok):
+def eval_kernel_suite(model, tokenizer, suite, tag, max_tok, bs=4):
     import torch
+    from concurrent.futures import ThreadPoolExecutor
     model.eval()
-    results = []
-    for item in suite:
-        p = tokenizer.apply_chat_template(
-            [{"role": "user", "content": make_prompt(item)}], tokenize=False, add_generation_prompt=True)
+    old_side = getattr(tokenizer, "padding_side", "right")
+    tokenizer.padding_side = "left"
+    if tokenizer.pad_token_id is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    prompts = [tokenizer.apply_chat_template(
+        [{"role": "user", "content": make_prompt(item)}], tokenize=False, add_generation_prompt=True)
+        for item in suite]
+    gens = []
+    for i in range(0, len(suite), bs):
+        chunk = prompts[i:i + bs]
         try:
-            enc = tokenizer(p, return_tensors="pt").to("cuda")
+            enc = tokenizer(chunk, return_tensors="pt", padding=True).to("cuda")
             with torch.no_grad():
                 out = model.generate(**enc, max_new_tokens=max_tok, do_sample=False, use_cache=True,
                                      pad_token_id=tokenizer.pad_token_id, eos_token_id=tokenizer.eos_token_id)
-            gen_ids = out[0][enc["input_ids"].shape[1]:]
-            n_tok = int(gen_ids.shape[0])
-            text = tokenizer.decode(gen_ids, skip_special_tokens=True)
-            cand = extract_code(text)
-            scales = item.get("private_scales", [1.0, 10.0])
-            res = grade_kernel_subprocess(item["ref_code"], item["inputs_code"], scales, cand)
+            p_len = enc["input_ids"].shape[1]
+            for seq in out:
+                gen_ids = seq[p_len:]
+                gens.append({"n_tok": int(gen_ids.shape[0]), "text": tokenizer.decode(gen_ids, skip_special_tokens=True)})
         except Exception as e:
-            n_tok = 0
-            res = {"compiled": False, "correct": False, "error": f"eval-crash: {type(e).__name__}: {str(e)[:150]}"}
-            import torch as _t
-            _t.cuda.empty_cache()
-        res["id"] = item["id"]
-        res["n_tok"] = n_tok
-        res["truncated"] = n_tok >= max_tok
-        results.append(res)
-        print(f"  [{tag}] {item['id']:32s} tok={n_tok:4d} ok={str(res.get('correct', False)):5s} "
+            for _ in chunk:
+                gens.append({"n_tok": 0, "text": "", "gen_error": f"{type(e).__name__}: {str(e)[:150]}"})
+        torch.cuda.empty_cache()
+    tokenizer.padding_side = old_side
+
+    def grade(item, gen):
+        res = {"id": item["id"], "n_tok": gen["n_tok"], "truncated": gen["n_tok"] >= max_tok}
+        if "gen_error" in gen:
+            res.update({"compiled": False, "correct": False, "error": f"eval-crash: {gen['gen_error']}"})
+            return res
+        cand = extract_code(gen["text"])
+        scales = item.get("private_scales", [1.0, 10.0])
+        try:
+            res.update(grade_kernel_subprocess(item["ref_code"], item["inputs_code"], scales, cand))
+        except Exception as e:
+            res.update({"compiled": False, "correct": False, "error": f"grade-crash: {type(e).__name__}: {str(e)[:150]}"})
+        return res
+
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        results = list(ex.map(lambda it_g: grade(*it_g), zip(suite, gens)))
+    for res in results:
+        print(f"  [{tag}] {res['id']:32s} tok={res['n_tok']:4d} ok={str(res.get('correct', False)):5s} "
               f"sp={float(res.get('speedup', 0.0)):5.3f}x err={res.get('error', '')[:60]}", flush=True)
     n_ok = sum(1 for r in results if r.get("correct"))
     n_fast = sum(1 for r in results if r.get("correct") and float(r.get("speedup", 0.0)) >= 1.05)
