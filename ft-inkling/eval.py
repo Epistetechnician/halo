@@ -131,8 +131,6 @@ def eval_kernel_suite(model, tokenizer, suite, tag, max_tok, bs=4):
     import torch
     from concurrent.futures import ThreadPoolExecutor
     model.eval()
-    old_side = getattr(tokenizer, "padding_side", "right")
-    tokenizer.padding_side = "left"
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
     prompts = [tokenizer.apply_chat_template(
@@ -154,8 +152,6 @@ def eval_kernel_suite(model, tokenizer, suite, tag, max_tok, bs=4):
             for _ in chunk:
                 gens.append({"n_tok": 0, "text": "", "gen_error": f"{type(e).__name__}: {str(e)[:150]}"})
         torch.cuda.empty_cache()
-    tokenizer.padding_side = old_side
-
     def grade(item, gen):
         res = {"id": item["id"], "n_tok": gen["n_tok"], "truncated": gen["n_tok"] >= max_tok}
         if "gen_error" in gen:
@@ -174,6 +170,9 @@ def eval_kernel_suite(model, tokenizer, suite, tag, max_tok, bs=4):
     for res in results:
         print(f"  [{tag}] {res['id']:32s} tok={res['n_tok']:4d} ok={str(res.get('correct', False)):5s} "
               f"sp={float(res.get('speedup', 0.0)):5.3f}x err={res.get('error', '')[:60]}", flush=True)
+    if not results:
+        return {"total": 0, "correct": 0, "correct_rate": 0.0, "fast_ge_1_05x": 0, "fast_rate": 0.0,
+                "mean_speedup_correct": 0.0, "truncated": 0, "details": []}
     n_ok = sum(1 for r in results if r.get("correct"))
     n_fast = sum(1 for r in results if r.get("correct") and float(r.get("speedup", 0.0)) >= 1.05)
     sps = [float(r.get("speedup", 0.0)) for r in results if r.get("correct")]
@@ -211,7 +210,7 @@ def eval_gsm8k(model, tokenizer, n):
                 pred = nums[-1] if nums else ""
             if pred == gold:
                 ok += 1
-    return {"correct": ok, "total": n, "accuracy": round(ok / n, 4)}
+    return {"correct": ok, "total": n, "accuracy": round(ok / n, 4) if n else 0.0}
 
 
 def eval_mbpp(model, tokenizer, n):
@@ -223,7 +222,11 @@ def eval_mbpp(model, tokenizer, n):
     for i in range(0, n, bs):
         batch = [mbpp[j] for j in range(i, min(i + bs, n))]
         prompts = [tokenizer.apply_chat_template(
-            [{"role": "user", "content": f"{r['prompt']}\nWrite a Python function. Return ONLY a ```python ... ``` code block."}],
+            [{"role": "user", "content": (
+                f"Write a Python function to solve the task below so it passes the assertions.\n"
+                f"Task: {r['prompt']}\nExample test: {r['test_list'][0]}\n"
+                "Return ONLY a single ```python ... ``` code block."
+            )}],
             tokenize=False, add_generation_prompt=True) for r in batch]
         enc = tokenizer(prompts, return_tensors="pt", padding=True).to("cuda")
         with torch.no_grad():
@@ -234,24 +237,27 @@ def eval_mbpp(model, tokenizer, n):
             txt = tokenizer.decode(seq[p_len:], skip_special_tokens=True)
             blocks = re.findall(r"```(?:python)?\s*\n(.*?)```", txt, flags=re.DOTALL)
             code = blocks[-1] if blocks else txt
-            passed = True
+            test_code = code + "\n" + "\n".join(row["test_list"]) + "\n"
+            with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as tf:
+                tf.write(test_code)
+                tpath = tf.name
             try:
-                g: dict = {}
-                exec(code, g)
-                for t in row["test_list"]:
-                    expr = t.replace("assert ", "").strip()
-                    exec(f"assert {expr}", g)
+                p = subprocess.run([sys.executable, tpath], capture_output=True, text=True, timeout=10)
+                if p.returncode == 0:
+                    ok += 1
             except Exception:
-                passed = False
-            if passed:
-                ok += 1
-    return {"correct": ok, "total": n, "pass_at_1": round(ok / n, 4)}
+                pass
+            finally:
+                with contextlib.suppress(OSError):
+                    os.unlink(tpath)
+    return {"correct": ok, "total": n, "pass_at_1": round(ok / n, 4) if n else 0.0}
 
 
 def load_model(model_id, adapter_id=None):
     import torch
     from transformers import AutoModelForImageTextToText, AutoTokenizer
     tokenizer = AutoTokenizer.from_pretrained(adapter_id or model_id, trust_remote_code=True)
+    tokenizer.padding_side = "left"
     model = AutoModelForImageTextToText.from_pretrained(
         model_id, trust_remote_code=True, torch_dtype=torch.bfloat16, device_map="cuda")
     if adapter_id:
@@ -298,6 +304,14 @@ def main():
                 r[key] = {"error": f"{type(e).__name__}: {str(e)[:200]}"}
                 import torch as _t
                 _t.cuda.empty_cache()
+        try:
+            with open(f"/tmp/results_{mode}_partial.json", "w") as _pf:
+                json.dump(r, _pf, default=str)
+            if os.path.isdir("/outputs"):
+                with open(f"/outputs/results_{mode}_partial.json", "w") as _pf:
+                    json.dump(r, _pf, default=str)
+        except Exception:
+            pass
         results[mode] = {k: {kk: vv for kk, vv in v.items() if kk != "details"} for k, v in r.items()}
         results[mode]["arena_details"] = r["arena"]["details"]
         results[mode]["fresh_details"] = r["fresh"]["details"]
