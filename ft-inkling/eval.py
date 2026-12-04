@@ -101,8 +101,15 @@ except Exception as e:
     with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as f:
         f.write(harness)
         path = f.name
+    def _limits():
+        try:
+            import resource
+            resource.setrlimit(resource.RLIMIT_AS, (24 * 1024**3, 24 * 1024**3))
+        except Exception:
+            pass
     try:
-        proc = subprocess.run([sys.executable, path], capture_output=True, text=True, timeout=45)
+        proc = subprocess.run([sys.executable, path], capture_output=True, text=True, timeout=60,
+                              preexec_fn=_limits if os.name == "posix" else None)
         for line in reversed(proc.stdout.splitlines()):
             if line.startswith("RESULT_JSON:"):
                 return json.loads(line[len("RESULT_JSON:"):])
@@ -132,16 +139,22 @@ def eval_kernel_suite(model, tokenizer, suite, tag, max_tok):
     for item in suite:
         p = tokenizer.apply_chat_template(
             [{"role": "user", "content": make_prompt(item)}], tokenize=False, add_generation_prompt=True)
-        enc = tokenizer(p, return_tensors="pt").to("cuda")
-        with torch.no_grad():
-            out = model.generate(**enc, max_new_tokens=max_tok, do_sample=False, use_cache=True,
-                                 pad_token_id=tokenizer.pad_token_id, eos_token_id=tokenizer.eos_token_id)
-        gen_ids = out[0][enc["input_ids"].shape[1]:]
-        n_tok = int(gen_ids.shape[0])
-        text = tokenizer.decode(gen_ids, skip_special_tokens=True)
-        cand = extract_code(text)
-        scales = item.get("private_scales", [1.0, 10.0])
-        res = grade_kernel_subprocess(item["ref_code"], item["inputs_code"], scales, cand)
+        try:
+            enc = tokenizer(p, return_tensors="pt").to("cuda")
+            with torch.no_grad():
+                out = model.generate(**enc, max_new_tokens=max_tok, do_sample=False, use_cache=True,
+                                     pad_token_id=tokenizer.pad_token_id, eos_token_id=tokenizer.eos_token_id)
+            gen_ids = out[0][enc["input_ids"].shape[1]:]
+            n_tok = int(gen_ids.shape[0])
+            text = tokenizer.decode(gen_ids, skip_special_tokens=True)
+            cand = extract_code(text)
+            scales = item.get("private_scales", [1.0, 10.0])
+            res = grade_kernel_subprocess(item["ref_code"], item["inputs_code"], scales, cand)
+        except Exception as e:
+            n_tok = 0
+            res = {"compiled": False, "correct": False, "error": f"eval-crash: {type(e).__name__}: {str(e)[:150]}"}
+            import torch as _t
+            _t.cuda.empty_cache()
         res["id"] = item["id"]
         res["n_tok"] = n_tok
         res["truncated"] = n_tok >= max_tok
@@ -260,10 +273,18 @@ def main():
         adapter = args.adapter if mode == "final" else None
         model, tokenizer = load_model(args.model, adapter)
         r = {}
-        r["arena"] = eval_kernel_suite(model, tokenizer, arena, f"{mode}-arena", max_tok)
-        r["fresh"] = eval_kernel_suite(model, tokenizer, fresh, f"{mode}-fresh", max_tok)
-        r["gsm8k"] = eval_gsm8k(model, tokenizer, n_gsm)
-        r["mbpp"] = eval_mbpp(model, tokenizer, n_mbpp)
+        for key, fn in [
+            ("arena", lambda: eval_kernel_suite(model, tokenizer, arena, f"{mode}-arena", max_tok)),
+            ("fresh", lambda: eval_kernel_suite(model, tokenizer, fresh, f"{mode}-fresh", max_tok)),
+            ("gsm8k", lambda: eval_gsm8k(model, tokenizer, n_gsm)),
+            ("mbpp", lambda: eval_mbpp(model, tokenizer, n_mbpp)),
+        ]:
+            try:
+                r[key] = fn()
+            except Exception as e:
+                r[key] = {"error": f"{type(e).__name__}: {str(e)[:200]}"}
+                import torch as _t
+                _t.cuda.empty_cache()
         results[mode] = {k: {kk: vv for kk, vv in v.items() if kk != "details"} for k, v in r.items()}
         results[mode]["arena_details"] = r["arena"]["details"]
         results[mode]["fresh_details"] = r["fresh"]["details"]
