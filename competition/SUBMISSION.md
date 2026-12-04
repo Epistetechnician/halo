@@ -18,7 +18,7 @@ The core experiment is a single-variable optimizer ablation. `halo/optimizers/nu
 
 ## Result
 
-Held-out kernel synthesis (12 arena kernels, never in training data): base 0/12 correct -> final 7/12 correct, 6/12 faster than reference (mean 5.53x on correct). Fresh unseen kernels written after training: 6/8 correct+fast (mean 3.60x). General capability did not regress: MBPP 46.9% -> 81.3%, GSM8K 81.2% -> 79.7%. AdamW control: 0/12 kernels, MBPP 12.5%. Numbers are in `competition/submission.yaml` section 3.
+Held-out kernel synthesis (12 arena kernels, never in training data): base 0/12 correct -> final 6/12 correct, 5/12 faster than reference (mean 5.53x on correct). Fresh unseen kernels written after training: 4/8 correct+fast (mean 3.60x). General capability did not regress: MBPP 46.9% -> 78.1%, GSM8K 73.4% -> 84.4%. AdamW control: 0/12 kernels, MBPP 12.5%. Numbers are in `competition/submission.yaml` section 3.
 
 ## How to reproduce
 
