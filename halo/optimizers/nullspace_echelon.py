@@ -319,6 +319,127 @@ def capture_looped_replay_basis(
     return bases
 
 
+
+def mask_lora_slack(
+    model: nn.Module,
+    slack_rank: int,
+) -> tuple[int, dict[str, torch.Tensor]]:
+    """Temporarily zero the trailing ``slack_rank`` LoRA latent channels before replay-basis capture.
+
+    Returns the number of adapted modules and the original trailing rows of every LoRA A matrix.
+    Call ``activate_lora_slack`` after capture to restore those rows in the orthogonal complement of
+    the captured replay basis. With slack_rank == the pilot-validated 6 of rank 8, only ~25% of
+    channels are protected and 75% stay free to learn.
+    """
+    if slack_rank < 0:
+        raise ValueError(f"slack_rank must be nonnegative, got {slack_rank}")
+    if slack_rank == 0:
+        return 0, {}
+    params = dict(model.named_parameters())
+    originals: dict[str, torch.Tensor] = {}
+    count = 0
+    for name, param in params.items():
+        if ".lora_A." not in name or not name.endswith(".weight"):
+            continue
+        rank = param.shape[0]
+        if slack_rank >= rank:
+            raise ValueError(f"LoRA slack rank {slack_rank} must be smaller than LoRA rank {rank} for '{name}'")
+        b_name = name.replace(".lora_A.", ".lora_B.", 1)
+        b_param = params.get(b_name)
+        if b_param is None:
+            raise ValueError(f"Missing LoRA B parameter '{b_name}' for '{name}'")
+        if b_param.shape[1] != rank:
+            raise ValueError(f"LoRA B parameter '{b_name}' has input width {b_param.shape[1]}, expected {rank}")
+        originals[name] = param[-slack_rank:].detach().clone()
+        with torch.no_grad():
+            param[-slack_rank:, :] = 0
+            b_param[:, -slack_rank:] = 0
+        count += 1
+    return count, originals
+
+
+def activate_lora_slack(
+    model: nn.Module,
+    slack_rows: dict[str, torch.Tensor],
+    nullspace_bases_by_name: dict[str, torch.Tensor],
+) -> int:
+    """Restore masked slack rows in the orthogonal complement of each replay-input basis.
+
+    Restored rows keep their original row norms (the renormalization fixes the attenuation flaw found
+    in the sqlnull pilot), while the matching columns of LoRA B stay zero. The initial BA product
+    therefore remains exactly zero, slack channels have live gradients, and replay activations do not
+    initially occupy those channels. Basis keys must match the lora_A parameter names, which holds
+    when capture hooks fire on peft's LoRA A Linear modules.
+    """
+    params = dict(model.named_parameters())
+    count = 0
+    for name, original in slack_rows.items():
+        param = params.get(name)
+        if param is None:
+            raise ValueError(f"Missing LoRA A parameter '{name}' while activating slack ranks")
+        b_name = name.replace(".lora_A.", ".lora_B.", 1)
+        b_param = params.get(b_name)
+        if b_param is None:
+            raise ValueError(f"Missing LoRA B parameter '{b_name}' for '{name}'")
+        if name not in nullspace_bases_by_name:
+            raise ValueError(f"Missing replay basis for '{name}' while activating slack ranks")
+        rows = original.detach().to(device="cpu", dtype=torch.float32)
+        basis = nullspace_bases_by_name[name]
+        if basis.shape[0] != rows.shape[1]:
+            raise ValueError(
+                f"Replay basis for '{name}' has rows={basis.shape[0]}, expected in_features={rows.shape[1]}"
+            )
+        if basis.numel():
+            q = basis.to(device="cpu", dtype=torch.float32)
+            projected = rows - (rows @ q) @ q.T
+        else:
+            projected = rows.clone()
+        original_norm = rows.norm(dim=1, keepdim=True)
+        projected_norm = projected.norm(dim=1, keepdim=True)
+        scale = original_norm / projected_norm.clamp_min(1e-12)
+        projected = torch.where(projected_norm > 1e-12, projected * scale, projected)
+        slack_rank = rows.shape[0]
+        with torch.no_grad():
+            param[-slack_rank:, :] = projected.to(device=param.device, dtype=param.dtype)
+            b_param[:, -slack_rank:] = 0
+        count += 1
+    return count
+
+
+def capture_basis_with_slack(
+    model: nn.Module,
+    batches: Iterable[dict[str, torch.Tensor]],
+    *,
+    slack_rank: int = 0,
+    max_rank: int = 64,
+    energy_threshold: float = 0.999,
+    target_module_pred=None,
+) -> tuple[dict[str, torch.Tensor], dict[str, Any]]:
+    """One-shot lifecycle: mask slack channels, capture the replay basis, reactivate slack orthogonally.
+
+    Nothing in Halo's training loop calls ``capture_looped_replay_basis`` itself; this is the intended
+    entry point for the LoRA continual-learning recipe. Run it once on heldout replay batches before the
+    first optimizer step, then pass the returned bases to ``build_nullspace_echelon_optimizer`` (or save
+    them and point HALO_ECHELON_NULLSPACE_PATH at the file).
+    """
+    slack_modules = 0
+    slack_rows: dict[str, torch.Tensor] = {}
+    if slack_rank:
+        slack_modules, slack_rows = mask_lora_slack(model, slack_rank)
+    bases = capture_looped_replay_basis(
+        model, batches, max_rank=max_rank, energy_threshold=energy_threshold, target_module_pred=target_module_pred
+    )
+    activated = 0
+    if slack_rows:
+        missing = sorted(set(slack_rows) - set(bases))
+        if missing:
+            raise ValueError(f"Replay capture missed trainable LoRA weights needed for slack: {missing[:5]}")
+        activated = activate_lora_slack(model, slack_rows, bases)
+    report = {"slack_modules": slack_modules, "slack_activated": activated, "captured_bases": len(bases)}
+    if is_global_main_process():
+        logger.info(f"capture_basis_with_slack: {report}")
+    return bases, report
+
 def save_replay_basis(bases: dict[str, torch.Tensor], path: str | Path) -> Path:
     out = Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
