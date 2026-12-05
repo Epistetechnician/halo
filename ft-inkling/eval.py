@@ -189,7 +189,7 @@ def eval_gsm8k(model, tokenizer, n):
     from datasets import load_dataset
     gsm = load_dataset("openai/gsm8k", "main", split="test").select(range(n))
     ok = 0
-    bs = 8
+    bs = 16
     for i in range(0, n, bs):
         batch = [gsm[j] for j in range(i, min(i + bs, n))]
         prompts = [tokenizer.apply_chat_template(
@@ -218,7 +218,7 @@ def eval_mbpp(model, tokenizer, n):
     from datasets import load_dataset
     mbpp = load_dataset("google-research-datasets/mbpp", "sanitized", split="test").select(range(n))
     ok = 0
-    bs = 8
+    bs = 16
     for i in range(0, n, bs):
         batch = [mbpp[j] for j in range(i, min(i + bs, n))]
         prompts = [tokenizer.apply_chat_template(
