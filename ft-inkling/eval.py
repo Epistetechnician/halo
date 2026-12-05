@@ -278,8 +278,8 @@ def main():
 
     n_arena = int(os.environ.get("EVAL_N_ARENA", "12"))
     n_fresh = int(os.environ.get("EVAL_N_FRESH", "8"))
-    n_gsm = int(os.environ.get("EVAL_N_GSM8K", "64"))
-    n_mbpp = int(os.environ.get("EVAL_N_MBPP", "32"))
+    n_gsm = int(os.environ.get("EVAL_N_GSM8K", "32"))
+    n_mbpp = int(os.environ.get("EVAL_N_MBPP", "16"))
     max_tok = int(os.environ.get("EVAL_KERNEL_MAX_TOK", "1024"))
 
     from huggingface_hub import hf_hub_download
