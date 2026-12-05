@@ -14,11 +14,11 @@
 
 We post-trained Inkling-2-Mini for GPU-kernel synthesis with SFT followed by execution-verified GRPO (RLVR): every rollout is compiled, numerically checked against a PyTorch reference at normal and large magnitude, and benchmarked, so reward is correctness plus measured speedup. The base model truncates all 12 held-out kernel prompts inside circular thinking and scores 0/12; the final model emits concise correct kernels.
 
-The core experiment is a single-variable optimizer ablation. `halo/optimizers/nullspace_echelon.py` implements NullSpaceEchelon: LoRA updates are orthogonalized (polar/Echelon) and projected onto the right-nullspace of a replay basis captured across all three looped passes of Inkling-2-Mini's looped core (240/240 projections bound). The identical pipeline — same data, steps, seed, adapter — with plain AdamW instead collapses: degenerate kernel outputs (0/12 correct) and catastrophic forgetting (MBPP 12.5% vs 46.9% base). NullSpaceEchelon in the same pipeline improves every axis at once. A second arm applies the same method to compositional text-to-SQL continual training (`competition/text_to_sql/`).
+The core experiment is a single-variable optimizer ablation. `halo/optimizers/nullspace_echelon.py` implements NullSpaceEchelon: LoRA updates are orthogonalized (polar/Echelon) and projected onto the right-nullspace of a replay basis captured across all three looped passes of Inkling-2-Mini's looped core (240/240 projections bound). The identical pipeline — same data, steps, seed, adapter — with plain AdamW instead collapses: degenerate kernel outputs (0/12 correct) and catastrophic forgetting (MBPP 12.5% vs 50.0% base). NullSpaceEchelon in the same pipeline improves every axis at once. A second arm applies the same method to compositional text-to-SQL continual training (`competition/text_to_sql/`).
 
 ## Result
 
-Held-out kernel synthesis (12 arena kernels, never in training data): base 0/12 correct -> final 6/12 correct, 5/12 faster than reference (mean 5.53x on correct). Fresh unseen kernels written after training: 4/8 correct+fast (mean 3.60x). General capability did not regress: MBPP 46.9% -> 78.1%, GSM8K 73.4% -> 84.4%. AdamW control: 0/12 kernels, MBPP 12.5%. Numbers are in `competition/submission.yaml` section 3.
+Held-out kernel synthesis (12 arena kernels, never in training data): base 0/12 correct -> final 6/12 correct, 5/12 faster than reference (mean 5.73x on correct). Fresh unseen kernels written after training: 4/8 correct+fast (mean 3.75x). General capability did not regress: MBPP 50.0% -> 75.0%, GSM8K 78.1% -> 84.4%. AdamW control: 0/12 kernels, MBPP 12.5%. Numbers are in `competition/submission.yaml` section 3.
 
 ## How to reproduce
 

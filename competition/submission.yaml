@@ -34,7 +34,7 @@ partner_tracks: []
 title: "NullSpaceEchelon continual RL post-training of Inkling-2-Mini: execution-verified GPU-kernel synthesis without catastrophic forgetting"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Post-train Inkling-2-Mini for GPU-kernel synthesis with SFT plus execution-verified GRPO (RLVR), where the only difference between arms is the optimizer. With NullSpaceEchelon (LoRA updates projected onto the nullspace of a 3-pass looped replay basis), held-out kernel correctness goes 0/12 to 6/12 (5/12 fast, mean 5.86x) and fresh-unseen kernels 0/8 to 4/8 while MBPP rises 46.9% to 78.1% and GSM8K 73.4% to 84.4%. The identical pipeline with plain AdamW collapses: 0/12 kernels and MBPP falls to 12.5%. A second arm applies the same method to compositional text-to-SQL continual training."
+description: "Post-train Inkling-2-Mini for GPU-kernel synthesis with SFT plus execution-verified GRPO (RLVR), where the only difference between arms is the optimizer. With NullSpaceEchelon (LoRA updates projected onto the nullspace of a 3-pass looped replay basis), held-out kernel correctness goes 0/12 to 6/12 (5/12 fast, mean 5.73x) and fresh-unseen kernels 0/8 to 4/8 while MBPP rises 50.0% to 75.0% and GSM8K 78.1% to 84.4%. The identical pipeline with plain AdamW collapses: 0/12 kernels and MBPP falls to 12.5%. A second arm applies the same method to compositional text-to-SQL continual training."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -83,12 +83,12 @@ result:
     - {label: "arena held-out kernels correct/12", baseline: 0, value: 6}
     - {label: "arena fast >=1.05x/12", baseline: 0, value: 5}
     - {label: "fresh unseen correct+fast/8", baseline: 0, value: 4}
-    - {label: "mean speedup on correct arena kernels (x)", baseline: 0.0, value: 5.8567}
-    - {label: "mean speedup on correct fresh kernels (x)", baseline: 0.0, value: 3.6732}
-    - {label: "MBPP pass@1 pct", baseline: 46.9, value: 78.1}
-    - {label: "GSM8K exact-match pct", baseline: 73.4, value: 84.4}
+    - {label: "mean speedup on correct arena kernels (x)", baseline: 0.0, value: 5.734}
+    - {label: "mean speedup on correct fresh kernels (x)", baseline: 0.0, value: 3.745}
+    - {label: "MBPP pass@1 pct", baseline: 50.0, value: 75.0}
+    - {label: "GSM8K exact-match pct", baseline: 78.1, value: 84.4}
     - {label: "AdamW control arena correct/12", baseline: 0, value: 0}
-    - {label: "AdamW control MBPP pass@1 pct", baseline: 46.9, value: 12.5}        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+    - {label: "AdamW control MBPP pass@1 pct", baseline: 50.0, value: 12.5}        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -167,7 +167,7 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
 artifacts: []       # paths with logs, traces or profiles
 agents: [{name: "Devin", model: "SWE-2.1 Max (Cognition)"}]          # coding agents used: - {name: "Claude Code", model: "..."}
 notes: ""           # free form: anything else the judges should know
-limitations: "Single seed, single model family, 12-step GRPO rounds; kernel eval suites are 12+8 synthetic operators, not production kernels; GSM8K/MBPP probes use 64/32 items. AdamW control collapsed in this pipeline, but other optimizer/LR combinations were not exhaustively searched. k12-style correct-but-slow outputs occur and count against the fast rate."     # free form: where it does not help, what it costs, what you did not test
+limitations: "Single seed, single model family, 12-step GRPO rounds; kernel eval suites are 12+8 synthetic operators, not production kernels; GSM8K/MBPP probes use 32/16 items in the reproduce command. AdamW control collapsed in this pipeline, but other optimizer/LR combinations were not exhaustively searched. k12-style correct-but-slow outputs occur and count against the fast rate."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
