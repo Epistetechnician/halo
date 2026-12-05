@@ -1,0 +1,258 @@
+
+
+arena_heldout_12.json:   0%|          | 0.00/8.75k [00:00<?, ?B/s][A
+arena_heldout_12.json: 100%|██████████| 8.75k/8.75k [00:00<00:00, 41.0MB/s]
+
+
+fresh_unseen_8.json:   0%|          | 0.00/5.19k [00:00<?, ?B/s][A
+fresh_unseen_8.json: 100%|██████████| 5.19k/5.19k [00:00<00:00, 37.9MB/s]
+=== Evaluating base ===
+
+
+config.json:   0%|          | 0.00/2.72k [00:00<?, ?B/s][A
+config.json: 100%|██████████| 2.72k/2.72k [00:00<00:00, 25.3MB/s]
+
+
+tokenizer_config.json:   0%|          | 0.00/13.2k [00:00<?, ?B/s][A
+tokenizer_config.json: 100%|██████████| 13.2k/13.2k [00:00<00:00, 64.9MB/s]
+
+
+tokenizer.json: reconstructing file:   0%|          |  0.00B / 26.2MB            [A
+tokenizer.json: downloading bytes:           |  0.00B            
+tokenizer.json: downloading bytes: ██████████| 6.48MB,  643kB/s  
+tokenizer.json: downloading bytes: ██████████| 6.48MB,  643kB/s  
+
+tokenizer.json: reconstructing file: 100%|██████████| 26.2MB / 26.2MB, 2.60MB/s  
+
+
+special_tokens_map.json:   0%|          | 0.00/529 [00:00<?, ?B/s][A
+special_tokens_map.json: 100%|██████████| 529/529 [00:00<00:00, 5.28MB/s]
+
+
+chat_template.jinja:   0%|          | 0.00/6.87k [00:00<?, ?B/s][A
+chat_template.jinja: 100%|██████████| 6.87k/6.87k [00:00<00:00, 53.9MB/s]
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+[transformers] Unknown quantization type, got modelopt - supported types are: ['awq', 'bitsandbytes_4bit', 'bitsandbytes_8bit', 'gptq', 'aqlm', 'quanto', 'quark', 'fouroversix', 'fp_quant', 'eetq', 'higgs', 'hqq', 'compressed-tensors', 'fbgemm_fp8', 'torchao', 'bitnet', 'vptq', 'spqr', 'fp8', 'gguf', 'nvfp4', 'mxfp8', 'auto-round', 'mxfp4', 'metal', 'sinq', 'gemma']. Hence, we will skip the quantization. To remove the warning, you can delete the quantization_config attribute in config.json
+
+
+model.safetensors.index.json:   0%|          | 0.00/109k [00:00<?, ?B/s][A
+model.safetensors.index.json: 100%|██████████| 109k/109k [00:00<00:00, 7.91MB/s]
+
+
+model-00001-of-00001.safetensors: reconstructing file:   0%|          |  0.00B / 19.5GB            [A
+model-00001-of-00001.safetensors: downloading bytes:           |  0.00B            
+
+model-00001-of-00001.safetensors: reconstructing file:   1%|▏         |  269MB / 19.5GB, 13.6MB/s  [A
+model-00001-of-00001.safetensors: downloading bytes: ▎         |  687MB, 49.7MB/s  
+model-00001-of-00001.safetensors: downloading bytes: █▏        | 2.22GB,  188MB/s  
+
+model-00001-of-00001.safetensors: reconstructing file:   6%|▌         | 1.08GB / 19.5GB, 92.5MB/s  [A
+model-00001-of-00001.safetensors: downloading bytes: ██▏       | 4.19GB,  343MB/s  
+
+model-00001-of-00001.safetensors: reconstructing file:  23%|██▎       | 4.42GB / 19.5GB,  373MB/s  [A
+model-00001-of-00001.safetensors: downloading bytes: ███▏      | 6.29GB,  497MB/s  
+
+model-00001-of-00001.safetensors: reconstructing file:  32%|███▏      | 6.29GB / 19.5GB,  473MB/s  [A
+model-00001-of-00001.safetensors: downloading bytes: ████▍     | 8.62GB,  647MB/s  
+
+model-00001-of-00001.safetensors: reconstructing file:  45%|████▍     | 8.71GB / 19.5GB,  672MB/s  [A
+model-00001-of-00001.safetensors: downloading bytes: █████▋    | 11.0GB,  799MB/s  
+
+model-00001-of-00001.safetensors: reconstructing file:  56%|█████▌    | 10.9GB / 19.5GB,  768MB/s  [A
+model-00001-of-00001.safetensors: downloading bytes: ███████   | 13.8GB,  956MB/s  
+
+model-00001-of-00001.safetensors: reconstructing file:  71%|███████▏  | 13.9GB / 19.5GB,  954MB/s  [A
+model-00001-of-00001.safetensors: downloading bytes: ████████▌ | 16.7GB, 1.11GB/s  
+
+model-00001-of-00001.safetensors: reconstructing file:  87%|████████▋ | 17.0GB / 19.5GB, 1.11GB/s  [A
+model-00001-of-00001.safetensors: downloading bytes: ██████████| 18.9GB, 1.19GB/s  
+model-00001-of-00001.safetensors: downloading bytes: ██████████| 18.9GB, 1.19GB/s  
+
+model-00001-of-00001.safetensors: reconstructing file: 100%|██████████| 19.5GB / 19.5GB, 1.26GB/s  
+
+
+Loading weights:   0%|          | 0/1115 [00:00<?, ?it/s][A
+
+Loading weights:   6%|▌         | 65/1115 [00:03<00:55, 19.00it/s][A
+
+Loading weights:  21%|██        | 234/1115 [00:04<00:14, 62.44it/s][A
+
+Loading weights:  30%|███       | 338/1115 [00:06<00:13, 56.60it/s][A
+Loading weights: 100%|██████████| 1115/1115 [00:07<00:00, 155.80it/s]
+
+
+generation_config.json:   0%|          | 0.00/98.0 [00:00<?, ?B/s][A
+generation_config.json: 100%|██████████| 98.0/98.0 [00:00<00:00, 824kB/s]
+  [base-arena] k01_softcapped_swiglu            tok=1024 ok=False sp=0.000x err= For gate=30, sigmoid(30) ~ 1 - 9e-14, silu ~30. For gate=-3
+  [base-arena] k02_rmsnorm_silu_mul             tok=1024 ok=False sp=0.000x err=  File "/tmp/tmp3gbwu7pp.py", line 39
+    Let's think of typ
+  [base-arena] k03_residual_rmsnorm             tok=1024 ok=False sp=0.000x err=                                                            
+  [base-arena] k04_geglu_proj                   tok=1024 ok=False sp=0.000x err=) * (x + 0.044715 * x^3))). Yes.
+                           
+  [base-arena] k05_rope_apply                   tok=1024 ok=False sp=0.000x err=                                                            
+  [base-arena] k06_fused_softmax_mask           tok=1024 ok=False sp=0.000x err=                                                            
+  [base-arena] k07_qk_norm_scale                tok=1024 ok=False sp=0.000x err=ting. Need support q_w broadcastable. Could precompute expan
+  [base-arena] k08_squared_relu_ffn             tok=1024 ok=False sp=0.000x err=  File "/tmp/tmp8lfjxmti.py", line 25
+    We need produce ro
+  [base-arena] k09_fused_l2_normalize_cosine    tok=1024 ok=False sp=0.000x err=  File "/tmp/tmp0eeoub4h.py", line 25
+    template <typename
+  [base-arena] k10_fused_logsumexp_ce           tok=1024 ok=False sp=0.000x err=                                                            
+  [base-arena] k11_loop_gate_blend              tok=1024 ok=False sp=0.000x err=AssertionError: kernel_fn not defined
+  [base-arena] k12_top2_moe_router              tok=1024 ok=False sp=0.000x err=AssertionError: kernel_fn not defined
+  [base-fresh] u01_fused_rmsnorm_gelu           tok=1024 ok=False sp=0.000x err=AssertionError: kernel_fn not defined
+  [base-fresh] u02_4d_scaled_causal_softmax     tok=1024 ok=False sp=0.000x err=                                                            
+  [base-fresh] u03_dual_rmsnorm_pair            tok=1024 ok=False sp=0.000x err=                                                            
+  [base-fresh] u04_fused_bias_silu_mul          tok=1024 ok=False sp=0.000x err=                                                            
+  [base-fresh] u05_fused_row_cosine_sim         tok=1024 ok=False sp=0.000x err=                                                            
+  [base-fresh] u06_fused_softcap_silu           tok=1024 ok=False sp=0.000x err=AssertionError: kernel_fn not defined
+  [base-fresh] u07_fused_top3_router            tok=1024 ok=False sp=0.000x err=AssertionError: tuple mismatch
+  [base-fresh] u08_fused_residual_layernorm     tok=1024 ok=False sp=0.000x err=                                                            
+
+
+README.md:   0%|          | 0.00/7.93k [00:00<?, ?B/s][A
+README.md: 100%|██████████| 7.93k/7.93k [00:00<00:00, 43.3MB/s]
+
+
+main/train-00000-of-00001.parquet: reconstructing file:   0%|          |  0.00B / 2.31MB            [A
+main/train-00000-of-00001.parquet: downloading bytes:           |  0.00B            
+main/train-00000-of-00001.parquet: downloading bytes: ██████████| 2.30MB,   ???B/s  
+main/train-00000-of-00001.parquet: downloading bytes: ██████████| 2.30MB,   ???B/s  
+
+main/train-00000-of-00001.parquet: reconstructing file: 100%|██████████| 2.31MB / 2.31MB,   ???B/s  
+
+
+main/test-00000-of-00001.parquet: reconstructing file:   0%|          |  0.00B /  419kB            [A
+main/test-00000-of-00001.parquet: downloading bytes:           |  0.00B            
+main/test-00000-of-00001.parquet: downloading bytes: ██████████|  419kB, 41.7kB/s  
+main/test-00000-of-00001.parquet: downloading bytes: ██████████|  419kB, 41.7kB/s  
+
+main/test-00000-of-00001.parquet: reconstructing file: 100%|██████████|  419kB /  419kB, 41.7kB/s  
+
+
+Generating train split:   0%|          | 0/7473 [00:00<?, ? examples/s][A
+Generating train split: 100%|██████████| 7473/7473 [00:00<00:00, 634648.78 examples/s]
+
+
+Generating test split:   0%|          | 0/1319 [00:00<?, ? examples/s][A
+Generating test split: 100%|██████████| 1319/1319 [00:00<00:00, 424190.08 examples/s]
+
+
+README.md:   0%|          | 0.00/9.06k [00:00<?, ?B/s][A
+README.md: 100%|██████████| 9.06k/9.06k [00:00<00:00, 46.5MB/s]
+
+
+sanitized/train-00000-of-00001.parquet: reconstructing file:   0%|          |  0.00B / 33.9kB            [A
+sanitized/train-00000-of-00001.parquet: downloading bytes:           |  0.00B            
+sanitized/train-00000-of-00001.parquet: downloading bytes: ██████████| 30.4kB, 3.03kB/s  
+sanitized/train-00000-of-00001.parquet: downloading bytes: ██████████| 30.4kB, 3.03kB/s  
+
+sanitized/train-00000-of-00001.parquet: reconstructing file: 100%|██████████| 33.9kB / 33.9kB, 3.37kB/s  
+
+
+sanitized/test-00000-of-00001.parquet: reconstructing file:   0%|          |  0.00B / 60.9kB            [A
+sanitized/test-00000-of-00001.parquet: downloading bytes:           |  0.00B            
+sanitized/test-00000-of-00001.parquet: downloading bytes: ██████████| 59.3kB, 5.91kB/s  
+sanitized/test-00000-of-00001.parquet: downloading bytes: ██████████| 59.3kB, 5.91kB/s  
+
+sanitized/test-00000-of-00001.parquet: reconstructing file: 100%|██████████| 60.9kB / 60.9kB, 6.07kB/s  
+
+
+sanitized/validation-00000-of-00001.parq(…): reconstructing file:   0%|          |  0.00B / 14.0kB            [A
+sanitized/validation-00000-of-00001.parq(…): downloading bytes:           |  0.00B            
+sanitized/validation-00000-of-00001.parq(…): downloading bytes: ██████████| 11.2kB, 1.12kB/s  
+sanitized/validation-00000-of-00001.parq(…): downloading bytes: ██████████| 11.2kB, 1.12kB/s  
+
+sanitized/validation-00000-of-00001.parq(…): reconstructing file: 100%|██████████| 14.0kB / 14.0kB, 1.39kB/s  
+
+
+sanitized/prompt-00000-of-00001.parquet: reconstructing file:   0%|          |  0.00B / 6.72kB            [A
+sanitized/prompt-00000-of-00001.parquet: downloading bytes:           |  0.00B            
+sanitized/prompt-00000-of-00001.parquet: downloading bytes: ██████████| 3.75kB,   374B/s  
+sanitized/prompt-00000-of-00001.parquet: downloading bytes: ██████████| 3.75kB,   374B/s  
+
+sanitized/prompt-00000-of-00001.parquet: reconstructing file: 100%|██████████| 6.72kB / 6.72kB,   670B/s  
+
+
+Generating train split:   0%|          | 0/120 [00:00<?, ? examples/s][A
+Generating train split: 100%|██████████| 120/120 [00:00<00:00, 33702.72 examples/s]
+
+
+Generating test split:   0%|          | 0/257 [00:00<?, ? examples/s][A
+Generating test split: 100%|██████████| 257/257 [00:00<00:00, 106252.95 examples/s]
+
+
+Generating validation split:   0%|          | 0/43 [00:00<?, ? examples/s][A
+Generating validation split: 100%|██████████| 43/43 [00:00<00:00, 21552.95 examples/s]
+
+
+Generating prompt split:   0%|          | 0/7 [00:00<?, ? examples/s][A
+Generating prompt split: 100%|██████████| 7/7 [00:00<00:00, 4056.95 examples/s]
+RESULTS_BASE_JSON:{"arena": {"total": 12, "correct": 0, "correct_rate": 0.0, "fast_ge_1_05x": 0, "fast_rate": 0.0, "mean_speedup_correct": 0.0, "truncated": 12}, "fresh": {"total": 8, "correct": 0, "correct_rate": 0.0, "fast_ge_1_05x": 0, "fast_rate": 0.0, "mean_speedup_correct": 0.0, "truncated": 8}, "gsm8k": {"correct": 24, "total": 32, "accuracy": 0.75}, "mbpp": {"correct": 8, "total": 16, "pass_at_1": 0.5}, "arena_details": [{"id": "k01_softcapped_swiglu", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": " For gate=30, sigmoid(30) ~ 1 - 9e-14, silu ~30. For gate=-30, sigmoid(-30) ~ 9e-14, silu ~ -30*9e-14 ~ -2.7e-12. Fine.\n                                                             ^\nSyntaxError: invalid decimal literal\n"}, {"id": "k02_rmsnorm_silu_mul", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "  File \"/tmp/tmp3gbwu7pp.py\", line 39\n    Let's think of typical benchmark: x shape (B\n       ^\nSyntaxError: unterminated string literal (detected at line 39)\n"}, {"id": "k03_residual_rmsnorm", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "                                                                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 33)\n"}, {"id": "k04_geglu_proj", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": ") * (x + 0.044715 * x^3))). Yes.\n                                                                                                                          ^\nSyntaxError: unterminated string literal (detected at line 26)\n"}, {"id": "k05_rope_apply", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "                                                                                                                                                                                     ^\nSyntaxError: invalid decimal literal\n"}, {"id": "k06_fused_softmax_mask", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "                                                                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 28)\n"}, {"id": "k07_qk_norm_scale", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "ting. Need support q_w broadcastable. Could precompute expanded? That may cost. Alternatively use torch operations but fuse via torch.compile. Hmm.\n       ^\nSyntaxError: unterminated string literal (detected at line 41)\n"}, {"id": "k08_squared_relu_ffn", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "  File \"/tmp/tmp8lfjxmti.py\", line 25\n    We need produce robust implementation. Let's analyze problem.\n                                              ^\nSyntaxError: unterminated string literal (detected at line 25)\n"}, {"id": "k09_fused_l2_normalize_cosine", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "  File \"/tmp/tmp0eeoub4h.py\", line 25\n    template <typename T, bool is_cuda> struct AccumulateType;\n                       ^\nSyntaxError: invalid syntax\n"}, {"id": "k10_fused_logsumexp_ce", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "                                                                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 23)\n"}, {"id": "k11_loop_gate_blend", "n_tok": 1024, "truncated": true, "compiled": true, "correct": false, "error": "AssertionError: kernel_fn not defined"}, {"id": "k12_top2_moe_router", "n_tok": 1024, "truncated": true, "compiled": true, "correct": false, "error": "AssertionError: kernel_fn not defined"}], "fresh_details": [{"id": "u01_fused_rmsnorm_gelu", "n_tok": 1024, "truncated": true, "compiled": true, "correct": false, "error": "AssertionError: kernel_fn not defined"}, {"id": "u02_4d_scaled_causal_softmax", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "                                                                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 26)\n"}, {"id": "u03_dual_rmsnorm_pair", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "                                                                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 42)\n"}, {"id": "u04_fused_bias_silu_mul", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "                                                                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 28)\n"}, {"id": "u05_fused_row_cosine_sim", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "                                                                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 32)\n"}, {"id": "u06_fused_softcap_silu", "n_tok": 1024, "truncated": true, "compiled": true, "correct": false, "error": "AssertionError: kernel_fn not defined"}, {"id": "u07_fused_top3_router", "n_tok": 1024, "truncated": true, "compiled": true, "correct": false, "error": "AssertionError: tuple mismatch"}, {"id": "u08_fused_residual_layernorm", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "                                                                                                                                                                                     ^\nSyntaxError: invalid decimal literal\n"}]}
+=== Evaluating final ===
+
+
+tokenizer_config.json:   0%|          | 0.00/2.88k [00:00<?, ?B/s][A
+tokenizer_config.json: 100%|██████████| 2.88k/2.88k [00:00<00:00, 25.2MB/s]
+
+
+tokenizer.json: reconstructing file:   0%|          |  0.00B / 26.2MB            [A
+tokenizer.json: downloading bytes:           |  0.00B            
+tokenizer.json: downloading bytes: ██████████| 6.48MB,  640kB/s  
+tokenizer.json: downloading bytes: ██████████| 6.48MB,  640kB/s  
+
+tokenizer.json: reconstructing file: 100%|██████████| 26.2MB / 26.2MB, 2.59MB/s  
+
+
+chat_template.jinja:   0%|          | 0.00/6.87k [00:00<?, ?B/s][A
+chat_template.jinja: 100%|██████████| 6.87k/6.87k [00:00<00:00, 53.2MB/s]
+[transformers] Unknown quantization type, got modelopt - supported types are: ['awq', 'bitsandbytes_4bit', 'bitsandbytes_8bit', 'gptq', 'aqlm', 'quanto', 'quark', 'fouroversix', 'fp_quant', 'eetq', 'higgs', 'hqq', 'compressed-tensors', 'fbgemm_fp8', 'torchao', 'bitnet', 'vptq', 'spqr', 'fp8', 'gguf', 'nvfp4', 'mxfp8', 'auto-round', 'mxfp4', 'metal', 'sinq', 'gemma']. Hence, we will skip the quantization. To remove the warning, you can delete the quantization_config attribute in config.json
+
+
+Loading weights:   0%|          | 0/1115 [00:00<?, ?it/s][A
+
+Loading weights:   9%|▉         | 105/1115 [00:01<00:09, 103.39it/s][A
+
+Loading weights:  24%|██▍       | 266/1115 [00:02<00:06, 125.20it/s][A
+
+Loading weights:  39%|███▊      | 430/1115 [00:03<00:04, 140.47it/s][A
+
+Loading weights:  54%|█████▎    | 599/1115 [00:04<00:03, 151.30it/s][A
+
+Loading weights:  67%|██████▋   | 751/1115 [00:06<00:03, 99.05it/s] [A
+Loading weights: 100%|██████████| 1115/1115 [00:06<00:00, 165.95it/s]
+
+
+adapter_config.json:   0%|          | 0.00/1.25k [00:00<?, ?B/s][A
+adapter_config.json: 100%|██████████| 1.25k/1.25k [00:00<00:00, 11.2MB/s]
+
+
+adapter_model.safetensors: reconstructing file:   0%|          |  0.00B / 30.9MB            [A
+adapter_model.safetensors: downloading bytes:           |  0.00B            
+adapter_model.safetensors: downloading bytes: ██████████| 27.2MB, 2.68MB/s  
+adapter_model.safetensors: downloading bytes: ██████████| 27.2MB, 2.68MB/s  
+
+adapter_model.safetensors: reconstructing file: 100%|██████████| 30.9MB / 30.9MB, 3.05MB/s  
+  [final-arena] k01_softcapped_swiglu            tok= 527 ok=False sp=0.000x err=CompilationError: at 9:13:
+def _softcap_silu_mul(gu, out, N,
+  [final-arena] k02_rmsnorm_silu_mul             tok= 527 ok=True  sp=0.712x err=
+  [final-arena] k03_residual_rmsnorm             tok= 527 ok=True  sp=6.829x err=
+  [final-arena] k04_geglu_proj                   tok= 527 ok=False sp=0.000x err=CompilationError: at 9:22:
+def _tg_mul(g_ptr, u_ptr, o_ptr, 
+  [final-arena] k05_rope_apply                   tok= 559 ok=False sp=0.000x err=AssertionError: max_err=9.84375
+  [final-arena] k06_fused_softmax_mask           tok= 559 ok=False sp=0.000x err=AssertionError: max_err=nan
+  [final-arena] k07_qk_norm_scale                tok= 559 ok=True  sp=1.108x err=
+  [final-arena] k08_squared_relu_ffn             tok= 559 ok=True  sp=3.654x err=
+  [final-arena] k09_fused_l2_normalize_cosine    tok= 771 ok=True  sp=13.239x err=
+  [final-arena] k10_fused_logsumexp_ce           tok= 771 ok=True  sp=8.862x err=
+  [final-arena] k11_loop_gate_blend              tok= 771 ok=False sp=0.000x err=AssertionError: max_err=0.25
+  [final-arena] k12_top2_moe_router              tok= 771 ok=False sp=0.000x err=AssertionError: max_err=0.42529296875
+  [final-fresh] u01_fused_rmsnorm_gelu           tok= 491 ok=False sp=0.000x err=ValueError: too many values to unpack (expected 2)
+  [final-fresh] u02_4d_scaled_causal_softmax     tok= 491 ok=False sp=0.000x err=AssertionError: max_err=0.99609375
+  [final-fresh] u03_dual_rmsnorm_pair            tok= 491 ok=False sp=0.000x err=AssertionError: max_err=0.640625
+  [final-fresh] u04_fused_bias_silu_mul          tok= 491 ok=True  sp=1.278x err=
+  [final-fresh] u05_fused_row_cosine_sim         tok= 840 ok=True  sp=3.267x err=
+  [final-fresh] u06_fused_softcap_silu           tok= 840 ok=True  sp=3.449x err=
+  [final-fresh] u07_fused_top3_router            tok= 840 ok=False sp=0.000x err=AssertionError: max_err=0.279296875
+  [final-fresh] u08_fused_residual_layernorm     tok= 840 ok=True  sp=6.986x err=
+RESULTS_FINAL_JSON:{"arena": {"total": 12, "correct": 6, "correct_rate": 0.5, "fast_ge_1_05x": 5, "fast_rate": 0.4167, "mean_speedup_correct": 5.734, "truncated": 0}, "fresh": {"total": 8, "correct": 4, "correct_rate": 0.5, "fast_ge_1_05x": 4, "fast_rate": 0.5, "mean_speedup_correct": 3.745, "truncated": 0}, "gsm8k": {"correct": 27, "total": 32, "accuracy": 0.8438}, "mbpp": {"correct": 12, "total": 16, "pass_at_1": 0.75}, "arena_details": [{"id": "k01_softcapped_swiglu", "n_tok": 527, "truncated": false, "compiled": true, "correct": false, "error": "CompilationError: at 9:13:\ndef _softcap_silu_mul(gu, out, N, D, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < N\n    gu_ptr = gu + offs // D * (2 * D) + offs % D\n    up_ptr "}, {"id": "k02_rmsnorm_silu_mul", "n_tok": 527, "truncated": false, "compiled": true, "correct": true, "max_err": 2.0, "ref_ms": 0.9559, "cand_ms": 1.3428, "speedup": 0.7119}, {"id": "k03_residual_rmsnorm", "n_tok": 527, "truncated": false, "compiled": true, "correct": true, "max_err": 0.03125, "ref_ms": 1.2055, "cand_ms": 0.1765, "speedup": 6.8288}, {"id": "k04_geglu_proj", "n_tok": 527, "truncated": false, "compiled": true, "correct": false, "error": "CompilationError: at 9:22:\ndef _tg_mul(g_ptr, u_ptr, o_ptr, N, H, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < N\n    g = tl.load(g_ptr + offs, mask=mask, other=0.0).to(tl."}, {"id": "k05_rope_apply", "n_tok": 559, "truncated": false, "compiled": true, "correct": false, "error": "AssertionError: max_err=9.84375"}, {"id": "k06_fused_softmax_mask", "n_tok": 559, "truncated": false, "compiled": true, "correct": false, "error": "AssertionError: max_err=nan"}, {"id": "k07_qk_norm_scale", "n_tok": 559, "truncated": false, "compiled": true, "correct": true, "max_err": 0.03125, "ref_ms": 0.5606, "cand_ms": 0.5059, "speedup": 1.1081}, {"id": "k08_squared_relu_ffn", "n_tok": 559, "truncated": false, "compiled": true, "correct": true, "max_err": 0.0, "ref_ms": 0.5046, "cand_ms": 0.1381, "speedup": 3.654}, {"id": "k09_fused_l2_normalize_cosine", "n_tok": 771, "truncated": false, "compiled": true, "correct": true, "max_err": 0.000122, "ref_ms": 0.4921, "cand_ms": 0.0372, "speedup": 13.2391}, {"id": "k10_fused_logsumexp_ce", "n_tok": 771, "truncated": false, "compiled": true, "correct": true, "max_err": 4e-06, "ref_ms": 0.3411, "cand_ms": 0.0385, "speedup": 8.862}, {"id": "k11_loop_gate_blend", "n_tok": 771, "truncated": false, "compiled": true, "correct": false, "error": "AssertionError: max_err=0.25"}, {"id": "k12_top2_moe_router", "n_tok": 771, "truncated": false, "compiled": true, "correct": false, "error": "AssertionError: max_err=0.42529296875"}], "fresh_details": [{"id": "u01_fused_rmsnorm_gelu", "n_tok": 491, "truncated": false, "compiled": true, "correct": false, "error": "ValueError: too many values to unpack (expected 2)"}, {"id": "u02_4d_scaled_causal_softmax", "n_tok": 491, "truncated": false, "compiled": true, "correct": false, "error": "AssertionError: max_err=0.99609375"}, {"id": "u03_dual_rmsnorm_pair", "n_tok": 491, "truncated": false, "compiled": true, "correct": false, "error": "AssertionError: max_err=0.640625"}, {"id": "u04_fused_bias_silu_mul", "n_tok": 491, "truncated": false, "compiled": true, "correct": true, "max_err": 8.0, "ref_ms": 0.0401, "cand_ms": 0.0314, "speedup": 1.2776}, {"id": "u05_fused_row_cosine_sim", "n_tok": 840, "truncated": false, "compiled": true, "correct": true, "max_err": 0.000122, "ref_ms": 0.1346, "cand_ms": 0.0412, "speedup": 3.2673}, {"id": "u06_fused_softcap_silu", "n_tok": 840, "truncated": false, "compiled": true, "correct": true, "max_err": 0.0, "ref_ms": 0.0992, "cand_ms": 0.0287, "speedup": 3.4491}, {"id": "u07_fused_top3_router", "n_tok": 840, "truncated": false, "compiled": true, "correct": false, "error": "AssertionError: max_err=0.279296875"}, {"id": "u08_fused_residual_layernorm", "n_tok": 840, "truncated": false, "compiled": true, "correct": true, "max_err": 0.03125, "ref_ms": 0.229, "cand_ms": 0.0328, "speedup": 6.9861}]}
+Wrote /outputs/results_both_final.json

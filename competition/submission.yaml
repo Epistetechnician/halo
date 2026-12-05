@@ -164,7 +164,7 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
+artifacts: ["competition/logs/valcanon2-reproduce.log"]       # paths with logs, traces or profiles
 agents: [{name: "Devin", model: "SWE-2.1 Max (Cognition)"}]          # coding agents used: - {name: "Claude Code", model: "..."}
 notes: ""           # free form: anything else the judges should know
 limitations: "Single seed, single model family, 12-step GRPO rounds; kernel eval suites are 12+8 synthetic operators, not production kernels; GSM8K/MBPP probes use 32/16 items in the reproduce command. AdamW control collapsed in this pipeline, but other optimizer/LR combinations were not exhaustively searched. k12-style correct-but-slow outputs occur and count against the fast rate."     # free form: where it does not help, what it costs, what you did not test
