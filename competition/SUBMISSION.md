@@ -34,7 +34,7 @@ Nothing published beyond the base model, openai/gsm8k and google-research-datase
 
 ## Limits
 
-12-step GRPO rounds; kernel suites are 20 synthetic operators plus 12 external KernelBench L1/L2 operators and 8 fused L2/L3 graphs; correct-but-slow outputs occur and count against the fast rate (which is why `RLVR-v3` remains canonical over `RLVR-v4b` despite `RLVR-v4b`'s higher correctness). GSM8K/MBPP probes are 32/16 items. On `Qwen3-8B` (default thinking mode), rank-32 NullSpaceEchelon preserves thinking-token behavior (`0/12` due to 1024-token truncation), indicating that thinking-model basis construction should exclude verbosity directions.
+12-step GRPO rounds; kernel suites are 20 synthetic operators plus 12 external KernelBench L1/L2 operators and 8 fused L2/L3 graphs; correct-but-slow outputs occur and count against the fast rate (which is why `RLVR-v3` remains canonical over `RLVR-v4b` despite `RLVR-v4b`'s higher correctness). GSM8K/MBPP probes are 32/16 items. Cross-architecture transfer on `Qwen3-8B` (`enable_thinking=False`, `<think>`-excluded `lora_A`-only basis, 3 seeds in `competition/artifacts/frontier/qwen3_nothink_3seed.json`) beats Tuned `AdamW + KL + Replay` on external KernelBench (`4.67 ± 2.05` vs `2.67 ± 0.94`) and MBPP (`77.1%` vs `70.8%`), while confirming that `lora_B` (`in_features = r`) must not receive a full-rank basis.
 
 ## Acknowledgment
 

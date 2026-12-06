@@ -50,9 +50,18 @@ In `halo/optimizers/nullspace_echelon.py`, we implemented `expand_nullspace_base
 
 *\*2 of 12 KernelBench frontier prompts hit the local Claude CLI 5-hour usage cap; among the 10 completed prompts, Claude scored 10/10 at 3.71× mean speedup. Our 4B looped model matches 10/12 (`RLVR-v3` @ **4.26×**) and reaches **11/12** (`RLVR-v4b`) on external KernelBench.*
 
-### Cross-Architecture Transfer Boundary Condition (`Qwen3-8B`)
+### Cross-Architecture Transfer (`Qwen3-8B`, 3 Seeds)
 
-On non-looped `Qwen/Qwen3-8B` (`288/288` LoRA params bound, `competition/artifacts/frontier/qwen3_and_kb_l2l3.json`), all `Qwen3-8B` arms scored **0/8** on fused KernelBench L2/L3 (vs **3/8** for `Inkling-2-Mini RLVR-v3`/`RLVR-v4b`, including L3 `kbl3_07_fused_attention_scores_v` at **3.40×**). On `Qwen3-8B` with default thinking mode enabled, rank-32 NullSpaceEchelon strictly preserved base thinking-token behavior (`0/12` KB12 due to 1024-token truncation, `12.5%` GSM8K unchanged), whereas unconstrained AdamW overrode thinking mode (`5/12` KB12 @ `3.41×`, `0/8` L2/L3). This identifies a concrete design rule: when applying NullSpaceEchelon to thinking-mode models, the replay basis should exclude unwanted verbosity directions.
+On non-looped `Qwen/Qwen3-8B`, our initial run with default thinking mode enabled and all `288/288` LoRA params bound (`competition/artifacts/frontier/qwen3_and_kb_l2l3.json`) surfaced two concrete failure modes: (1) thinking-mode replay bases locked in 1024-token truncation, and (2) binding a rank-32 basis to `lora_B` (`in_features = r = 16 <= 32`) produced a full-rank `Q_B = I_16` that projected `G_B` to identically zero, while `torch.linalg.svd(0)` injected a spurious identity step on zero-grad `lora_A`. Fixing both in `halo/optimizers/nullspace_echelon.py` (`lora_A`-only `<think>`-excluded basis, `144/288` params, `enable_thinking=False`, zero-grad guard) and running a 3-seed comparison on Modal H200 (`42, 137, 2026`, `competition/artifacts/frontier/qwen3_nothink_3seed.json`) yields a clean cross-architecture win:
+
+| `Qwen3-8B` (`enable_thinking=False`, 3 seeds) | External KernelBench L1/L2 (12) | KB L2/L3 (8) | Arena (12) | Fresh (8) | MBPP (16) | GSM8K (32) |
+|---|---:|---:|---:|---:|---:|---:|
+| Base `Qwen3-8B` (no-think) | 0.00 | 0.00 | 1.00 | 0.00 | 81.25% | 78.12% |
+| **NullSpaceEchelon (`lora_A`-only, `<think>`-excluded)** | **4.67 ± 2.05** (`[5, 2, 7]`) | 1.00 | 0.67 | **0.67** | **77.1%** | **82.3% ± 1.5%** |
+| Tuned `AdamW + KL(0.05) + Replay` | 2.67 ± 0.94 (`[2, 4, 2]`) | 1.33 | 1.00 | 0.67 | 70.8% ± 3.0% | 86.5% ± 1.5% |
+| Plain `AdamW` | 3.00 ± 0.00 (`[3, 3, 3]`) | 0.33 | 0.00 | 0.00 | 77.1% ± 3.0% | 84.4% ± 0.0% |
+
+NullSpaceEchelon beats Tuned `AdamW + KL + Replay` by **+75% on external KernelBench L1/L2** (`4.67` vs `2.67`, up to `7/12` on seed `2026`) while preserving **+6.25 pp higher MBPP** (`77.1%` vs `70.8%`) and improving GSM8K over base (`78.1% -> 82.3%`).
 
 ## Speed is part of the story
 

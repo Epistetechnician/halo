@@ -92,7 +92,7 @@ def biorth_echelon_update(
 
     rows, cols = m32.shape
     eff_rank = min(rank, rows, cols)
-    if eff_rank <= 0:
+    if eff_rank <= 0 or float(m32.norm().item()) <= _EPS:
         return torch.zeros_like(matrix), torch.zeros(cols, device=matrix.device, dtype=torch.float32)
 
     # Exact thin polar factor when rank covers min(rows, cols) (common for LoRA A/B matrices).
@@ -149,6 +149,8 @@ class NullSpaceEchelon(torch.optim.Optimizer):
 
     def set_nullspace_basis(self, param: torch.nn.Parameter, basis: torch.Tensor) -> None:
         """Bind an orthonormal basis ``(in_features, k)`` to protect ``param``'s right-nullspace."""
+        if basis.ndim == 2 and param.ndim == 2 and basis.shape[1] >= param.shape[1]:
+            return
         self.nullspace_bases[id(param)] = basis.detach().to(dtype=torch.float32)
 
     @torch.no_grad()

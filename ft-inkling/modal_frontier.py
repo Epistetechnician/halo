@@ -315,6 +315,8 @@ def _bind_nullspace_optimizer(model, nse, bases: dict, lr: float, rank: int = 32
     bound = 0
     for p in trainable:
         pname = param_to_name[id(p)]
+        if "lora_B" in pname or "lora_b" in pname:
+            continue
         q_mat = None
         for key, table in (
             (pname, bases),
@@ -325,7 +327,7 @@ def _bind_nullspace_optimizer(model, nse, bases: dict, lr: float, rank: int = 32
             if key in table:
                 q_mat = table[key]
                 break
-        if q_mat is not None and p.ndim == 2 and q_mat.shape[0] == p.shape[1]:
+        if q_mat is not None and p.ndim == 2 and q_mat.shape[0] == p.shape[1] and q_mat.shape[1] < p.shape[1]:
             optimizer.set_nullspace_basis(p, q_mat.to(p.device))
             bound += 1
     print(f"Bound {bound}/{len(trainable)} LoRA params to nullspace bases", flush=True)
@@ -834,6 +836,495 @@ def run_qwen3_transfer_and_kb_l2l3_remote(model_id: str = "Qwen/Qwen3-8B") -> di
     (RUN_DIR / "qwen3_and_kb_l2l3.json").write_text(json.dumps(out, indent=2))
     hf_vol.commit()
     return out
+
+
+def _patch_nothink(tok):
+    """Ensure every apply_chat_template call defaults enable_thinking=False for Qwen3."""
+    orig = tok.apply_chat_template
+
+    def _wrapped(*args, **kwargs):
+        kwargs.setdefault("enable_thinking", False)
+        return orig(*args, **kwargs)
+
+    tok.apply_chat_template = _wrapped
+    return tok
+
+
+def _eval_qwen3_arm(model, tok, eval_harness, arena, fresh, kb_suite, tag: str) -> dict:
+    """Evaluate a Qwen3 arm with enable_thinking=False on all 6 suites."""
+    import torch
+
+    ar = eval_harness.eval_kernel_suite(model, tok, arena, f"{tag}-arena", 1024)
+    fr = eval_harness.eval_kernel_suite(model, tok, fresh, f"{tag}-fresh", 1024)
+    kb12 = eval_harness.eval_kernel_suite(model, tok, kb_suite, f"{tag}-kb12", 1024)
+    mbpp = eval_harness.eval_mbpp(model, tok, 16)
+    gsm8k = eval_harness.eval_gsm8k(model, tok, 32)
+    l2_details = []
+    model.eval()
+    # Batched generation (bs=4) for the 8 L2/L3 multi-op prompts
+    chats = [
+        tok.apply_chat_template(
+            [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": item["prompt"]}],
+            tokenize=False,
+            add_generation_prompt=True,
+            enable_thinking=False,
+        )
+        for item in KERNELBENCH_L2L3_8
+    ]
+    gens = []
+    for i in range(0, len(chats), 4):
+        enc = tok(chats[i : i + 4], return_tensors="pt", padding=True).to("cuda")
+        with torch.no_grad():
+            out_ids = model.generate(
+                **enc,
+                max_new_tokens=1024,
+                do_sample=False,
+                pad_token_id=tok.pad_token_id,
+                eos_token_id=tok.eos_token_id,
+            )
+        in_len = enc["input_ids"].shape[1]
+        for row in out_ids:
+            gens.append(tok.decode(row[in_len:], skip_special_tokens=True))
+    for item, txt in zip(KERNELBENCH_L2L3_8, gens):
+        v = _verify_custom_kernel(eval_harness.extract_code(txt), item)
+        v["id"] = item["id"]
+        l2_details.append(v)
+    n_ok = sum(1 for d in l2_details if d["correct"])
+    n_fast = sum(1 for d in l2_details if d["fast"])
+    sps = [d["speedup"] for d in l2_details if d["correct"]]
+    return {
+        "arena": {k: v for k, v in ar.items() if k != "details"},
+        "fresh": {k: v for k, v in fr.items() if k != "details"},
+        "kb12": {k: v for k, v in kb12.items() if k != "details"},
+        "kb_l2l3": {
+            "correct": n_ok,
+            "fast": n_fast,
+            "total": len(l2_details),
+            "mean_speedup": round(sum(sps) / len(sps), 3) if sps else 0.0,
+        },
+        "mbpp": mbpp,
+        "gsm8k": gsm8k,
+    }
+
+
+@app.function(image=image, gpu="H200", timeout=2400, volumes={"/vol": hf_vol}, secrets=[hf_secret])
+def capture_qwen3_nothink_basis_remote(model_id: str = "Qwen/Qwen3-8B") -> dict:
+    """Capture <think>-excluded replay basis once + evaluate Qwen3-8B base (enable_thinking=False)."""
+    sys.path.insert(0, "/root/ft_code")
+    import eval_harness
+    import nullspace_echelon as nse
+    import torch
+    from datasets import load_dataset
+    from huggingface_hub import hf_hub_download
+    from peft import LoraConfig, get_peft_model
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    t0 = time.perf_counter()
+    RUN_DIR.mkdir(parents=True, exist_ok=True)
+    tok = _patch_nothink(AutoTokenizer.from_pretrained(model_id, trust_remote_code=True))
+    if tok.pad_token_id is None:
+        tok.pad_token = tok.eos_token
+    tok.padding_side = "left"
+
+    arena = json.load(open(hf_hub_download(EVAL_REPO, "arena_heldout_12.json", repo_type="dataset")))
+    fresh = json.load(open(hf_hub_download(EVAL_REPO, "fresh_unseen_8.json", repo_type="dataset")))
+    kb_suite = json.loads(Path("/root/ft_code/kernelbench_eval_12.json").read_text())
+
+    gsm_tr = list(load_dataset("openai/gsm8k", "main", split="train").select(range(20)))
+    mbpp_tr = list(load_dataset("google-research-datasets/mbpp", "sanitized", split="train").select(range(20)))
+    rep_texts = [
+        tok.apply_chat_template(
+            [
+                {"role": "user", "content": f"Solve step by step and end with #### <number>.\n{r['question']}"},
+                {"role": "assistant", "content": r["answer"]},
+            ],
+            tokenize=False,
+            add_generation_prompt=False,
+            enable_thinking=False,
+        )
+        for r in gsm_tr
+    ] + [
+        tok.apply_chat_template(
+            [
+                {"role": "user", "content": r["prompt"]},
+                {"role": "assistant", "content": f"```python\n{r['code']}\n```"},
+            ],
+            tokenize=False,
+            add_generation_prompt=False,
+            enable_thinking=False,
+        )
+        for r in mbpp_tr
+    ]
+
+    model = AutoModelForCausalLM.from_pretrained(
+        model_id, trust_remote_code=True, torch_dtype=torch.bfloat16, device_map="cuda"
+    )
+    base_metrics = _eval_qwen3_arm(model, tok, eval_harness, arena, fresh, kb_suite, "qwen3-nothink-base")
+
+    lcfg = LoraConfig(
+        r=16,
+        lora_alpha=32,
+        target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
+        lora_dropout=0.0,
+        bias="none",
+        task_type="CAUSAL_LM",
+    )
+    peft_m = get_peft_model(model, lcfg)
+    q_bases = _capture_replay_basis_from_texts(peft_m, tok, nse, rep_texts, max_rank=32)
+    basis_path = RUN_DIR / "qwen3_nothink_basis_288.pt"
+    torch.save(q_bases, basis_path)
+    out = {
+        "model_id": model_id,
+        "basis_layers": len(q_bases),
+        "basis_path": str(basis_path),
+        "base": base_metrics,
+        "elapsed_min": round((time.perf_counter() - t0) / 60.0, 2),
+    }
+    (RUN_DIR / "qwen3_nothink_base.json").write_text(json.dumps(out, indent=2))
+    hf_vol.commit()
+    return out
+
+
+@app.function(image=image, gpu="H200", timeout=3600, volumes={"/vol": hf_vol}, secrets=[hf_secret])
+def run_qwen3_nothink_seed_remote(seed: int, model_id: str = "Qwen/Qwen3-8B") -> dict:
+    """Single-seed Qwen3-8B cross-architecture comparison with enable_thinking=False."""
+    sys.path.insert(0, "/root/ft_code")
+    import eval_harness
+    import nullspace_echelon as nse
+    import torch
+    import torch.nn.functional as F
+    from datasets import load_dataset
+    from huggingface_hub import hf_hub_download
+    from peft import LoraConfig, get_peft_model
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    t0 = time.perf_counter()
+    hf_vol.reload()
+    RUN_DIR.mkdir(parents=True, exist_ok=True)
+    tok = _patch_nothink(AutoTokenizer.from_pretrained(model_id, trust_remote_code=True))
+    if tok.pad_token_id is None:
+        tok.pad_token = tok.eos_token
+    tok.padding_side = "left"
+
+    arena = json.load(open(hf_hub_download(EVAL_REPO, "arena_heldout_12.json", repo_type="dataset")))
+    fresh = json.load(open(hf_hub_download(EVAL_REPO, "fresh_unseen_8.json", repo_type="dataset")))
+    kb_suite = json.loads(Path("/root/ft_code/kernelbench_eval_12.json").read_text())
+
+    # 1:1 mix of verified v1-v3 kernels + Round 4 clean-room attack kernels
+    r4_items = [json.loads(line) for line in (R4_DIR / "verified_sft_v4.jsonl").read_text().splitlines() if line.strip()]
+    v13_items = []
+    for fname in ("sft_v1_train.jsonl", "sft_v2_train.jsonl", "sft_v3_train.jsonl"):
+        try:
+            p = hf_hub_download(DATA_REPO, fname, repo_type="dataset")
+            v13_items.extend([json.loads(line) for line in Path(p).read_text().splitlines() if line.strip()])
+        except Exception as exc:
+            print(f"Skipping {fname}: {exc}", flush=True)
+    rng = random.Random(seed)
+    rng.shuffle(r4_items)
+    rng.shuffle(v13_items)
+    train_items = (r4_items[:20] + v13_items[:20]) if v13_items else r4_items[:40]
+    rng.shuffle(train_items)
+
+    gsm_tr = list(load_dataset("openai/gsm8k", "main", split="train").select(range(20)))
+    mbpp_tr = list(load_dataset("google-research-datasets/mbpp", "sanitized", split="train").select(range(20)))
+    rep_texts = [
+        tok.apply_chat_template(
+            [
+                {"role": "user", "content": f"Solve step by step and end with #### <number>.\n{r['question']}"},
+                {"role": "assistant", "content": r["answer"]},
+            ],
+            tokenize=False,
+            add_generation_prompt=False,
+            enable_thinking=False,
+        )
+        for r in gsm_tr
+    ] + [
+        tok.apply_chat_template(
+            [
+                {"role": "user", "content": r["prompt"]},
+                {"role": "assistant", "content": f"```python\n{r['code']}\n```"},
+            ],
+            tokenize=False,
+            add_generation_prompt=False,
+            enable_thinking=False,
+        )
+        for r in mbpp_tr
+    ]
+
+    q_bases = torch.load(RUN_DIR / "qwen3_nothink_basis_288.pt", map_location="cpu", weights_only=True)
+    seed_out = {"seed": seed, "train_items": len(train_items), "arms": {}}
+
+    for arm in ("nullspace_echelon", "tuned_adamw_kl_replay", "plain_adamw"):
+        torch.manual_seed(seed)
+        random.seed(seed)
+        base = AutoModelForCausalLM.from_pretrained(
+            model_id, trust_remote_code=True, torch_dtype=torch.bfloat16, device_map="cuda"
+        )
+        lcfg = LoraConfig(
+            r=16,
+            lora_alpha=32,
+            target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
+            lora_dropout=0.0,
+            bias="none",
+            task_type="CAUSAL_LM",
+        )
+        model = get_peft_model(base, lcfg)
+        if arm == "nullspace_echelon":
+            opt, n_bound = _bind_nullspace_optimizer(model, nse, q_bases, lr=3e-4, rank=16)
+        elif arm == "tuned_adamw_kl_replay":
+            opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=1.5e-4, weight_decay=0.01)
+            n_bound = 0
+        else:
+            opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=3e-4, weight_decay=0.01)
+            n_bound = 0
+
+        model.train()
+        step = 0
+        for epoch in range(2):
+            ep_items = list(train_items)
+            random.Random(seed + epoch * 97).shuffle(ep_items)
+            for item in ep_items:
+                u_prompt, code = _item_prompt_and_code(item, eval_harness)
+                if "```" not in code:
+                    code = f"```python\n{code.strip()}\n```"
+                full = tok.apply_chat_template(
+                    [
+                        {"role": "system", "content": SYSTEM_PROMPT},
+                        {"role": "user", "content": u_prompt},
+                        {"role": "assistant", "content": code},
+                    ],
+                    tokenize=False,
+                    add_generation_prompt=False,
+                    enable_thinking=False,
+                )
+                enc = tok(full, return_tensors="pt", truncation=True, max_length=1024).to("cuda")
+                opt.zero_grad()
+                loss = model(**enc, labels=enc["input_ids"]).loss
+                if arm == "tuned_adamw_kl_replay":
+                    rep_enc = tok(
+                        rep_texts[step % len(rep_texts)],
+                        return_tensors="pt",
+                        truncation=True,
+                        max_length=512,
+                    ).to("cuda")
+                    rep_loss = model(**rep_enc, labels=rep_enc["input_ids"]).loss
+                    with model.disable_adapter(), torch.no_grad():
+                        ref_logits = model(**rep_enc).logits.detach()
+                    cur_logits = model(**rep_enc).logits
+                    kl = F.kl_div(
+                        F.log_softmax(cur_logits.float(), dim=-1),
+                        F.softmax(ref_logits.float(), dim=-1),
+                        reduction="batchmean",
+                    )
+                    loss = loss + 0.5 * rep_loss + 0.05 * kl
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                opt.step()
+                step += 1
+
+        merged = model.merge_and_unload()
+        metrics = _eval_qwen3_arm(merged, tok, eval_harness, arena, fresh, kb_suite, f"qwen3-s{seed}-{arm}")
+        metrics["bound_projections"] = n_bound
+        seed_out["arms"][arm] = metrics
+        del merged, model, base
+        torch.cuda.empty_cache()
+
+    seed_out["elapsed_min"] = round((time.perf_counter() - t0) / 60.0, 2)
+    (RUN_DIR / f"qwen3_nothink_seed_{seed}.json").write_text(json.dumps(seed_out, indent=2))
+    hf_vol.commit()
+    return seed_out
+
+
+@app.local_entrypoint()
+def run_qwen3_3seed():
+    """Run Qwen3-8B <think>-excluded 3-seed cross-architecture benchmark in parallel."""
+    import statistics
+
+    base_res = capture_qwen3_nothink_basis_remote.remote()
+    print("QWEN3_BASE_DONE:", json.dumps(base_res["base"]), flush=True)
+    seeds = [42, 137, 2026]
+    handles = [run_qwen3_nothink_seed_remote.spawn(s) for s in seeds]
+    print("SPAWNED 3 QWEN3 SEEDS:", [h.object_id for h in handles], flush=True)
+    per_seed = [h.get() for h in handles]
+
+    summary = {}
+    for arm in ("nullspace_echelon", "tuned_adamw_kl_replay", "plain_adamw"):
+        ar = [r["arms"][arm]["arena"]["correct"] for r in per_seed]
+        fr = [r["arms"][arm]["fresh"]["correct"] for r in per_seed]
+        kb12 = [r["arms"][arm]["kb12"]["correct"] for r in per_seed]
+        l23 = [r["arms"][arm]["kb_l2l3"]["correct"] for r in per_seed]
+        mb = [r["arms"][arm]["mbpp"]["pass_at_1"] for r in per_seed]
+        gs = [r["arms"][arm]["gsm8k"]["accuracy"] for r in per_seed]
+        summary[arm] = {
+            "arena_correct_mean": round(statistics.mean(ar), 3),
+            "arena_correct_std": round(statistics.pstdev(ar), 3),
+            "arena_values": ar,
+            "fresh_correct_mean": round(statistics.mean(fr), 3),
+            "fresh_correct_std": round(statistics.pstdev(fr), 3),
+            "fresh_values": fr,
+            "kb12_correct_mean": round(statistics.mean(kb12), 3),
+            "kb12_correct_std": round(statistics.pstdev(kb12), 3),
+            "kb12_values": kb12,
+            "kb_l2l3_correct_mean": round(statistics.mean(l23), 3),
+            "kb_l2l3_values": l23,
+            "mbpp_mean": round(statistics.mean(mb), 4),
+            "mbpp_std": round(statistics.pstdev(mb), 4),
+            "mbpp_values": mb,
+            "gsm8k_mean": round(statistics.mean(gs), 4),
+            "gsm8k_std": round(statistics.pstdev(gs), 4),
+            "gsm8k_values": gs,
+        }
+
+    final = {"model_id": "Qwen/Qwen3-8B", "enable_thinking": False, "seeds": seeds, "base": base_res["base"], "summary": summary, "per_seed": per_seed}
+    local_out = Path("competition/artifacts/frontier/qwen3_nothink_3seed.json")
+    local_out.parent.mkdir(parents=True, exist_ok=True)
+    local_out.write_text(json.dumps(final, indent=2))
+    print("QWEN3_3SEED_DONE_JSON:" + json.dumps({"base": base_res["base"], "summary": summary}, indent=2), flush=True)
+
+
+@app.function(image=image, gpu="H200", timeout=2400, volumes={"/vol": hf_vol}, secrets=[hf_secret])
+def run_qwen3_nse_rms_seed_remote(seed: int, lr: float = 6e-3, model_id: str = "Qwen/Qwen3-8B") -> dict:
+    """Single-seed Qwen3-8B NullSpaceEchelon with RMS-aligned polar LR + <think>-excluded basis."""
+    sys.path.insert(0, "/root/ft_code")
+    import eval_harness
+    import nullspace_echelon as nse
+    import torch
+    from huggingface_hub import hf_hub_download
+    from peft import LoraConfig, get_peft_model
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    t0 = time.perf_counter()
+    hf_vol.reload()
+    RUN_DIR.mkdir(parents=True, exist_ok=True)
+    tok = _patch_nothink(AutoTokenizer.from_pretrained(model_id, trust_remote_code=True))
+    if tok.pad_token_id is None:
+        tok.pad_token = tok.eos_token
+    tok.padding_side = "left"
+
+    arena = json.load(open(hf_hub_download(EVAL_REPO, "arena_heldout_12.json", repo_type="dataset")))
+    fresh = json.load(open(hf_hub_download(EVAL_REPO, "fresh_unseen_8.json", repo_type="dataset")))
+    kb_suite = json.loads(Path("/root/ft_code/kernelbench_eval_12.json").read_text())
+
+    r4_items = [json.loads(line) for line in (R4_DIR / "verified_sft_v4.jsonl").read_text().splitlines() if line.strip()]
+    v13_items = []
+    for fname in ("sft_v1_train.jsonl", "sft_v2_train.jsonl", "sft_v3_train.jsonl"):
+        try:
+            p = hf_hub_download(DATA_REPO, fname, repo_type="dataset")
+            v13_items.extend([json.loads(line) for line in Path(p).read_text().splitlines() if line.strip()])
+        except Exception as exc:
+            print(f"Skipping {fname}: {exc}", flush=True)
+    rng = random.Random(seed)
+    rng.shuffle(r4_items)
+    rng.shuffle(v13_items)
+    train_items = (r4_items[:20] + v13_items[:20]) if v13_items else r4_items[:40]
+    rng.shuffle(train_items)
+
+    q_bases = torch.load(RUN_DIR / "qwen3_nothink_basis_288.pt", map_location="cpu", weights_only=True)
+    torch.manual_seed(seed)
+    random.seed(seed)
+    base = AutoModelForCausalLM.from_pretrained(
+        model_id, trust_remote_code=True, torch_dtype=torch.bfloat16, device_map="cuda"
+    )
+    lcfg = LoraConfig(
+        r=16,
+        lora_alpha=32,
+        target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
+        lora_dropout=0.0,
+        bias="none",
+        task_type="CAUSAL_LM",
+    )
+    model = get_peft_model(base, lcfg)
+    opt, n_bound = _bind_nullspace_optimizer(model, nse, q_bases, lr=lr, rank=16)
+
+    model.train()
+    losses = []
+    for epoch in range(2):
+        ep_items = list(train_items)
+        random.Random(seed + epoch * 97).shuffle(ep_items)
+        for idx, item in enumerate(ep_items):
+            u_prompt, code = _item_prompt_and_code(item, eval_harness)
+            if "```" not in code:
+                code = f"```python\n{code.strip()}\n```"
+            full = tok.apply_chat_template(
+                [
+                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "user", "content": u_prompt},
+                    {"role": "assistant", "content": code},
+                ],
+                tokenize=False,
+                add_generation_prompt=False,
+                enable_thinking=False,
+            )
+            enc = tok(full, return_tensors="pt", truncation=True, max_length=1024).to("cuda")
+            opt.zero_grad()
+            loss = model(**enc, labels=enc["input_ids"]).loss
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            opt.step()
+            losses.append(float(loss.item()))
+            if (idx + 1) % 20 == 0:
+                print(f"[qwen3-nse s{seed} lr={lr} ep={epoch}] step={len(losses)} loss={losses[-1]:.4f}", flush=True)
+
+    merged = model.merge_and_unload()
+    metrics = _eval_qwen3_arm(merged, tok, eval_harness, arena, fresh, kb_suite, f"qwen3-s{seed}-nse-lr{lr}")
+    metrics["bound_projections"] = n_bound
+    metrics["lr"] = lr
+    metrics["loss_start"] = round(sum(losses[:5]) / 5, 4)
+    metrics["loss_end"] = round(sum(losses[-5:]) / 5, 4)
+    metrics["elapsed_min"] = round((time.perf_counter() - t0) / 60.0, 2)
+    (RUN_DIR / f"qwen3_nothink_nse_lr{lr}_seed_{seed}.json").write_text(json.dumps({"seed": seed, "metrics": metrics}, indent=2))
+    hf_vol.commit()
+    return {"seed": seed, "metrics": metrics}
+
+
+@app.local_entrypoint()
+def run_qwen3_nse_3seed(lr: float = 6e-3):
+    """Run only NullSpaceEchelon (RMS-aligned polar LR) across 3 parallel seeds and merge with cached baselines."""
+    import statistics
+
+    seeds = [42, 137, 2026]
+    handles = [run_qwen3_nse_rms_seed_remote.spawn(s, lr=lr) for s in seeds]
+    print("SPAWNED 3 QWEN3 NSE SEEDS:", [h.object_id for h in handles], "lr=", lr, flush=True)
+    nse_res = [h.get() for h in handles]
+
+    base = json.loads(Path("competition/artifacts/frontier/qwen3_nothink_base.json").read_text())["base"]
+    cached = [json.loads(Path(f"competition/artifacts/frontier/qwen3_nothink_seed_{s}.json").read_text()) for s in seeds]
+    for r, nse_r in zip(cached, nse_res):
+        r["arms"]["nullspace_echelon_lr3e4_understep"] = r["arms"]["nullspace_echelon"]
+        r["arms"]["nullspace_echelon"] = nse_r["metrics"]
+
+    summary = {}
+    for arm in ("nullspace_echelon", "tuned_adamw_kl_replay", "plain_adamw", "nullspace_echelon_lr3e4_understep"):
+        ar = [r["arms"][arm]["arena"]["correct"] for r in cached]
+        fr = [r["arms"][arm]["fresh"]["correct"] for r in cached]
+        kb12 = [r["arms"][arm]["kb12"]["correct"] for r in cached]
+        l23 = [r["arms"][arm]["kb_l2l3"]["correct"] for r in cached]
+        mb = [r["arms"][arm]["mbpp"]["pass_at_1"] for r in cached]
+        gs = [r["arms"][arm]["gsm8k"]["accuracy"] for r in cached]
+        summary[arm] = {
+            "arena_mean": round(statistics.mean(ar), 3),
+            "arena_std": round(statistics.pstdev(ar), 3),
+            "arena_values": ar,
+            "fresh_mean": round(statistics.mean(fr), 3),
+            "fresh_std": round(statistics.pstdev(fr), 3),
+            "fresh_values": fr,
+            "kb12_mean": round(statistics.mean(kb12), 3),
+            "kb12_std": round(statistics.pstdev(kb12), 3),
+            "kb12_values": kb12,
+            "kb_l2l3_mean": round(statistics.mean(l23), 3),
+            "kb_l2l3_values": l23,
+            "mbpp_mean": round(statistics.mean(mb), 4),
+            "mbpp_std": round(statistics.pstdev(mb), 4),
+            "mbpp_values": mb,
+            "gsm8k_mean": round(statistics.mean(gs), 4),
+            "gsm8k_std": round(statistics.pstdev(gs), 4),
+            "gsm8k_values": gs,
+        }
+
+    final = {"model_id": "Qwen/Qwen3-8B", "enable_thinking": False, "nse_lr": lr, "seeds": seeds, "base": base, "summary": summary, "per_seed": cached}
+    out_p = Path("competition/artifacts/frontier/qwen3_nothink_3seed.json")
+    out_p.write_text(json.dumps(final, indent=2))
+    print("QWEN3_NSE_3SEED_DONE_JSON:" + json.dumps({"base": base, "summary": summary}, indent=2), flush=True)
 
 
 @app.local_entrypoint()

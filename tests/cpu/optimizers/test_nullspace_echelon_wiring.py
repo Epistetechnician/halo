@@ -5,7 +5,11 @@ from types import SimpleNamespace
 import torch
 import torch.nn as nn
 
-from halo.optimizers.nullspace_echelon import NullSpaceEchelon, expand_nullspace_bases
+from halo.optimizers.nullspace_echelon import (
+    NullSpaceEchelon,
+    biorth_echelon_update,
+    expand_nullspace_bases,
+)
 from halo.optimizers.registry import NAMED_OPTIMIZER_BUILDERS, register_custom_optimizers
 from halo.trainers.construction.optimizer_selection import build_optimizer, resolve_bf16_optimizer
 
@@ -82,3 +86,15 @@ def test_expand_nullspace_bases_preserves_old_and_new_subspaces():
     proj_new = q_union @ (q_union.T @ q_new)
     assert (q_old - proj_old).norm().item() < 1e-4
     assert (q_new - proj_new).norm().item() < 1e-4
+
+
+def test_zero_grad_and_full_rank_basis_guards():
+    # Zero gradient must produce zero update (no SVD-of-zero identity spike)
+    step, _ = biorth_echelon_update(torch.zeros(16, 64), rank=16)
+    assert step.norm().item() == 0.0
+
+    # Full-rank basis on a low-rank lora_B (in_features == k) must be ignored
+    lora_b = nn.Parameter(torch.zeros(64, 16))
+    opt = NullSpaceEchelon([lora_b], lr=1e-3, rank=16)
+    opt.set_nullspace_basis(lora_b, torch.eye(16))
+    assert id(lora_b) not in opt.nullspace_bases

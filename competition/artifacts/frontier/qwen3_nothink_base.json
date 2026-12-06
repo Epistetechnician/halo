@@ -1,0 +1,51 @@
+{
+  "model_id": "Qwen/Qwen3-8B",
+  "basis_layers": 288,
+  "basis_path": "/vol/runs/frontier/qwen3_nothink_basis_288.pt",
+  "base": {
+    "arena": {
+      "total": 12,
+      "correct": 1,
+      "correct_rate": 0.0833,
+      "fast_ge_1_05x": 1,
+      "fast_rate": 0.0833,
+      "mean_speedup_correct": 1.7632,
+      "truncated": 8
+    },
+    "fresh": {
+      "total": 8,
+      "correct": 0,
+      "correct_rate": 0.0,
+      "fast_ge_1_05x": 0,
+      "fast_rate": 0.0,
+      "mean_speedup_correct": 0.0,
+      "truncated": 4
+    },
+    "kb12": {
+      "total": 12,
+      "correct": 0,
+      "correct_rate": 0.0,
+      "fast_ge_1_05x": 0,
+      "fast_rate": 0.0,
+      "mean_speedup_correct": 0.0,
+      "truncated": 0
+    },
+    "kb_l2l3": {
+      "correct": 0,
+      "fast": 0,
+      "total": 8,
+      "mean_speedup": 0.0
+    },
+    "mbpp": {
+      "correct": 13,
+      "total": 16,
+      "pass_at_1": 0.8125
+    },
+    "gsm8k": {
+      "correct": 25,
+      "total": 32,
+      "accuracy": 0.7812
+    }
+  },
+  "elapsed_min": 8.09
+}
