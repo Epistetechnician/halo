@@ -1,0 +1,154 @@
+{
+  "model_id": "Qwen/Qwen3-8B",
+  "inkling2_rlvr_v3_kb_l2l3": {
+    "correct": 3,
+    "fast": 2,
+    "total": 8,
+    "mean_speedup": 2.064,
+    "details": [
+      {
+        "correct": false,
+        "speedup": 0.0,
+        "fast": false,
+        "error": "CompilationError: at 7:8:\ndef _bias_gelu_scale_kernel(y_ptr, bias_ptr, scale_ptr, out_ptr, M, N, BLOCK_N: tl.constexpr):\n    row = tl.program_id(0)\n    cols = tl.arange(0, BLOCK_N)\n    mask = cols < N\n    y = tl.load(y",
+        "id": "kbl2_01_linear_gelu_scale",
+        "level": "L2"
+      },
+      {
+        "correct": false,
+        "speedup": 0.0,
+        "fast": false,
+        "error": "AssertionError: scale=1.0 diff=6.2500e-02 > 0.05",
+        "id": "kbl2_02_rmsnorm_residual_mul",
+        "level": "L2"
+      },
+      {
+        "correct": false,
+        "speedup": 0.0,
+        "fast": false,
+        "error": "AssertionError: scale=1.0 diff=6.2500e-02 > 0.05",
+        "id": "kbl2_03_swiglu_bias_add",
+        "level": "L2"
+      },
+      {
+        "correct": true,
+        "speedup": 1.759,
+        "fast": true,
+        "id": "kbl2_04_layernorm_affine_gelu",
+        "level": "L2"
+      },
+      {
+        "correct": true,
+        "speedup": 1.03,
+        "fast": false,
+        "id": "kbl2_05_masked_softmax_scale",
+        "level": "L2"
+      },
+      {
+        "correct": false,
+        "speedup": 0.0,
+        "fast": false,
+        "error": "AssertionError: scale=1.0 diff=4.5929e+00 > 0.05",
+        "id": "kbl2_06_logsumexp_sub_softmax",
+        "level": "L2"
+      },
+      {
+        "correct": true,
+        "speedup": 3.404,
+        "fast": true,
+        "id": "kbl3_07_fused_attention_scores_v",
+        "level": "L3"
+      },
+      {
+        "correct": false,
+        "speedup": 0.0,
+        "fast": false,
+        "error": "AssertionError: scale=1.0 diff=1.2500e-01 > 0.05",
+        "id": "kbl3_08_fused_mlp_residual_norm",
+        "level": "L3"
+      }
+    ]
+  },
+  "qwen3_base": {
+    "kb12": {
+      "total": 12,
+      "correct": 0,
+      "correct_rate": 0.0,
+      "fast_ge_1_05x": 0,
+      "fast_rate": 0.0,
+      "mean_speedup_correct": 0.0,
+      "truncated": 12
+    },
+    "kb_l2l3": {
+      "correct": 0,
+      "fast": 0,
+      "total": 8,
+      "mean_speedup": 0.0
+    },
+    "mbpp": {
+      "correct": 0,
+      "total": 16,
+      "pass_at_1": 0.0
+    },
+    "gsm8k": {
+      "correct": 4,
+      "total": 32,
+      "accuracy": 0.125
+    }
+  },
+  "qwen3_nullspace_echelon": {
+    "kb12": {
+      "total": 12,
+      "correct": 0,
+      "correct_rate": 0.0,
+      "fast_ge_1_05x": 0,
+      "fast_rate": 0.0,
+      "mean_speedup_correct": 0.0,
+      "truncated": 12
+    },
+    "kb_l2l3": {
+      "correct": 0,
+      "fast": 0,
+      "total": 8,
+      "mean_speedup": 0.0
+    },
+    "mbpp": {
+      "correct": 0,
+      "total": 16,
+      "pass_at_1": 0.0
+    },
+    "gsm8k": {
+      "correct": 4,
+      "total": 32,
+      "accuracy": 0.125
+    }
+  },
+  "qwen3_adamw": {
+    "kb12": {
+      "total": 12,
+      "correct": 5,
+      "correct_rate": 0.4167,
+      "fast_ge_1_05x": 5,
+      "fast_rate": 0.4167,
+      "mean_speedup_correct": 3.4084,
+      "truncated": 0
+    },
+    "kb_l2l3": {
+      "correct": 0,
+      "fast": 0,
+      "total": 8,
+      "mean_speedup": 0.0
+    },
+    "mbpp": {
+      "correct": 13,
+      "total": 16,
+      "pass_at_1": 0.8125
+    },
+    "gsm8k": {
+      "correct": 5,
+      "total": 32,
+      "accuracy": 0.1562
+    }
+  },
+  "elapsed_min": 46.39
+}

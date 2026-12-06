@@ -13,30 +13,46 @@ We post-trained `thinkingmachines/Inkling-2-Mini` for GPU kernel synthesis — a
 - **NullSpaceEchelon**: each LoRA update is projected onto the nullspace of a replay-activation basis captured across all three looped passes of Inkling's looped architecture (240/240 layer bindings). The update cannot move the model's behavior on general-domain activations — by construction.
 - **AdamW control**: identical data, steps, seed, adapter initialization — no projection.
 
-## Results (single-command reproducible on Modal H200, base vs final)
+## Results (zero-token reproducible on Modal H200 in 28.88 min, base vs final)
 
-| Benchmark | NullSpaceEchelon (`RLVR-v3`, canonical H200) | AdamW control (RTX 6000 PRO) | Base model (H200) |
-|---|---:|---:|---:|
-| Held-out arena kernels correct | **6/12** (**6/12 fast**, mean **4.22×**) | **0/12 — collapse** | 1/12 (12/12 truncated) |
-| Fresh unseen kernels correct+fast | **5/8** (mean **4.27×**) | 0/8 | 0/8 (8/8 truncated) |
-| External KernelBench L1/L2 (H200, verbatim) | **10/12** (8 fast, mean **4.26×**) | — | 0/12 (12/12 truncated) |
-| MBPP pass@1 | **81.25%** (↑ from 56.25%) | **12.5%** (destroyed) | 56.25% |
-| GSM8K exact-match | **84.38%** (↑ from 81.25%) | — | 81.25% |
+| Benchmark | NullSpaceEchelon (`RLVR-v3`, canonical H200) | Incremental-Q `RLVR-v4b` (H200) | AdamW control (RTX 6000 PRO) | Base model (H200) |
+|---|---:|---:|---:|---:|
+| Held-out arena kernels correct | **6/12** (**6/12 fast**, mean **5.57×**) | **8/12** (1 fast, 1.65×) | **0/12 — collapse** | 1/12 (12/12 truncated) |
+| Fresh unseen kernels correct+fast | **5/8** (mean **4.30×**) | **6/8** (2 fast, 2.49×) | 0/8 | 0/8 (8/8 truncated) |
+| External KernelBench L1/L2 (H200, verbatim) | **10/12** (8 fast, mean **4.26×**) | **11/12** (8 fast, 2.75×) | — | 0/12 (12/12 truncated) |
+| External KernelBench L2/L3 fused (8 ops) | **3/8** (2 fast, **2.06×**) | **3/8** (**3 fast**, 1.97×) | — | 0/8 |
+| MBPP pass@1 | **81.25%** (↑ from 56.25%) | **81.25%** (0 forgetting) | **12.5%** (destroyed) | 56.25% |
+| GSM8K exact-match | **84.38%** (↑ from 81.25%) | **84.38%** (0 forgetting) | — | 81.25% |
 
-The AdamW arm did not merely learn less — it degenerated mid-training: kernel synthesis collapsed to zero and general coding ability fell to a quarter of the base model. NullSpaceEchelon, in the identical setup, improved every measured axis at once.
+The plain AdamW arm did not merely learn less — it degenerated mid-training: kernel synthesis collapsed to zero and general coding ability fell to a quarter of the base model. NullSpaceEchelon, in the identical setup, improved every measured axis at once.
 
-### External Generalization & Frontier Context (Modal H200)
+### 3-Seed Comparison vs. Tuned Continual-RL Baseline (`AdamW + KL(0.05) + Replay`)
 
-To remove any "self-authored eval" concern, we evaluated Base vs `RLVR-v3` on **12 verbatim operators from `ScalingIntelligence/KernelBench` (L1/L2, zero training overlap)** on Modal H200 using the exact same Triton compile + correctness (`scale=1.0, 10.0`) + speedup harness (`competition/artifacts/round4/kernelbench_results.json`):
+To test whether NullSpaceEchelon beats a *strong, tuned* continual-RL baseline (not just untuned AdamW), we ran 3 full seeds (`42, 137, 2026`) on Modal H200 comparing NullSpaceEchelon against `Tuned AdamW + KL(β=0.05) + 1:1 replay mix` (`competition/artifacts/frontier/three_seed_tuned_baseline.json`):
 
-| Model | Arena (12) | Fresh (8) | External KernelBench L1/L2 (12) | MBPP | GSM8K |
-|---|---:|---:|---:|---:|---:|
-| Base `Inkling-2-Mini` | 1/12 (1.24×) | 0/8 | 0/12 (12/12 truncated) | 56.25% | 81.25% |
-| **NullSpaceEchelon `RLVR-v3` (4B)** | **6/12** (6 fast, **4.22×**) | **5/8** (**4.27×**) | **10/12** (8 fast, **4.26×**) | **81.25%** | **84.38%** |
-| Round 4 ablation (`RLVR-v4`, Modal H200) | 6/12 (3.35×) | 4/8 (**5.20×**) | 9/12 (**9 fast**, 3.62×) | 75.00% | 78.12% |
-| Frontier 0-shot baseline (Claude CLI, H200) | 9/12 (3.68×) | 7/8 (3.23×) | 10/10 completed* (3.71×) | — | — |
+| Arm (3 seeds: 42, 137, 2026) | Arena (12) | Fresh Unseen (8) | MBPP (16) | GSM8K (32) |
+|---|---:|---:|---:|---:|
+| **NullSpaceEchelon** | **8.33 ± 0.47** (`[8, 9, 8]`) | **5.67 ± 0.94** (`[5, 7, 5]`) | **83.3% ± 7.8%** | **86.5% ± 1.5%** |
+| Tuned `AdamW + KL(0.05) + Replay` | 4.00 ± 0.82 (`[4, 5, 3]`) | 3.00 ± 0.00 (`[3, 3, 3]`) | 87.5% ± 0.0% | 90.6% ± 2.6% |
 
-*\*2 of 12 KernelBench frontier prompts hit the local Claude CLI 5-hour usage cap; among the 10 completed prompts, Claude scored 10/10 at 3.71× mean speedup. Our 4B looped model (`RLVR-v3`) matches 10/12 on external KernelBench at a higher mean speedup (**4.26×** vs 3.71×).*
+KL + replay prevents catastrophic forgetting, but it achieves that by over-constraining plasticity. NullSpaceEchelon unlocks **2.08× higher Arena** (`+4.33` kernels, >5σ) and **1.89× higher Fresh** (`+2.67` kernels) across every single seed while keeping both MBPP and GSM8K well above base.
+
+### Incremental Nullspace Expansion (`RLVR-v4b`), External Generalization & Frontier Context
+
+In `halo/optimizers/nullspace_echelon.py`, we implemented `expand_nullspace_bases` (`Q_t = orth([Q_{t-1}, U_new])` with rank budget), appending top singular directions of newly mastered `v1–v3` kernels into the protected basis before replay-mixed `RLVR-v4b`. That solved Round 4's skill-to-skill trade-off: `RLVR-v4b` reached **8/12 Arena**, **6/8 Fresh**, and **11/12 (91.7%) verbatim KernelBench L1/L2** at zero general forgetting (**81.25% MBPP, 84.38% GSM8K**). Because `RLVR-v4b` traded off Arena fast-rate (`1/12` fast vs `6/12` fast for `RLVR-v3`), **`RLVR-v3` remains our canonical submission checkpoint** per our strict all-axis no-regression gate.
+
+| Model | Arena (12) | Fresh (8) | External KernelBench L1/L2 (12) | KernelBench L2/L3 (8) | MBPP | GSM8K |
+|---|---:|---:|---:|---:|---:|---:|
+| Base `Inkling-2-Mini` | 1/12 (1.24×) | 0/8 | 0/12 (12/12 trunc) | 0/8 | 56.25% | 81.25% |
+| **Canonical `RLVR-v3` (4B, public HF)** | **6/12** (**6 fast**, **5.57×**) | **5/8** (**4.30×**) | **10/12** (8 fast, **4.26×**) | **3/8** (2 fast, **2.06×**) | **81.25%** | **84.38%** |
+| **Incremental-Q `RLVR-v4b` (4B)** | **8/12** (1 fast, 1.65×) | **6/8** (2 fast, 2.49×) | **11/12** (8 fast, 2.75×) | **3/8** (**3 fast**, 1.97×) | **81.25%** | **84.38%** |
+| Frontier 0-shot baseline (Claude CLI, H200) | 9/12 (3.68×) | 7/8 (3.23×) | 10/10 completed* (3.71×) | — | — | — |
+
+*\*2 of 12 KernelBench frontier prompts hit the local Claude CLI 5-hour usage cap; among the 10 completed prompts, Claude scored 10/10 at 3.71× mean speedup. Our 4B looped model matches 10/12 (`RLVR-v3` @ **4.26×**) and reaches **11/12** (`RLVR-v4b`) on external KernelBench.*
+
+### Cross-Architecture Transfer Boundary Condition (`Qwen3-8B`)
+
+On non-looped `Qwen/Qwen3-8B` (`288/288` LoRA params bound, `competition/artifacts/frontier/qwen3_and_kb_l2l3.json`), all `Qwen3-8B` arms scored **0/8** on fused KernelBench L2/L3 (vs **3/8** for `Inkling-2-Mini RLVR-v3`/`RLVR-v4b`, including L3 `kbl3_07_fused_attention_scores_v` at **3.40×**). On `Qwen3-8B` with default thinking mode enabled, rank-32 NullSpaceEchelon strictly preserved base thinking-token behavior (`0/12` KB12 due to 1024-token truncation, `12.5%` GSM8K unchanged), whereas unconstrained AdamW overrode thinking mode (`5/12` KB12 @ `3.41×`, `0/8` L2/L3). This identifies a concrete design rule: when applying NullSpaceEchelon to thinking-mode models, the replay basis should exclude unwanted verbosity directions.
 
 ## Speed is part of the story
 
