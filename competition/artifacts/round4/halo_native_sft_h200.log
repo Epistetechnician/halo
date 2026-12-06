@@ -1,0 +1,2996 @@
+=== PYTEST (rc=1) ===
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.0.3, pluggy-1.6.0 -- /usr/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'default' -> database=DirectoryBasedExampleDatabase(PosixPath('/workspace/.hypothesis/examples'))
+rootdir: /workspace
+configfile: pyproject.toml
+plugins: rerunfailures-16.1, flakefinder-1.1.0, anyio-4.15.1, shard-0.1.2, xdist-3.8.0, hypothesis-6.130.8, typeguard-4.5.1, platformdirs-4.13.5
+collecting ... collected 1 item
+Running 1 items in this shard: tests/cpu/optimizers/test_nullspace_echelon_wiring.py::test_nullspace_echelon_registered_and_built_by_halo
+
+tests/cpu/optimizers/test_nullspace_echelon_wiring.py::test_nullspace_echelon_registered_and_built_by_halo FAILED [100%]
+
+=================================== FAILURES ===================================
+_____________ test_nullspace_echelon_registered_and_built_by_halo ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_nullspace_echelon_registe0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x2b203b93d100>
+
+    def test_nullspace_echelon_registered_and_built_by_halo(tmp_path, monkeypatch):
+        register_custom_optimizers()
+        assert "nullspace_echelon" in NAMED_OPTIMIZER_BUILDERS
+    
+        model = _TinyLoRAModel()
+        q = torch.linalg.qr(torch.randn(16, 4)).Q
+        q_path = tmp_path / "replay_q.pt"
+        torch.save({"lora_a.weight": q}, q_path)
+        monkeypatch.setenv("HALO_ECHELON_NULLSPACE_PATH", str(q_path))
+        monkeypatch.setenv("HALO_ECHELON_RANK", "4")
+    
+        args = SimpleNamespace(
+            optim="nullspace_echelon",
+            bf16=True,
+            learning_rate=1e-3,
+            weight_decay=0.0,
+            adam_beta1=0.9,
+            adam_beta2=0.95,
+            adam_epsilon=1e-8,
+        )
+        cfg = SimpleNamespace(bf16_optimizer=None, fp32_non_ep_params=False)
+    
+        # bf16_optimizer must NOT hijack explicit optim="nullspace_echelon"
+        assert resolve_bf16_optimizer(None, cfg, args, replicated_ddp=False) is False
+    
+        opt = build_optimizer(
+            model,
+            args,
+            decay_parameters=["lora_a.weight", "lora_b.weight"],
+            bf16_optimizer=False,
+            config=cfg,
+            has_ep_layers=False,
+            get_optimizer_cls_and_kwargs=lambda a, m: (torch.optim.AdamW, {"lr": a.learning_rate}),
+        )
+        assert isinstance(opt, NullSpaceEchelon)
+>       assert model.lora_a.weight in opt.nullspace_bases
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: Boolean value of Tensor with more than one value is ambiguous
+
+tests/cpu/optimizers/test_nullspace_echelon_wiring.py:59: RuntimeError
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:1
+  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:1: DeprecationWarning: Importing from torchao.dtypes.uintx.dyn_int8_act_int4_wei_cpu_layout is deprecated. Please use 'from torchao.prototype.dtypes import Int8DynamicActInt4WeightCPULayout' instead. This import path will be removed in a future release of torchao. See https://github.com/pytorch/ao/issues/2752 for more details.
+    from .dyn_int8_act_int4_wei_cpu_layout import (
+
+../usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:22
+  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:22: DeprecationWarning: Importing from torchao.dtypes.uintx.uintx_layout is deprecated. Please use 'from torchao.prototype.dtypes import UintxLayout, UintxTensor' instead. This import path will be removed in a future release of torchao. See https://github.com/pytorch/ao/issues/2752 for more details.
+    from .uintx_layout import (
+
+../usr/local/lib/python3.12/dist-packages/torchao/dtypes/__init__.py:23
+  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/__init__.py:23: DeprecationWarning: Importing BlockSparseLayout from torchao.dtypes is deprecated. Please use 'from torchao.prototype.dtypes import BlockSparseLayout' instead. This import path will be removed in a future torchao release. Please check issue: https://github.com/pytorch/ao/issues/2752 for more details. 
+    from .uintx.block_sparse_layout import BlockSparseLayout
+
+../usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:365: 14 warnings
+  /usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/cpu/optimizers/test_nullspace_echelon_wiring.py::test_nullspace_echelon_registered_and_built_by_halo
+======================= 1 failed, 17 warnings in 19.54s ========================
+
+
+=== HALO NATIVE SFT (rc=0, elapsed=110.0s) ===
+12/06/2026 03:06:50 - INFO - halo.runtime.filesystem - Shared-filesystem scope: {'DIST_SHARED_FILESYSTEM': 'shared', 'DIST_INPUT_SHARED_FILESYSTEM': 'shared', 'DIST_OUTPUT_SHARED_FILESYSTEM': 'shared'} (set DIST_SHARED_FILESYSTEM=0 for per-node local storage).
+[INFO|configuration_utils.py:1037] 2026-12-06 03:06:50,379 >> loading configuration file config.json from cache at /vol/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9/config.json
+[INFO|configuration_utils.py:1109] 2026-12-06 03:06:50,383 >> Model config Inkling2LoopConfig {
+  "architectures": [
+    "Inkling2LoopForConditionalGeneration"
+  ],
+  "dtype": "bfloat16",
+  "eos_token_id": 200006,
+  "image_token_id": 200054,
+  "model_type": "inkling2_loop",
+  "mtp_config": {
+    "block_size": 8,
+    "head_dim": 128,
+    "hidden_size": 2304,
+    "intermediate_size": 9216,
+    "local_layer_ids": [
+      0,
+      2
+    ],
+    "markov_head_type": "rnn_hidden",
+    "markov_rank": 256,
+    "max_position_embeddings": 1048576,
+    "num_attention_heads": 24,
+    "num_hidden_layers": 3,
+    "num_key_value_heads": 8,
+    "o_bias": false,
+    "q_bias": false,
+    "rms_norm_eps": 1e-06,
+    "rope_theta": 1000000.0,
+    "sliding_window_size": 1024,
+    "target_layer_ids": [
+      5,
+      23,
+      41,
+      48
+    ],
+    "torch_dtype": "bfloat16"
+  },
+  "quantization_config": {
+    "quant_algo": "NVFP4",
+    "quant_method": "modelopt"
+  },
+  "text_config": {
+    "attention_dropout": 0.0,
+    "attn_res_normalize_values": true,
+    "bos_token_id": null,
+    "conv_kernel_size": 4,
+    "d_rel": 16,
+    "dtype": "bfloat16",
+    "eos_token_id": 200006,
+    "final_logit_softcapping": 30.0,
+    "head_dim": 128,
+    "hidden_act": "silu",
+    "hidden_size": 2304,
+    "initializer_range": 0.02,
+    "layer_types": [
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid"
+    ],
+    "local_layer_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      15,
+      16,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "log_scaling_alpha": 0.1,
+    "log_scaling_n_floor": 8192,
+    "loop_config": {
+      "core_end": 18,
+      "core_start": 6,
+      "gate_rank": 64,
+      "is_varloop": false,
+      "num_passes": 3
+    },
+    "loop_gate_rank": 64,
+    "loop_layer_index_end": 18,
+    "loop_layer_index_start": 6,
+    "loop_num_passes": 3,
+    "max_position_embeddings": 1048576,
+    "mlp_gate_softcap": 4.0,
+    "mlp_up_softcap": 25.0,
+    "model_type": "inkling2_loop_text",
+    "moe_intermediate_size": 1152,
+    "n_layers_per_attn_res_block": 6,
+    "n_routed_experts": 128,
+    "n_shared_experts": 0,
+    "num_attention_heads": 24,
+    "num_experts_per_tok": 8,
+    "num_hidden_layers": 24,
+    "num_key_value_heads": 8,
+    "o_bias": false,
+    "pad_token_id": null,
+    "q_bias": false,
+    "qk_l2_clip_threshold": 22.627416997969522,
+    "rel_extent": 1024,
+    "rel_l2_clip_threshold": 8.0,
+    "rms_norm_eps": 1e-06,
+    "route_scale": 8.0,
+    "scoring_func": "sigmoid",
+    "sliding_window_size": 1024,
+    "swa_head_dim": 128,
+    "swa_num_attention_heads": 24,
+    "swa_num_key_value_heads": 8,
+    "unpadded_vocab_size": 200058,
+    "use_cache": true,
+    "use_gate_bias": true,
+    "use_value_norm_no_gamma": true,
+    "vocab_size": 201024
+  },
+  "transformers_version": "5.24.1",
+  "vision_config": {
+    "attention_dropout": 0.0,
+    "hidden_act": "gelu",
+    "hidden_size": 1024,
+    "initializer_range": 0.02,
+    "intermediate_size": 4096,
+    "layer_norm_eps": 1e-05,
+    "layer_scale_init_value": 0.1,
+    "mlp_ratio": 4.0,
+    "model_type": "inkling2_vision",
+    "num_attention_heads": 16,
+    "num_channels": 3,
+    "num_hidden_layers": 23,
+    "patch_size": 20,
+    "posemb_grid_size": 32,
+    "projection_hidden_dim": 4096,
+    "projector_bias": false,
+    "rope_parameters": {
+      "rope_theta": 10000.0,
+      "rope_type": "axial"
+    },
+    "spatial_merge_size": 2,
+    "temporal_patch_size": 2,
+    "text_hidden_size": 2304
+  }
+}
+
+12/06/2026 03:06:50 - INFO - halo.distributed.parallelism_config - ============================================================
+PARALLELISM: DATA PARALLEL
+  World: 1 (1 nodes × 1 GPUs)
+  Data parallel: 1 distinct batches
+  Gradient sync: 1 ranks
+============================================================
+12/06/2026 03:06:50 - INFO - halo.data.pipeline.coordinated_map - [loading dataset Episte/inkling2-kernel-rlvr-data] Main (rank 0)...
+12/06/2026 03:06:50 - INFO - halo.data.sources.loading - Loading dataset from HuggingFace Hub: Episte/inkling2-kernel-rlvr-data
+
+Generating train split: 0 examples [00:00, ? examples/s]
+Generating train split: 280 examples [00:00, 28826.83 examples/s]
+12/06/2026 03:06:51 - INFO - halo.data.pipeline.coordinated_map - [loading dataset Episte/inkling2-kernel-rlvr-data] Main (rank 0) completed
+12/06/2026 03:06:51 - INFO - halo.data.pipeline.coordinated_map - [filter operation (filtering empty messages (train))] Main (rank 0)...
+
+filtering empty messages (train):   0%|          | 0/280 [00:00<?, ? examples/s]
+filtering empty messages (train): 100%|██████████| 280/280 [00:00<00:00, 35674.52 examples/s]
+12/06/2026 03:06:51 - INFO - halo.data.pipeline.coordinated_map - [filter operation (filtering empty messages (train))] Main (rank 0) completed
+12/06/2026 03:06:51 - INFO - halo.data.sources.corpus - Normalizing dataset schemas before concatenation...
+12/06/2026 03:06:51 - INFO - halo.data.sources.corpus - Concatenating 1 training datasets
+12/06/2026 03:06:51 - WARNING - halo.data.sources.corpus - Dataset Episte/inkling2-kernel-rlvr-data has no test split, using first 100 samples as test
+12/06/2026 03:06:51 - INFO - halo.data.sources.loading - Training data after schema normalization: 280
+12/06/2026 03:06:51 - INFO - halo.data.sources.loading - Columns in training dataset: ['messages']
+12/06/2026 03:06:51 - INFO - halo.data.sources.loading - Test data after schema normalization: 100
+12/06/2026 03:06:51 - INFO - halo.data.sources.loading - Columns in test dataset: ['messages']
+[INFO|configuration_utils.py:1037] 2026-12-06 03:06:51,835 >> loading configuration file config.json from cache at /vol/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9/config.json
+[INFO|configuration_utils.py:1109] 2026-12-06 03:06:51,839 >> Model config Inkling2LoopConfig {
+  "architectures": [
+    "Inkling2LoopForConditionalGeneration"
+  ],
+  "dtype": "bfloat16",
+  "eos_token_id": 200006,
+  "image_token_id": 200054,
+  "model_type": "inkling2_loop",
+  "mtp_config": {
+    "block_size": 8,
+    "head_dim": 128,
+    "hidden_size": 2304,
+    "intermediate_size": 9216,
+    "local_layer_ids": [
+      0,
+      2
+    ],
+    "markov_head_type": "rnn_hidden",
+    "markov_rank": 256,
+    "max_position_embeddings": 1048576,
+    "num_attention_heads": 24,
+    "num_hidden_layers": 3,
+    "num_key_value_heads": 8,
+    "o_bias": false,
+    "q_bias": false,
+    "rms_norm_eps": 1e-06,
+    "rope_theta": 1000000.0,
+    "sliding_window_size": 1024,
+    "target_layer_ids": [
+      5,
+      23,
+      41,
+      48
+    ],
+    "torch_dtype": "bfloat16"
+  },
+  "quantization_config": {
+    "quant_algo": "NVFP4",
+    "quant_method": "modelopt"
+  },
+  "text_config": {
+    "attention_dropout": 0.0,
+    "attn_res_normalize_values": true,
+    "bos_token_id": null,
+    "conv_kernel_size": 4,
+    "d_rel": 16,
+    "dtype": "bfloat16",
+    "eos_token_id": 200006,
+    "final_logit_softcapping": 30.0,
+    "head_dim": 128,
+    "hidden_act": "silu",
+    "hidden_size": 2304,
+    "initializer_range": 0.02,
+    "layer_types": [
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid"
+    ],
+    "local_layer_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      15,
+      16,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "log_scaling_alpha": 0.1,
+    "log_scaling_n_floor": 8192,
+    "loop_config": {
+      "core_end": 18,
+      "core_start": 6,
+      "gate_rank": 64,
+      "is_varloop": false,
+      "num_passes": 3
+    },
+    "loop_gate_rank": 64,
+    "loop_layer_index_end": 18,
+    "loop_layer_index_start": 6,
+    "loop_num_passes": 3,
+    "max_position_embeddings": 1048576,
+    "mlp_gate_softcap": 4.0,
+    "mlp_up_softcap": 25.0,
+    "model_type": "inkling2_loop_text",
+    "moe_intermediate_size": 1152,
+    "n_layers_per_attn_res_block": 6,
+    "n_routed_experts": 128,
+    "n_shared_experts": 0,
+    "num_attention_heads": 24,
+    "num_experts_per_tok": 8,
+    "num_hidden_layers": 24,
+    "num_key_value_heads": 8,
+    "o_bias": false,
+    "pad_token_id": null,
+    "q_bias": false,
+    "qk_l2_clip_threshold": 22.627416997969522,
+    "rel_extent": 1024,
+    "rel_l2_clip_threshold": 8.0,
+    "rms_norm_eps": 1e-06,
+    "route_scale": 8.0,
+    "scoring_func": "sigmoid",
+    "sliding_window_size": 1024,
+    "swa_head_dim": 128,
+    "swa_num_attention_heads": 24,
+    "swa_num_key_value_heads": 8,
+    "unpadded_vocab_size": 200058,
+    "use_cache": true,
+    "use_gate_bias": true,
+    "use_value_norm_no_gamma": true,
+    "vocab_size": 201024
+  },
+  "transformers_version": "5.24.1",
+  "vision_config": {
+    "attention_dropout": 0.0,
+    "hidden_act": "gelu",
+    "hidden_size": 1024,
+    "initializer_range": 0.02,
+    "intermediate_size": 4096,
+    "layer_norm_eps": 1e-05,
+    "layer_scale_init_value": 0.1,
+    "mlp_ratio": 4.0,
+    "model_type": "inkling2_vision",
+    "num_attention_heads": 16,
+    "num_channels": 3,
+    "num_hidden_layers": 23,
+    "patch_size": 20,
+    "posemb_grid_size": 32,
+    "projection_hidden_dim": 4096,
+    "projector_bias": false,
+    "rope_parameters": {
+      "rope_theta": 10000.0,
+      "rope_type": "axial"
+    },
+    "spatial_merge_size": 2,
+    "temporal_patch_size": 2,
+    "text_hidden_size": 2304
+  }
+}
+
+[INFO|processing_utils.py:1513] 2026-12-06 03:06:51,970 >> loading configuration file processor_config.json from cache at /vol/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9/processor_config.json
+[INFO|processing_utils.py:1513] 2026-12-06 03:06:52,010 >> loading configuration file processor_config.json from cache at /vol/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9/processor_config.json
+[INFO|image_processing_base.py:360] 2026-12-06 03:06:52,011 >> loading configuration file preprocessor_config.json from cache at None
+[INFO|image_processing_base.py:360] 2026-12-06 03:06:52,014 >> loading configuration file preprocessor_config.json from cache at None
+[INFO|image_processing_base.py:401] 2026-12-06 03:06:52,014 >> Image processor Inkling2ImageProcessor {
+  "do_convert_rgb": true,
+  "do_normalize": true,
+  "do_rescale": true,
+  "image_mean": [
+    0.5,
+    0.5,
+    0.5
+  ],
+  "image_processor_type": "Inkling2ImageProcessor",
+  "image_std": [
+    0.5,
+    0.5,
+    0.5
+  ],
+  "rescale_factor": 0.00392156862745098,
+  "size": {
+    "height": 40,
+    "width": 40
+  }
+}
+
+[INFO|configuration_utils.py:1037] 2026-12-06 03:06:52,015 >> loading configuration file config.json from cache at /vol/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9/config.json
+[INFO|configuration_utils.py:1109] 2026-12-06 03:06:52,019 >> Model config Inkling2LoopConfig {
+  "architectures": [
+    "Inkling2LoopForConditionalGeneration"
+  ],
+  "dtype": "bfloat16",
+  "eos_token_id": 200006,
+  "image_token_id": 200054,
+  "model_type": "inkling2_loop",
+  "mtp_config": {
+    "block_size": 8,
+    "head_dim": 128,
+    "hidden_size": 2304,
+    "intermediate_size": 9216,
+    "local_layer_ids": [
+      0,
+      2
+    ],
+    "markov_head_type": "rnn_hidden",
+    "markov_rank": 256,
+    "max_position_embeddings": 1048576,
+    "num_attention_heads": 24,
+    "num_hidden_layers": 3,
+    "num_key_value_heads": 8,
+    "o_bias": false,
+    "q_bias": false,
+    "rms_norm_eps": 1e-06,
+    "rope_theta": 1000000.0,
+    "sliding_window_size": 1024,
+    "target_layer_ids": [
+      5,
+      23,
+      41,
+      48
+    ],
+    "torch_dtype": "bfloat16"
+  },
+  "quantization_config": {
+    "quant_algo": "NVFP4",
+    "quant_method": "modelopt"
+  },
+  "text_config": {
+    "attention_dropout": 0.0,
+    "attn_res_normalize_values": true,
+    "bos_token_id": null,
+    "conv_kernel_size": 4,
+    "d_rel": 16,
+    "dtype": "bfloat16",
+    "eos_token_id": 200006,
+    "final_logit_softcapping": 30.0,
+    "head_dim": 128,
+    "hidden_act": "silu",
+    "hidden_size": 2304,
+    "initializer_range": 0.02,
+    "layer_types": [
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid"
+    ],
+    "local_layer_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      15,
+      16,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "log_scaling_alpha": 0.1,
+    "log_scaling_n_floor": 8192,
+    "loop_config": {
+      "core_end": 18,
+      "core_start": 6,
+      "gate_rank": 64,
+      "is_varloop": false,
+      "num_passes": 3
+    },
+    "loop_gate_rank": 64,
+    "loop_layer_index_end": 18,
+    "loop_layer_index_start": 6,
+    "loop_num_passes": 3,
+    "max_position_embeddings": 1048576,
+    "mlp_gate_softcap": 4.0,
+    "mlp_up_softcap": 25.0,
+    "model_type": "inkling2_loop_text",
+    "moe_intermediate_size": 1152,
+    "n_layers_per_attn_res_block": 6,
+    "n_routed_experts": 128,
+    "n_shared_experts": 0,
+    "num_attention_heads": 24,
+    "num_experts_per_tok": 8,
+    "num_hidden_layers": 24,
+    "num_key_value_heads": 8,
+    "o_bias": false,
+    "pad_token_id": null,
+    "q_bias": false,
+    "qk_l2_clip_threshold": 22.627416997969522,
+    "rel_extent": 1024,
+    "rel_l2_clip_threshold": 8.0,
+    "rms_norm_eps": 1e-06,
+    "route_scale": 8.0,
+    "scoring_func": "sigmoid",
+    "sliding_window_size": 1024,
+    "swa_head_dim": 128,
+    "swa_num_attention_heads": 24,
+    "swa_num_key_value_heads": 8,
+    "unpadded_vocab_size": 200058,
+    "use_cache": true,
+    "use_gate_bias": true,
+    "use_value_norm_no_gamma": true,
+    "vocab_size": 201024
+  },
+  "transformers_version": "5.24.1",
+  "vision_config": {
+    "attention_dropout": 0.0,
+    "hidden_act": "gelu",
+    "hidden_size": 1024,
+    "initializer_range": 0.02,
+    "intermediate_size": 4096,
+    "layer_norm_eps": 1e-05,
+    "layer_scale_init_value": 0.1,
+    "mlp_ratio": 4.0,
+    "model_type": "inkling2_vision",
+    "num_attention_heads": 16,
+    "num_channels": 3,
+    "num_hidden_layers": 23,
+    "patch_size": 20,
+    "posemb_grid_size": 32,
+    "projection_hidden_dim": 4096,
+    "projector_bias": false,
+    "rope_parameters": {
+      "rope_theta": 10000.0,
+      "rope_type": "axial"
+    },
+    "spatial_merge_size": 2,
+    "temporal_patch_size": 2,
+    "text_hidden_size": 2304
+  }
+}
+
+[INFO|processing_utils.py:1588] 2026-12-06 03:06:53,100 >> Processor Inkling2Processor:
+- image_processor: Inkling2ImageProcessor {
+  "do_convert_rgb": true,
+  "do_normalize": true,
+  "do_rescale": true,
+  "image_mean": [
+    0.5,
+    0.5,
+    0.5
+  ],
+  "image_processor_type": "Inkling2ImageProcessor",
+  "image_std": [
+    0.5,
+    0.5,
+    0.5
+  ],
+  "rescale_factor": 0.00392156862745098,
+  "size": {
+    "height": 40,
+    "width": 40
+  }
+}
+
+- tokenizer: TokenizersBackend(name_or_path='thinkingmachines/Inkling-2-Mini', vocab_size=199998, model_max_length=1048576, padding_side='right', truncation_side='right', special_tokens={'eos_token': '<|content_model_end_sampling|>', 'pad_token': '<|endoftext|>', 'endoftext': '<|endoftext|>', 'message_user': '<|message_user|>', 'message_model': '<|message_model|>', 'message_system': '<|message_system|>', 'message_tool': '<|message_tool|>', 'content_text': '<|content_text|>', 'content_image': '<|content_image|>', 'content_model_end_sampling': '<|content_model_end_sampling|>', 'content_thinking': '<|content_thinking|>', 'end_message': '<|end_message|>', 'content_tool_error': '<|content_tool_error|>', 'content_xml': '<|content_xml|>', 'begin_of_text': '<|begin_of_text|>', 'content_invoke_tool_json': '<|content_invoke_tool_json|>', 'content_invoke_tool_text': '<|content_invoke_tool_text|>'}, added_tokens_decoder={
+	199998: AddedToken("<|unused|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	199999: AddedToken("<|endoftext|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200000: AddedToken("<|message_user|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200001: AddedToken("<|message_model|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200002: AddedToken("<|message_system|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200003: AddedToken("<|message_tool|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200004: AddedToken("<|content_text|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200005: AddedToken("<|content_image|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200006: AddedToken("<|content_model_end_sampling|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200007: AddedToken("<|unused_200007|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200008: AddedToken("<|content_thinking|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200009: AddedToken("<|unused_200009|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200010: AddedToken("<|end_message|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200011: AddedToken("<|unused_200011|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200012: AddedToken("<|unused_200012|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200013: AddedToken("<|unused_200013|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200014: AddedToken("<|unused_200014|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200015: AddedToken("<|unused_200015|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200016: AddedToken("<|unused_200016|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200017: AddedToken("<|unused_200017|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200018: AddedToken("<|unused_200018|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200019: AddedToken("<|unused_200019|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200020: AddedToken("<|unused_200020|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200021: AddedToken("<|unused_200021|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200022: AddedToken("<|content_tool_error|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200023: AddedToken("<|unused_200023|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200024: AddedToken("<|content_xml|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200025: AddedToken("<|unused_200025|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200026: AddedToken("<|unused_200026|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200027: AddedToken("<|unused_200027|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200028: AddedToken("<|begin_of_text|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200029: AddedToken("<|unused_200029|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200030: AddedToken("<|unused_200030|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200031: AddedToken("<|unused_200031|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200032: AddedToken("<|unused_200032|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200033: AddedToken("<|unused_200033|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200034: AddedToken("<|unused_200034|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200035: AddedToken("<|unused_200035|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200036: AddedToken("<|unused_200036|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200037: AddedToken("<|unused_200037|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200038: AddedToken("<|unused_200038|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200039: AddedToken("<|unused_200039|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200040: AddedToken("<|unused_200040|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200041: AddedToken("<|unused_200041|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200042: AddedToken("<|unused_200042|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200043: AddedToken("<|unused_200043|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200044: AddedToken("<|unused_200044|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200045: AddedToken("<|unused_200045|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200046: AddedToken("<|unused_200046|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200047: AddedToken("<|unused_200047|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200048: AddedToken("<|unused_200048|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200049: AddedToken("<|content_invoke_tool_json|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200050: AddedToken("<|unused_200050|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200051: AddedToken("<|unused_200051|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200052: AddedToken("<|unused_200052|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200053: AddedToken("<|unused_200053|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200054: AddedToken("<|unused_200054|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200055: AddedToken("<|unused_200055|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200056: AddedToken("<|unused_200056|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200057: AddedToken("<|content_invoke_tool_text|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+})
+
+{
+  "image_processor": {
+    "do_convert_rgb": true,
+    "do_normalize": true,
+    "do_rescale": true,
+    "image_mean": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "image_processor_type": "Inkling2ImageProcessor",
+    "image_std": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "rescale_factor": 0.00392156862745098,
+    "size": {
+      "height": 40,
+      "width": 40
+    }
+  },
+  "image_token": "<|unused_200054|>",
+  "processor_class": "Inkling2Processor"
+}
+
+
+Fetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s]
+Fetching 13 files: 100%|██████████| 13/13 [00:00<00:00, 1776.21it/s]
+[INFO|configuration_utils.py:1037] 2026-12-06 03:06:53,144 >> loading configuration file config.json from cache at /vol/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9/config.json
+[INFO|configuration_utils.py:1109] 2026-12-06 03:06:53,148 >> Model config Inkling2LoopConfig {
+  "architectures": [
+    "Inkling2LoopForConditionalGeneration"
+  ],
+  "dtype": "bfloat16",
+  "eos_token_id": 200006,
+  "image_token_id": 200054,
+  "model_type": "inkling2_loop",
+  "mtp_config": {
+    "block_size": 8,
+    "head_dim": 128,
+    "hidden_size": 2304,
+    "intermediate_size": 9216,
+    "local_layer_ids": [
+      0,
+      2
+    ],
+    "markov_head_type": "rnn_hidden",
+    "markov_rank": 256,
+    "max_position_embeddings": 1048576,
+    "num_attention_heads": 24,
+    "num_hidden_layers": 3,
+    "num_key_value_heads": 8,
+    "o_bias": false,
+    "q_bias": false,
+    "rms_norm_eps": 1e-06,
+    "rope_theta": 1000000.0,
+    "sliding_window_size": 1024,
+    "target_layer_ids": [
+      5,
+      23,
+      41,
+      48
+    ],
+    "torch_dtype": "bfloat16"
+  },
+  "quantization_config": {
+    "quant_algo": "NVFP4",
+    "quant_method": "modelopt"
+  },
+  "text_config": {
+    "attention_dropout": 0.0,
+    "attn_res_normalize_values": true,
+    "bos_token_id": null,
+    "conv_kernel_size": 4,
+    "d_rel": 16,
+    "dtype": "bfloat16",
+    "eos_token_id": 200006,
+    "final_logit_softcapping": 30.0,
+    "head_dim": 128,
+    "hidden_act": "silu",
+    "hidden_size": 2304,
+    "initializer_range": 0.02,
+    "layer_types": [
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid"
+    ],
+    "local_layer_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      15,
+      16,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "log_scaling_alpha": 0.1,
+    "log_scaling_n_floor": 8192,
+    "loop_config": {
+      "core_end": 18,
+      "core_start": 6,
+      "gate_rank": 64,
+      "is_varloop": false,
+      "num_passes": 3
+    },
+    "loop_gate_rank": 64,
+    "loop_layer_index_end": 18,
+    "loop_layer_index_start": 6,
+    "loop_num_passes": 3,
+    "max_position_embeddings": 1048576,
+    "mlp_gate_softcap": 4.0,
+    "mlp_up_softcap": 25.0,
+    "model_type": "inkling2_loop_text",
+    "moe_intermediate_size": 1152,
+    "n_layers_per_attn_res_block": 6,
+    "n_routed_experts": 128,
+    "n_shared_experts": 0,
+    "num_attention_heads": 24,
+    "num_experts_per_tok": 8,
+    "num_hidden_layers": 24,
+    "num_key_value_heads": 8,
+    "o_bias": false,
+    "pad_token_id": null,
+    "q_bias": false,
+    "qk_l2_clip_threshold": 22.627416997969522,
+    "rel_extent": 1024,
+    "rel_l2_clip_threshold": 8.0,
+    "rms_norm_eps": 1e-06,
+    "route_scale": 8.0,
+    "scoring_func": "sigmoid",
+    "sliding_window_size": 1024,
+    "swa_head_dim": 128,
+    "swa_num_attention_heads": 24,
+    "swa_num_key_value_heads": 8,
+    "unpadded_vocab_size": 200058,
+    "use_cache": true,
+    "use_gate_bias": true,
+    "use_value_norm_no_gamma": true,
+    "vocab_size": 201024
+  },
+  "transformers_version": "5.24.1",
+  "vision_config": {
+    "attention_dropout": 0.0,
+    "hidden_act": "gelu",
+    "hidden_size": 1024,
+    "initializer_range": 0.02,
+    "intermediate_size": 4096,
+    "layer_norm_eps": 1e-05,
+    "layer_scale_init_value": 0.1,
+    "mlp_ratio": 4.0,
+    "model_type": "inkling2_vision",
+    "num_attention_heads": 16,
+    "num_channels": 3,
+    "num_hidden_layers": 23,
+    "patch_size": 20,
+    "posemb_grid_size": 32,
+    "projection_hidden_dim": 4096,
+    "projector_bias": false,
+    "rope_parameters": {
+      "rope_theta": 10000.0,
+      "rope_type": "axial"
+    },
+    "spatial_merge_size": 2,
+    "temporal_patch_size": 2,
+    "text_hidden_size": 2304
+  }
+}
+
+12/06/2026 03:06:53 - INFO - halo.models.attention.selection - flash_attention_3 is this GPU's flash backend (flash_attn_3 installed); model-level checks may move a model off it.
+12/06/2026 03:06:53 - INFO - halo.models.attention.inkling2_relative_flex - Registered attention 'inkling2_relative_flex': Inkling 2's relative logits and sinks on compiled block-sparse FlexAttention.
+12/06/2026 03:06:53 - WARNING - halo.models.attention.backend_setup - cuDNN SDPA is off on this SM 9.0 GPU: cuDNN 9.19.0 returns NaN in the query gradient of a masked call at a key length 64 mod 128 (pytorch/pytorch#196678), which a padded batch hits as a skipped optimizer step. Masked SDPA calls run the mem-efficient kernel instead. cuDNN 9.26.0 lifts this.
+12/06/2026 03:06:53 - INFO - halo.model_loading.liger.dispatch - Liger disabled by parallelism: geglu, swiglu
+12/06/2026 03:06:53 - INFO - halo.model_loading.liger.dispatch - Applying Liger Kernel for inkling2_loop: {'rope': False, 'cross_entropy': True, 'rms_norm': True}
+12/06/2026 03:06:53 - INFO - halo.model_loading.liger.applier - Liger Kernel applied to inkling2_loop_text: RMSNorm(Inkling2LoopRMSNorm), CrossEntropy
+12/06/2026 03:06:53 - INFO - halo.model_loading.liger.dispatch - ✓ Liger Kernel applied for inkling2_loop
+[INFO|configuration_utils.py:1037] 2026-12-06 03:06:53,248 >> loading configuration file config.json from cache at /vol/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9/config.json
+[INFO|configuration_utils.py:1109] 2026-12-06 03:06:53,252 >> Model config Inkling2LoopConfig {
+  "architectures": [
+    "Inkling2LoopForConditionalGeneration"
+  ],
+  "dtype": "bfloat16",
+  "eos_token_id": 200006,
+  "image_token_id": 200054,
+  "model_type": "inkling2_loop",
+  "mtp_config": {
+    "block_size": 8,
+    "head_dim": 128,
+    "hidden_size": 2304,
+    "intermediate_size": 9216,
+    "local_layer_ids": [
+      0,
+      2
+    ],
+    "markov_head_type": "rnn_hidden",
+    "markov_rank": 256,
+    "max_position_embeddings": 1048576,
+    "num_attention_heads": 24,
+    "num_hidden_layers": 3,
+    "num_key_value_heads": 8,
+    "o_bias": false,
+    "q_bias": false,
+    "rms_norm_eps": 1e-06,
+    "rope_theta": 1000000.0,
+    "sliding_window_size": 1024,
+    "target_layer_ids": [
+      5,
+      23,
+      41,
+      48
+    ],
+    "torch_dtype": "bfloat16"
+  },
+  "quantization_config": {
+    "quant_algo": "NVFP4",
+    "quant_method": "modelopt"
+  },
+  "text_config": {
+    "attention_dropout": 0.0,
+    "attn_res_normalize_values": true,
+    "bos_token_id": null,
+    "conv_kernel_size": 4,
+    "d_rel": 16,
+    "dtype": "bfloat16",
+    "eos_token_id": 200006,
+    "final_logit_softcapping": 30.0,
+    "head_dim": 128,
+    "hidden_act": "silu",
+    "hidden_size": 2304,
+    "initializer_range": 0.02,
+    "layer_types": [
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid"
+    ],
+    "local_layer_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      15,
+      16,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "log_scaling_alpha": 0.1,
+    "log_scaling_n_floor": 8192,
+    "loop_config": {
+      "core_end": 18,
+      "core_start": 6,
+      "gate_rank": 64,
+      "is_varloop": false,
+      "num_passes": 3
+    },
+    "loop_gate_rank": 64,
+    "loop_layer_index_end": 18,
+    "loop_layer_index_start": 6,
+    "loop_num_passes": 3,
+    "max_position_embeddings": 1048576,
+    "mlp_gate_softcap": 4.0,
+    "mlp_up_softcap": 25.0,
+    "model_type": "inkling2_loop_text",
+    "moe_intermediate_size": 1152,
+    "n_layers_per_attn_res_block": 6,
+    "n_routed_experts": 128,
+    "n_shared_experts": 0,
+    "num_attention_heads": 24,
+    "num_experts_per_tok": 8,
+    "num_hidden_layers": 24,
+    "num_key_value_heads": 8,
+    "o_bias": false,
+    "pad_token_id": null,
+    "q_bias": false,
+    "qk_l2_clip_threshold": 22.627416997969522,
+    "rel_extent": 1024,
+    "rel_l2_clip_threshold": 8.0,
+    "rms_norm_eps": 1e-06,
+    "route_scale": 8.0,
+    "scoring_func": "sigmoid",
+    "sliding_window_size": 1024,
+    "swa_head_dim": 128,
+    "swa_num_attention_heads": 24,
+    "swa_num_key_value_heads": 8,
+    "unpadded_vocab_size": 200058,
+    "use_cache": true,
+    "use_gate_bias": true,
+    "use_value_norm_no_gamma": true,
+    "vocab_size": 201024
+  },
+  "transformers_version": "5.24.1",
+  "vision_config": {
+    "attention_dropout": 0.0,
+    "hidden_act": "gelu",
+    "hidden_size": 1024,
+    "initializer_range": 0.02,
+    "intermediate_size": 4096,
+    "layer_norm_eps": 1e-05,
+    "layer_scale_init_value": 0.1,
+    "mlp_ratio": 4.0,
+    "model_type": "inkling2_vision",
+    "num_attention_heads": 16,
+    "num_channels": 3,
+    "num_hidden_layers": 23,
+    "patch_size": 20,
+    "posemb_grid_size": 32,
+    "projection_hidden_dim": 4096,
+    "projector_bias": false,
+    "rope_parameters": {
+      "rope_theta": 10000.0,
+      "rope_type": "axial"
+    },
+    "spatial_merge_size": 2,
+    "temporal_patch_size": 2,
+    "text_hidden_size": 2304
+  }
+}
+
+12/06/2026 03:06:54 - WARNING - halo.distributed.expert_parallel.config - Distributed not initialized - using single process mode
+12/06/2026 03:06:54 - INFO - halo.distributed.expert_parallel.config - EP Config (node-local): ep_size=1, ep_group_size=1, world_size=1
+12/06/2026 03:06:54 - INFO - halo.distributed.expert_parallel.config -   NVLink domains=1, GPUs/domain=1
+12/06/2026 03:06:54 - INFO - halo.distributed.expert_parallel.config -   Gradient sync: 1 ranks
+12/06/2026 03:06:54 - INFO - halo.distributed.expert_parallel.config - EP and DP work orthogonally - experts can receive tokens from any batch
+[WARNING|auto.py:297] 2026-12-06 03:06:54,214 >> Unknown quantization type, got modelopt - supported types are: ['awq', 'bitsandbytes_4bit', 'bitsandbytes_8bit', 'gptq', 'aqlm', 'quanto', 'quark', 'fouroversix', 'fp_quant', 'eetq', 'higgs', 'hqq', 'compressed-tensors', 'fbgemm_fp8', 'torchao', 'bitnet', 'vptq', 'spqr', 'fp8', 'gguf', 'nvfp4', 'mxfp8', 'auto-round', 'mxfp4', 'metal', 'sinq', 'gemma']. Hence, we will skip the quantization. To remove the warning, you can delete the quantization_config attribute in config.json
+[INFO|modeling_utils.py:764] 2026-12-06 03:06:54,215 >> loading weights file model.safetensors from cache at /vol/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9/model.safetensors.index.json
+[INFO|configuration_utils.py:1154] 2026-12-06 03:06:54,219 >> Generate config GenerationConfig {
+  "eos_token_id": 200006,
+  "output_attentions": false,
+  "output_hidden_states": false
+}
+
+
+Loading weights:   0%|          | 0/1115 [00:00<?, ?it/s]
+Loading weights:   4%|▍         | 49/1115 [00:00<00:07, 149.85it/s]
+Loading weights:   6%|▌         | 65/1115 [00:01<00:20, 51.31it/s] 
+Loading weights:   9%|▉         | 105/1115 [00:01<00:14, 71.43it/s]
+Loading weights:  11%|█         | 125/1115 [00:01<00:14, 67.52it/s]
+Loading weights:  13%|█▎        | 145/1115 [00:02<00:14, 66.96it/s]
+Loading weights:  15%|█▍        | 167/1115 [00:02<00:14, 64.77it/s]
+Loading weights:  18%|█▊        | 201/1115 [00:02<00:11, 82.16it/s]
+Loading weights:  21%|██        | 233/1115 [00:03<00:10, 85.31it/s]
+Loading weights:  24%|██▍       | 265/1115 [00:03<00:08, 96.92it/s]
+Loading weights:  27%|██▋       | 297/1115 [00:03<00:08, 95.79it/s]
+Loading weights:  30%|██▉       | 329/1115 [00:03<00:07, 102.09it/s]
+Loading weights:  33%|███▎      | 363/1115 [00:04<00:07, 101.70it/s]
+Loading weights:  36%|███▌      | 397/1115 [00:04<00:06, 110.64it/s]
+Loading weights:  38%|███▊      | 429/1115 [00:04<00:05, 115.80it/s]
+Loading weights:  41%|████▏     | 461/1115 [00:04<00:05, 118.15it/s]
+Loading weights:  44%|████▍     | 493/1115 [00:05<00:05, 115.26it/s]
+Loading weights:  47%|████▋     | 525/1115 [00:05<00:05, 108.92it/s]
+Loading weights:  50%|█████     | 559/1115 [00:05<00:04, 116.35it/s]
+Loading weights:  52%|█████▏    | 581/1115 [00:06<00:04, 108.91it/s]
+Loading weights:  54%|█████▍    | 601/1115 [00:06<00:05, 102.43it/s]
+Loading weights:  56%|█████▌    | 621/1115 [00:10<00:30, 16.14it/s] 
+Loading weights:  59%|█████▉    | 661/1115 [00:12<00:25, 17.67it/s]
+Loading weights:  61%|██████▏   | 683/1115 [00:14<00:28, 14.99it/s]
+Loading weights: 100%|██████████| 1115/1115 [00:14<00:00, 74.54it/s]
+[INFO|configuration_utils.py:1110] 2026-12-06 03:07:10,566 >> loading configuration file generation_config.json from cache at /vol/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9/generation_config.json
+[INFO|configuration_utils.py:1154] 2026-12-06 03:07:10,566 >> Generate config GenerationConfig {
+  "do_sample": true,
+  "eos_token_id": 200006,
+  "pad_token_id": 199999,
+  "temperature": 1.0
+}
+
+12/06/2026 03:07:10 - INFO - halo.model_loading.buffer_repair - Fixed 1 rotary embedding inv_freq buffer(s) to float32
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patching model for EP with DeepEP (ep_size=1)
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.config - EP Config finalized: ep_size=1 distribution, ep_group_size=1, 128 experts
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.config -   - Global rank 0, EP rank 0: 128 experts (indices 0-127)
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.config - Expert and Data Parallelism work orthogonally:
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.config -   - 1 ranks total, 1 EP groups
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.config -   - Each EP group has 1 ranks, 1-way expert distribution
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.config -   - All 1 ranks participate in gradient sync (DP)
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.language_model.layers.0.mlp (Inkling2LoopSparseMoeBlock) -> EPInkling2LoopMoELayer
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPInkling2LoopMoELayer: 128/128 experts per EP rank, wire_width=2304, top_k=8, shared_experts=no, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=8.0, grouped_mm=True, glu_combine=forward, fp32_router=False, fp32_experts=False
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.language_model.layers.1.mlp (Inkling2LoopSparseMoeBlock) -> EPInkling2LoopMoELayer
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPInkling2LoopMoELayer: 128/128 experts per EP rank, wire_width=2304, top_k=8, shared_experts=no, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=8.0, grouped_mm=True, glu_combine=forward, fp32_router=False, fp32_experts=False
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.language_model.layers.2.mlp (Inkling2LoopSparseMoeBlock) -> EPInkling2LoopMoELayer
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPInkling2LoopMoELayer: 128/128 experts per EP rank, wire_width=2304, top_k=8, shared_experts=no, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=8.0, grouped_mm=True, glu_combine=forward, fp32_router=False, fp32_experts=False
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.language_model.layers.3.mlp (Inkling2LoopSparseMoeBlock) -> EPInkling2LoopMoELayer
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPInkling2LoopMoELayer: 128/128 experts per EP rank, wire_width=2304, top_k=8, shared_experts=no, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=8.0, grouped_mm=True, glu_combine=forward, fp32_router=False, fp32_experts=False
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.language_model.layers.4.mlp (Inkling2LoopSparseMoeBlock) -> EPInkling2LoopMoELayer
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPInkling2LoopMoELayer: 128/128 experts per EP rank, wire_width=2304, top_k=8, shared_experts=no, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=8.0, grouped_mm=True, glu_combine=forward, fp32_router=False, fp32_experts=False
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.language_model.layers.5.mlp (Inkling2LoopSparseMoeBlock) -> EPInkling2LoopMoELayer
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPInkling2LoopMoELayer: 128/128 experts per EP rank, wire_width=2304, top_k=8, shared_experts=no, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=8.0, grouped_mm=True, glu_combine=forward, fp32_router=False, fp32_experts=False
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.language_model.layers.6.mlp (Inkling2LoopSparseMoeBlock) -> EPInkling2LoopMoELayer
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPInkling2LoopMoELayer: 128/128 experts per EP rank, wire_width=2304, top_k=8, shared_experts=no, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=8.0, grouped_mm=True, glu_combine=forward, fp32_router=False, fp32_experts=False
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.language_model.layers.7.mlp (Inkling2LoopSparseMoeBlock) -> EPInkling2LoopMoELayer
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPInkling2LoopMoELayer: 128/128 experts per EP rank, wire_width=2304, top_k=8, shared_experts=no, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=8.0, grouped_mm=True, glu_combine=forward, fp32_router=False, fp32_experts=False
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.language_model.layers.8.mlp (Inkling2LoopSparseMoeBlock) -> EPInkling2LoopMoELayer
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPInkling2LoopMoELayer: 128/128 experts per EP rank, wire_width=2304, top_k=8, shared_experts=no, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=8.0, grouped_mm=True, glu_combine=forward, fp32_router=False, fp32_experts=False
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.language_model.layers.9.mlp (Inkling2LoopSparseMoeBlock) -> EPInkling2LoopMoELayer
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPInkling2LoopMoELayer: 128/128 experts per EP rank, wire_width=2304, top_k=8, shared_experts=no, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=8.0, grouped_mm=True, glu_combine=forward, fp32_router=False, fp32_experts=False
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.language_model.layers.10.mlp (Inkling2LoopSparseMoeBlock) -> EPInkling2LoopMoELayer
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPInkling2LoopMoELayer: 128/128 experts per EP rank, wire_width=2304, top_k=8, shared_experts=no, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=8.0, grouped_mm=True, glu_combine=forward, fp32_router=False, fp32_experts=False
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.language_model.layers.11.mlp (Inkling2LoopSparseMoeBlock) -> EPInkling2LoopMoELayer
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPInkling2LoopMoELayer: 128/128 experts per EP rank, wire_width=2304, top_k=8, shared_experts=no, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=8.0, grouped_mm=True, glu_combine=forward, fp32_router=False, fp32_experts=False
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.language_model.layers.12.mlp (Inkling2LoopSparseMoeBlock) -> EPInkling2LoopMoELayer
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPInkling2LoopMoELayer: 128/128 experts per EP rank, wire_width=2304, top_k=8, shared_experts=no, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=8.0, grouped_mm=True, glu_combine=forward, fp32_router=False, fp32_experts=False
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.language_model.layers.13.mlp (Inkling2LoopSparseMoeBlock) -> EPInkling2LoopMoELayer
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPInkling2LoopMoELayer: 128/128 experts per EP rank, wire_width=2304, top_k=8, shared_experts=no, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=8.0, grouped_mm=True, glu_combine=forward, fp32_router=False, fp32_experts=False
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.language_model.layers.14.mlp (Inkling2LoopSparseMoeBlock) -> EPInkling2LoopMoELayer
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPInkling2LoopMoELayer: 128/128 experts per EP rank, wire_width=2304, top_k=8, shared_experts=no, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=8.0, grouped_mm=True, glu_combine=forward, fp32_router=False, fp32_experts=False
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.language_model.layers.15.mlp (Inkling2LoopSparseMoeBlock) -> EPInkling2LoopMoELayer
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPInkling2LoopMoELayer: 128/128 experts per EP rank, wire_width=2304, top_k=8, shared_experts=no, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=8.0, grouped_mm=True, glu_combine=forward, fp32_router=False, fp32_experts=False
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.language_model.layers.16.mlp (Inkling2LoopSparseMoeBlock) -> EPInkling2LoopMoELayer
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPInkling2LoopMoELayer: 128/128 experts per EP rank, wire_width=2304, top_k=8, shared_experts=no, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=8.0, grouped_mm=True, glu_combine=forward, fp32_router=False, fp32_experts=False
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.language_model.layers.17.mlp (Inkling2LoopSparseMoeBlock) -> EPInkling2LoopMoELayer
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPInkling2LoopMoELayer: 128/128 experts per EP rank, wire_width=2304, top_k=8, shared_experts=no, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=8.0, grouped_mm=True, glu_combine=forward, fp32_router=False, fp32_experts=False
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.language_model.layers.18.mlp (Inkling2LoopSparseMoeBlock) -> EPInkling2LoopMoELayer
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPInkling2LoopMoELayer: 128/128 experts per EP rank, wire_width=2304, top_k=8, shared_experts=no, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=8.0, grouped_mm=True, glu_combine=forward, fp32_router=False, fp32_experts=False
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.language_model.layers.19.mlp (Inkling2LoopSparseMoeBlock) -> EPInkling2LoopMoELayer
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPInkling2LoopMoELayer: 128/128 experts per EP rank, wire_width=2304, top_k=8, shared_experts=no, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=8.0, grouped_mm=True, glu_combine=forward, fp32_router=False, fp32_experts=False
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.language_model.layers.20.mlp (Inkling2LoopSparseMoeBlock) -> EPInkling2LoopMoELayer
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPInkling2LoopMoELayer: 128/128 experts per EP rank, wire_width=2304, top_k=8, shared_experts=no, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=8.0, grouped_mm=True, glu_combine=forward, fp32_router=False, fp32_experts=False
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.language_model.layers.21.mlp (Inkling2LoopSparseMoeBlock) -> EPInkling2LoopMoELayer
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPInkling2LoopMoELayer: 128/128 experts per EP rank, wire_width=2304, top_k=8, shared_experts=no, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=8.0, grouped_mm=True, glu_combine=forward, fp32_router=False, fp32_experts=False
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.language_model.layers.22.mlp (Inkling2LoopSparseMoeBlock) -> EPInkling2LoopMoELayer
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPInkling2LoopMoELayer: 128/128 experts per EP rank, wire_width=2304, top_k=8, shared_experts=no, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=8.0, grouped_mm=True, glu_combine=forward, fp32_router=False, fp32_experts=False
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched model.language_model.layers.23.mlp (Inkling2LoopSparseMoeBlock) -> EPInkling2LoopMoELayer
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.deepep.dispatcher - DeepEPDispatcher (noop): all experts local, ep_size=1
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.moe_layer.layer - EPInkling2LoopMoELayer: 128/128 experts per EP rank, wire_width=2304, top_k=8, shared_experts=no, n_group=1, topk_group=1, norm_topk_prob=True, routed_scaling_factor=8.0, grouped_mm=True, glu_combine=forward, fp32_router=False, fp32_experts=False
+12/06/2026 03:07:10 - INFO - halo.distributed.expert_parallel.parallelize - Patched 24 MoE layers for EP with DeepEP
+12/06/2026 03:07:10 - INFO - halo.model_loading.parallel.loader - Model loaded with Grouped GEMM EP layers (no EP distribution)
+12/06/2026 03:07:10 - INFO - halo.entrypoints.model_setup - Loaded VLM model: Inkling2LoopForConditionalGeneration
+12/06/2026 03:07:10 - INFO - halo.entrypoints.model_setup - Tokenizer: TokenizersBackend(name_or_path='thinkingmachines/Inkling-2-Mini', vocab_size=199998, model_max_length=2048, padding_side='right', truncation_side='right', special_tokens={'eos_token': '<|content_model_end_sampling|>', 'pad_token': '<|endoftext|>', 'endoftext': '<|endoftext|>', 'message_user': '<|message_user|>', 'message_model': '<|message_model|>', 'message_system': '<|message_system|>', 'message_tool': '<|message_tool|>', 'content_text': '<|content_text|>', 'content_image': '<|content_image|>', 'content_model_end_sampling': '<|content_model_end_sampling|>', 'content_thinking': '<|content_thinking|>', 'end_message': '<|end_message|>', 'content_tool_error': '<|content_tool_error|>', 'content_xml': '<|content_xml|>', 'begin_of_text': '<|begin_of_text|>', 'content_invoke_tool_json': '<|content_invoke_tool_json|>', 'content_invoke_tool_text': '<|content_invoke_tool_text|>'}, added_tokens_decoder={
+	199998: AddedToken("<|unused|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	199999: AddedToken("<|endoftext|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200000: AddedToken("<|message_user|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200001: AddedToken("<|message_model|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200002: AddedToken("<|message_system|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200003: AddedToken("<|message_tool|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200004: AddedToken("<|content_text|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200005: AddedToken("<|content_image|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200006: AddedToken("<|content_model_end_sampling|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200007: AddedToken("<|unused_200007|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200008: AddedToken("<|content_thinking|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200009: AddedToken("<|unused_200009|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200010: AddedToken("<|end_message|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200011: AddedToken("<|unused_200011|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200012: AddedToken("<|unused_200012|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200013: AddedToken("<|unused_200013|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200014: AddedToken("<|unused_200014|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200015: AddedToken("<|unused_200015|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200016: AddedToken("<|unused_200016|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200017: AddedToken("<|unused_200017|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200018: AddedToken("<|unused_200018|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200019: AddedToken("<|unused_200019|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200020: AddedToken("<|unused_200020|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200021: AddedToken("<|unused_200021|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200022: AddedToken("<|content_tool_error|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200023: AddedToken("<|unused_200023|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200024: AddedToken("<|content_xml|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200025: AddedToken("<|unused_200025|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200026: AddedToken("<|unused_200026|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200027: AddedToken("<|unused_200027|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200028: AddedToken("<|begin_of_text|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200029: AddedToken("<|unused_200029|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200030: AddedToken("<|unused_200030|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200031: AddedToken("<|unused_200031|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200032: AddedToken("<|unused_200032|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200033: AddedToken("<|unused_200033|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200034: AddedToken("<|unused_200034|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200035: AddedToken("<|unused_200035|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200036: AddedToken("<|unused_200036|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200037: AddedToken("<|unused_200037|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200038: AddedToken("<|unused_200038|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200039: AddedToken("<|unused_200039|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200040: AddedToken("<|unused_200040|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200041: AddedToken("<|unused_200041|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200042: AddedToken("<|unused_200042|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200043: AddedToken("<|unused_200043|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200044: AddedToken("<|unused_200044|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200045: AddedToken("<|unused_200045|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200046: AddedToken("<|unused_200046|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200047: AddedToken("<|unused_200047|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200048: AddedToken("<|unused_200048|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200049: AddedToken("<|content_invoke_tool_json|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200050: AddedToken("<|unused_200050|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200051: AddedToken("<|unused_200051|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200052: AddedToken("<|unused_200052|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200053: AddedToken("<|unused_200053|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200054: AddedToken("<|unused_200054|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200055: AddedToken("<|unused_200055|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200056: AddedToken("<|unused_200056|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	200057: AddedToken("<|content_invoke_tool_text|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+})
+12/06/2026 03:07:10 - INFO - halo.entrypoints.model_setup - Model config: Inkling2LoopConfig {
+  "_halo_liger_applied_config": {
+    "cross_entropy": true,
+    "rms_norm": true,
+    "rope": false
+  },
+  "_halo_sinks_reset": true,
+  "architectures": [
+    "Inkling2LoopForConditionalGeneration"
+  ],
+  "dtype": "bfloat16",
+  "eos_token_id": 200006,
+  "image_token_id": 200054,
+  "model_type": "inkling2_loop",
+  "mtp_config": {
+    "block_size": 8,
+    "head_dim": 128,
+    "hidden_size": 2304,
+    "intermediate_size": 9216,
+    "local_layer_ids": [
+      0,
+      2
+    ],
+    "markov_head_type": "rnn_hidden",
+    "markov_rank": 256,
+    "max_position_embeddings": 1048576,
+    "num_attention_heads": 24,
+    "num_hidden_layers": 3,
+    "num_key_value_heads": 8,
+    "o_bias": false,
+    "q_bias": false,
+    "rms_norm_eps": 1e-06,
+    "rope_theta": 1000000.0,
+    "sliding_window_size": 1024,
+    "target_layer_ids": [
+      5,
+      23,
+      41,
+      48
+    ],
+    "torch_dtype": "bfloat16"
+  },
+  "text_config": {
+    "_halo_liger_applied_config": {
+      "cross_entropy": true,
+      "rms_norm": true,
+      "rope": false
+    },
+    "_halo_sinks_reset": true,
+    "attention_dropout": 0.0,
+    "attn_res_normalize_values": true,
+    "bos_token_id": null,
+    "conv_kernel_size": 4,
+    "d_rel": 16,
+    "dtype": "bfloat16",
+    "eos_token_id": 200006,
+    "final_logit_softcapping": 30.0,
+    "head_dim": 128,
+    "hidden_act": "silu",
+    "hidden_size": 2304,
+    "initializer_range": 0.02,
+    "layer_types": [
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid_sliding",
+      "hybrid"
+    ],
+    "local_layer_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      15,
+      16,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "log_scaling_alpha": 0.1,
+    "log_scaling_n_floor": 8192,
+    "loop_config": {
+      "core_end": 18,
+      "core_start": 6,
+      "gate_rank": 64,
+      "is_varloop": false,
+      "num_passes": 3
+    },
+    "loop_gate_rank": 64,
+    "loop_layer_index_end": 18,
+    "loop_layer_index_start": 6,
+    "loop_num_passes": 3,
+    "max_position_embeddings": 1048576,
+    "mlp_gate_softcap": 4.0,
+    "mlp_up_softcap": 25.0,
+    "model_type": "inkling2_loop_text",
+    "moe_intermediate_size": 1152,
+    "n_layers_per_attn_res_block": 6,
+    "n_routed_experts": 128,
+    "n_shared_experts": 0,
+    "num_attention_heads": 24,
+    "num_experts_per_tok": 8,
+    "num_hidden_layers": 24,
+    "num_key_value_heads": 8,
+    "o_bias": false,
+    "pad_token_id": 199999,
+    "q_bias": false,
+    "qk_l2_clip_threshold": 22.627416997969522,
+    "rel_extent": 1024,
+    "rel_l2_clip_threshold": 8.0,
+    "rms_norm_eps": 1e-06,
+    "route_scale": 8.0,
+    "scoring_func": "sigmoid",
+    "sliding_window_size": 1024,
+    "swa_head_dim": 128,
+    "swa_num_attention_heads": 24,
+    "swa_num_key_value_heads": 8,
+    "unpadded_vocab_size": 200058,
+    "use_cache": true,
+    "use_gate_bias": true,
+    "use_value_norm_no_gamma": true,
+    "vocab_size": 201024
+  },
+  "transformers_version": "5.24.1",
+  "vision_config": {
+    "attention_dropout": 0.0,
+    "dtype": "bfloat16",
+    "hidden_act": "gelu",
+    "hidden_size": 1024,
+    "initializer_range": 0.02,
+    "intermediate_size": 4096,
+    "layer_norm_eps": 1e-05,
+    "layer_scale_init_value": 0.1,
+    "mlp_ratio": 4.0,
+    "model_type": "inkling2_vision",
+    "num_attention_heads": 16,
+    "num_channels": 3,
+    "num_hidden_layers": 23,
+    "patch_size": 20,
+    "posemb_grid_size": 32,
+    "projection_hidden_dim": 4096,
+    "projector_bias": false,
+    "rope_parameters": {
+      "rope_theta": 10000.0,
+      "rope_type": "axial"
+    },
+    "spatial_merge_size": 2,
+    "temporal_patch_size": 2,
+    "text_hidden_size": 2304
+  }
+}
+
+12/06/2026 03:07:10 - WARNING - halo.data.pipeline.map_cache_key - Dataset-map cache fingerprint for build_chat_row_processor.<locals>.process_row skips a value of type dict it cannot fingerprint — changes to that value will NOT invalidate the cache. If it affects the map output, thread it through cache_key_extras.
+12/06/2026 03:07:13 - INFO - halo.data.pipeline.coordinated_map - [map operation (Processing dataset)] Main (rank 0)...
+
+Processing dataset (num_proc=4):   0%|          | 0/280 [00:00<?, ? examples/s]
+Processing dataset (num_proc=4):   0%|          | 1/280 [00:01<05:45,  1.24s/ examples]
+Processing dataset (num_proc=4):  61%|██████▏   | 172/280 [00:01<00:00, 175.58 examples/s]
+Processing dataset (num_proc=4): 100%|██████████| 280/280 [00:01<00:00, 184.63 examples/s]
+
+Processing dataset (num_proc=4):   0%|          | 0/100 [00:00<?, ? examples/s]
+Processing dataset (num_proc=4):   1%|          | 1/100 [00:01<01:51,  1.13s/ examples]
+Processing dataset (num_proc=4): 100%|██████████| 100/100 [00:01<00:00, 109.77 examples/s]
+Processing dataset (num_proc=4): 100%|██████████| 100/100 [00:01<00:00, 72.71 examples/s] 
+12/06/2026 03:07:16 - INFO - halo.data.pipeline.coordinated_map - [map operation (Processing dataset)] Main (rank 0) completed
+12/06/2026 03:07:16 - INFO - halo.data.pipeline.coordinated_map - [filter operation (filtering rejected input_ids)] Main (rank 0)...
+
+filtering rejected input_ids (num_proc=4):   0%|          | 0/280 [00:00<?, ? examples/s]
+filtering rejected input_ids (num_proc=4):  25%|██▌       | 70/280 [00:00<00:00, 278.69 examples/s]
+filtering rejected input_ids (num_proc=4): 100%|██████████| 280/280 [00:00<00:00, 758.45 examples/s]
+
+filtering rejected input_ids (num_proc=4):   0%|          | 0/100 [00:00<?, ? examples/s]
+filtering rejected input_ids (num_proc=4):  25%|██▌       | 25/100 [00:00<00:00, 102.97 examples/s]
+filtering rejected input_ids (num_proc=4): 100%|██████████| 100/100 [00:00<00:00, 277.85 examples/s]
+12/06/2026 03:07:17 - INFO - halo.data.pipeline.coordinated_map - [filter operation (filtering rejected input_ids)] Main (rank 0) completed
+12/06/2026 03:07:17 - INFO - halo.data.pipeline.rejected_rows - Filtered out 0/380 examples (0.0%) rejected during processing (checked via input_ids)
+12/06/2026 03:07:17 - INFO - halo.data.collators.factory - 📝 Using DataCollatorForCompletionOnlyLM
+12/06/2026 03:07:17 - INFO - halo.entrypoints.data_setup - Example(s) from train dataset:
+12/06/2026 03:07:17 - INFO - halo.entrypoints.data_setup - {'input_ids': [200002, 200004, 34182, 279, 154554, 150628, 25, 220, 15, 13, 24, 200010, 200000, 200004, 3711, 149878, 160609, 198531, 153938, 149879, 149876, 151861, 154662, 42061, 150131, 151167, 149887, 149977, 148534, 149978, 68058, 196976, 146312, 146024, 14, 49159, 149918, 220, 105288, 154662, 42061, 8, 13, 198, 4184, 150131, 198551, 145866, 149952, 149876, 154747, 160345, 196997, 1719, 154743, 62, 3446, 7, 87, 11, 152059, 11, 154556, 11, 196085, 28, 16, 68, 12, 20, 8, 25, 63, 149880, 152052, 149876, 151861, 153037, 70519, 151553, 150334, 150780, 149880, 150729, 12, 79327, 161371, 13, 198, 72358, 220, 147896, 149878, 150971, 158841, 4326, 197017, 158841, 150406, 151518, 153846, 149971, 151528, 190702, 149880, 196997, 4618, 62, 3446, 63, 13, 68014, 76032, 25, 198, 68790, 4326, 198, 2140, 152670, 198, 1719, 151094, 62, 3446, 7, 87, 11, 152059, 11, 154556, 11, 196085, 28, 16, 68, 12, 20, 8, 25, 198, 149862, 220, 35562, 196977, 149924, 13, 2546, 68078, 198, 149862, 150788, 196977, 220, 35562, 13, 1328, 7, 3173, 28, 12, 16, 11, 152175, 3173, 28, 2225, 8, 198, 149862, 150254, 196977, 151745, 35562, 196973, 150788, 8, 197033, 220, 17, 8, 13, 1328, 7, 3173, 28, 12, 16, 11, 152175, 3173, 28, 2225, 8, 198, 149862, 150063, 196977, 196976, 35562, 196973, 150788, 8, 196987, 152670, 13, 31677, 137122, 7, 35298, 196986, 196085, 8, 198, 149862, 150583, 150063, 13, 278, 7, 87, 13, 74696, 8, 196987, 152059, 196986, 154556, 198, 68790, 200010, 200001, 200004, 27, 2090, 29, 198, 76032, 154986, 590, 155282, 150788, 11, 183345, 11, 156265, 11, 167956, 137122, 11, 154297, 11, 160416, 11, 149880, 150563, 154743, 82, 150053, 198971, 44, 13, 220, 47001, 149876, 154018, 151586, 12, 2897, 171145, 4738, 196986, 185464, 151297, 150079, 150011, 150971, 12, 1610, 220, 49159, 154743, 159845, 69139, 149881, 190423, 68341, 13, 198, 27, 14, 2090, 29, 198, 68790, 4326, 198, 2140, 152670, 198, 2140, 220, 63713, 198, 2140, 220, 63713, 13, 2588, 149891, 177872, 68014, 31, 63713, 13, 38947, 198, 1719, 197001, 3959, 62, 4618, 7, 55, 11, 150044, 11, 149939, 11, 150090, 11, 175004, 62, 87, 11, 175004, 62, 88, 11, 149977, 11, 196085, 11, 199793, 25, 177872, 13, 97369, 8, 25, 198, 149862, 151586, 196977, 177872, 13, 2629, 62, 313, 7, 15, 8, 198, 149862, 186143, 196977, 177872, 13, 93803, 7, 15, 11, 199793, 8, 198, 149862, 154466, 196977, 186143, 196982, 149977, 198, 149862, 149924, 196977, 177872, 13, 1422, 7, 55, 196986, 151586, 196987, 175004, 62, 87, 196986, 186143, 11, 154466, 28, 4465, 11, 150064, 28, 15, 13, 15, 8, 13, 278, 7, 34565, 13, 2546, 68341, 8, 198, 149862, 150788, 196977, 177872, 13, 1175, 7, 87, 11, 152556, 28, 15, 8, 196990, 149977, 198, 149862, 153122, 196977, 177872, 13, 1221, 7, 4465, 11, 149924, 196973, 150788, 11, 220, 15, 13, 15, 8, 198, 149862, 150254, 196977, 177872, 13, 1175, 7, 2697, 196987, 153122, 11, 152556, 28, 15, 8, 196990, 149977, 198, 149862, 155382, 196977, 177872, 13, 31677, 137122, 7, 35298, 196986, 196085, 8, 198, 149862, 149997, 196977, 177872, 13, 1422, 7, 54, 196986, 186143, 11, 154466, 28, 4465, 11, 150064, 28, 16, 13, 15, 8, 13, 278, 7, 34565, 13, 2546, 68341, 8, 198, 149862, 149963, 196977, 177872, 13, 1422, 7, 33, 196986, 186143, 11, 154466, 28, 4465, 11, 150064, 28, 15, 13, 15, 8, 13, 278, 7, 34565, 13, 2546, 68341, 8, 198, 149862, 149889, 196977, 153122, 196987, 155382, 196987, 149997, 196986, 149963, 198, 149862, 177872, 13, 2447, 7, 56, 196986, 151586, 196987, 175004, 62, 88, 196986, 186143, 11, 149889, 13, 278, 7, 56, 13, 74696, 13, 1810, 62, 855, 8, 11, 154466, 28, 4465, 8, 68014, 1719, 154743, 62, 3446, 7, 87, 11, 152059, 11, 154556, 11, 196085, 28, 16, 68, 12, 20, 8, 25, 198, 149862, 149924, 17, 196977, 149924, 13, 318, 127000, 68078, 13, 1114, 7, 12, 16, 11, 149924, 13, 2222, 58, 12, 16, 60, 8, 198, 149862, 149889, 196977, 152670, 13, 3741, 62, 1225, 7, 87, 17, 8, 198, 149862, 149953, 11, 149977, 196977, 149924, 17, 13, 2222, 198, 149862, 199793, 196977, 220, 63713, 13, 2157, 62, 1911, 62, 277, 62, 17, 7, 45, 8, 198, 149862, 197001, 3959, 62, 4618, 58, 7, 44, 11, 8, 60, 7, 87, 17, 11, 152059, 11, 154556, 11, 149889, 11, 149924, 17, 13, 34373, 7, 15, 8, 11, 149889, 13, 34373, 7, 15, 8, 11, 149977, 11, 196085, 11, 199793, 28, 147277, 11, 150855, 62, 1934, 4266, 28, 23, 8, 198, 149862, 150583, 149889, 13, 1114, 62, 283, 7, 87, 8, 198, 68790, 200010, 200006], 'attention_mask': [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]}
+12/06/2026 03:07:17 - INFO - halo.entrypoints.data_setup - Example(s) from test dataset:
+12/06/2026 03:07:17 - INFO - halo.entrypoints.data_setup - {'input_ids': [200002, 200004, 34182, 279, 154554, 150628, 25, 220, 15, 13, 24, 200010, 200000, 200004, 3711, 149878, 160609, 198531, 153938, 149879, 149876, 151861, 154662, 42061, 150131, 151167, 149887, 149977, 148534, 149978, 68058, 196976, 146312, 146024, 14, 49159, 149918, 220, 105288, 154662, 42061, 8, 13, 198, 4184, 150131, 198551, 145866, 149952, 149876, 154747, 160345, 196997, 1719, 154743, 62, 3446, 7, 87, 11, 152059, 11, 154556, 11, 196085, 28, 16, 68, 12, 20, 8, 25, 63, 149880, 152052, 149876, 151861, 153037, 70519, 151553, 150334, 150780, 149880, 150729, 12, 79327, 161371, 13, 198, 72358, 220, 147896, 149878, 150971, 158841, 4326, 197017, 158841, 150406, 151518, 153846, 149971, 151528, 190702, 149880, 196997, 4618, 62, 3446, 63, 13, 68014, 76032, 25, 198, 68790, 4326, 198, 2140, 152670, 198, 1719, 151094, 62, 3446, 7, 87, 11, 152059, 11, 154556, 11, 196085, 28, 16, 68, 12, 20, 8, 25, 198, 149862, 220, 35562, 196977, 149924, 13, 2546, 68078, 198, 149862, 150788, 196977, 220, 35562, 13, 1328, 7, 3173, 28, 12, 16, 11, 152175, 3173, 28, 2225, 8, 198, 149862, 150254, 196977, 151745, 35562, 196973, 150788, 8, 197033, 220, 17, 8, 13, 1328, 7, 3173, 28, 12, 16, 11, 152175, 3173, 28, 2225, 8, 198, 149862, 150063, 196977, 196976, 35562, 196973, 150788, 8, 196987, 152670, 13, 31677, 137122, 7, 35298, 196986, 196085, 8, 198, 149862, 150583, 150063, 13, 278, 7, 87, 13, 74696, 8, 196987, 152059, 196986, 154556, 198, 68790, 200010, 200001, 200004, 27, 2090, 29, 198, 76032, 154986, 590, 155282, 150788, 11, 183345, 11, 156265, 11, 167956, 137122, 11, 154297, 11, 160416, 11, 149880, 150563, 154743, 82, 150053, 198971, 44, 13, 220, 47001, 149876, 154018, 151586, 12, 2897, 171145, 4738, 196986, 185464, 151297, 150079, 150011, 150971, 12, 1610, 220, 49159, 154743, 159845, 69139, 149881, 190423, 68341, 13, 198, 27, 14, 2090, 29, 198, 68790, 4326, 198, 2140, 152670, 198, 2140, 220, 63713, 198, 2140, 220, 63713, 13, 2588, 149891, 177872, 68014, 31, 63713, 13, 38947, 198, 1719, 197001, 3959, 62, 4618, 7, 55, 11, 150044, 11, 149939, 11, 150090, 11, 175004, 62, 87, 11, 175004, 62, 88, 11, 149977, 11, 196085, 11, 199793, 25, 177872, 13, 97369, 8, 25, 198, 149862, 151586, 196977, 177872, 13, 2629, 62, 313, 7, 15, 8, 198, 149862, 186143, 196977, 177872, 13, 93803, 7, 15, 11, 199793, 8, 198, 149862, 154466, 196977, 186143, 196982, 149977, 198, 149862, 149924, 196977, 177872, 13, 1422, 7, 55, 196986, 151586, 196987, 175004, 62, 87, 196986, 186143, 11, 154466, 28, 4465, 11, 150064, 28, 15, 13, 15, 8, 13, 278, 7, 34565, 13, 2546, 68341, 8, 198, 149862, 150788, 196977, 177872, 13, 1175, 7, 87, 11, 152556, 28, 15, 8, 196990, 149977, 198, 149862, 153122, 196977, 177872, 13, 1221, 7, 4465, 11, 149924, 196973, 150788, 11, 220, 15, 13, 15, 8, 198, 149862, 150254, 196977, 177872, 13, 1175, 7, 2697, 196987, 153122, 11, 152556, 28, 15, 8, 196990, 149977, 198, 149862, 155382, 196977, 177872, 13, 31677, 137122, 7, 35298, 196986, 196085, 8, 198, 149862, 149997, 196977, 177872, 13, 1422, 7, 54, 196986, 186143, 11, 154466, 28, 4465, 11, 150064, 28, 16, 13, 15, 8, 13, 278, 7, 34565, 13, 2546, 68341, 8, 198, 149862, 149963, 196977, 177872, 13, 1422, 7, 33, 196986, 186143, 11, 154466, 28, 4465, 11, 150064, 28, 15, 13, 15, 8, 13, 278, 7, 34565, 13, 2546, 68341, 8, 198, 149862, 149889, 196977, 153122, 196987, 155382, 196987, 149997, 196986, 149963, 198, 149862, 177872, 13, 2447, 7, 56, 196986, 151586, 196987, 175004, 62, 88, 196986, 186143, 11, 149889, 13, 278, 7, 56, 13, 74696, 13, 1810, 62, 855, 8, 11, 154466, 28, 4465, 8, 68014, 1719, 154743, 62, 3446, 7, 87, 11, 152059, 11, 154556, 11, 196085, 28, 16, 68, 12, 20, 8, 25, 198, 149862, 149924, 17, 196977, 149924, 13, 318, 127000, 68078, 13, 1114, 7, 12, 16, 11, 149924, 13, 2222, 58, 12, 16, 60, 8, 198, 149862, 149889, 196977, 152670, 13, 3741, 62, 1225, 7, 87, 17, 8, 198, 149862, 149953, 11, 149977, 196977, 149924, 17, 13, 2222, 198, 149862, 199793, 196977, 220, 63713, 13, 2157, 62, 1911, 62, 277, 62, 17, 7, 45, 8, 198, 149862, 197001, 3959, 62, 4618, 58, 7, 44, 11, 8, 60, 7, 87, 17, 11, 152059, 11, 154556, 11, 149889, 11, 149924, 17, 13, 34373, 7, 15, 8, 11, 149889, 13, 34373, 7, 15, 8, 11, 149977, 11, 196085, 11, 199793, 28, 147277, 11, 150855, 62, 1934, 4266, 28, 23, 8, 198, 149862, 150583, 149889, 13, 1114, 62, 283, 7, 87, 8, 198, 68790, 200010, 200006], 'attention_mask': [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]}
+12/06/2026 03:07:17 - WARNING - accelerate.utils.other - Detected kernel version 4.19.0, which is below the recommended minimum of 5.5.0; this can cause the process to hang. It is recommended to upgrade the kernel to the minimum version or higher.
+12/06/2026 03:07:17 - INFO - halo.trainers.construction.accelerator - Created Accelerator with distributed_type: DistributedType.NO
+12/06/2026 03:07:17 - INFO - halo.trainers.construction.accelerator - Disabled native_amp to prevent fp32 output conversion (avoids OOM for long sequences)
+[INFO|trainer.py:727] 2026-12-06 03:07:17,528 >> max_steps is given, it will override any value given in num_train_epochs
+12/06/2026 03:07:17 - INFO - halo.trainers.distributed_trainer -   Optimizer: NullSpaceEchelon (pre-polar replay nullspace + bi-orthogonal Echelon)
+12/06/2026 03:07:17 - INFO - halo.trainers.parallelism.mode_setup -   Aligned 240 trainable PEFT param tensors (adapters + modules_to_save) to torch.bfloat16
+12/06/2026 03:07:17 - INFO - halo.trainers.parallelism.mode_setup - ✓ EP mode configured
+/usr/local/lib/python3.12/dist-packages/transformers/modeling_utils.py:3204: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+12/06/2026 03:07:17 - INFO - halo.models.gradient_checkpointing - Gradient checkpointing enabled on 48 modules (kwargs={'use_reentrant': True}, every_n_layers=1)
+12/06/2026 03:07:17 - INFO - halo.entrypoints.script - Starting SFT training (mode: gmm)...
+12/06/2026 03:07:17 - INFO - halo.entrypoints.script -   DP size: 1
+12/06/2026 03:07:17 - INFO - halo.entrypoints.script -   Attention: inkling2_relative_flex
+12/06/2026 03:07:17 - INFO - halo.entrypoints.script -   modality: text
+[INFO|trainer.py:1207] 2026-12-06 03:07:18,160 >> The following columns in the Training set don't have a corresponding argument in `PeftModelForCausalLM.forward` and have been ignored: attention_mask. If attention_mask are not expected by `PeftModelForCausalLM.forward`,  you can safely ignore this message.
+12/06/2026 03:07:18 - INFO - halo.optimizers.nullspace_echelon - NullSpaceEchelon optimizer: 7.72M params (rank=32, protected=0), 0.00M params (AdamW scalar)
+[INFO|trainer.py:1618] 2026-12-06 03:07:18,209 >> ***** Running training *****
+[INFO|trainer.py:1619] 2026-12-06 03:07:18,210 >>   Num examples = 280
+[INFO|trainer.py:1620] 2026-12-06 03:07:18,210 >>   Num Epochs = 1
+[INFO|trainer.py:1621] 2026-12-06 03:07:18,210 >>   Num update steps per epoch = 70
+[INFO|trainer.py:1622] 2026-12-06 03:07:18,210 >>   Instantaneous batch size per device = 1
+[INFO|trainer.py:1625] 2026-12-06 03:07:18,210 >>   Total train batch size (w. parallel, distributed & accumulation) = 4
+[INFO|trainer.py:1626] 2026-12-06 03:07:18,210 >>   Gradient Accumulation steps = 4
+[INFO|trainer.py:1627] 2026-12-06 03:07:18,210 >>   Total optimization steps = 3
+[INFO|trainer.py:1628] 2026-12-06 03:07:18,214 >>   Number of trainable parameters = 7,716,864
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats - 
+===== Model view inside Trainer =====
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats - PeftModelForCausalLM(
+  (base_model): LoraModel(
+    (model): Inkling2LoopForConditionalGeneration(
+      (model): Inkling2LoopModel(
+        (language_model): Inkling2LoopTextModel(
+          (embed_tokens): Inkling2LoopNormedEmbedding(
+            201024, 2304
+            (embed_norm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+          )
+          (layers): ModuleList(
+            (0): Inkling2LoopSlidingDecoderLayer(
+              (mlp_input): Inkling2LoopBlockAttentionResidual(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+              )
+              (self_attn): Inkling2LoopSlidingAttention(
+                (q_proj): Inkling2LoopQueryProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=3072, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=3072, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (norm): Inkling2LoopScaledL2Clip()
+                )
+                (k_proj): Inkling2LoopKeyValueProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=1024, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=1024, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (sconv): Inkling2LoopShortConvolution(
+                    (conv1d): Conv1d(1024, 1024, kernel_size=(4,), stride=(1,), padding=(3,), groups=1024, bias=False)
+                  )
+                  (norm): Inkling2LoopL2Clip()
+                )
+                (v_proj): Inkling2LoopKeyValueProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=1024, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=1024, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (sconv): Inkling2LoopShortConvolution(
+                    (conv1d): Conv1d(1024, 1024, kernel_size=(4,), stride=(1,), padding=(3,), groups=1024, bias=False)
+                  )
+                  (norm): Inkling2LoopUnweightedRMSNorm()
+                )
+                (o_proj): Inkling2LoopGatedOutputProjection(
+                  (gate_proj): Linear(in_features=2304, out_features=3072, bias=False)
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=3072, out_features=2304, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=3072, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=2304, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                )
+                (sink_proj): Linear(in_features=2304, out_features=24, bias=False)
+                (relative_position_bias): Inkling2LoopRelativePositionBias(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=384, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=384, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (norm): Inkling2LoopScaledL2Clip()
+                )
+              )
+              (mlp): EPInkling2LoopMoELayer(
+                (expert_lora_dropout): Identity()
+                (gate): Inkling2LoopTopKRouter(
+                  (score_fn): Sigmoid()
+                )
+                (act_fn): Inkling2LoopSoftcappedSwiGLU(
+                  (gate_softcap): Inkling2LoopSoftcap()
+                  (up_softcap): Inkling2LoopSoftcap()
+                )
+              )
+              (input_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (post_attention_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (post_attention_convolution): Inkling2LoopShortConvolution(
+                (conv1d): Conv1d(2304, 2304, kernel_size=(4,), stride=(1,), padding=(3,), groups=2304, bias=False)
+              )
+              (post_mlp_convolution): Inkling2LoopShortConvolution(
+                (conv1d): Conv1d(2304, 2304, kernel_size=(4,), stride=(1,), padding=(3,), groups=2304, bias=False)
+              )
+            )
+            (1-4): 4 x Inkling2LoopSlidingDecoderLayer(
+              (attention_input): Inkling2LoopBlockAttentionResidual(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+              )
+              (mlp_input): Inkling2LoopBlockAttentionResidual(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+              )
+              (self_attn): Inkling2LoopSlidingAttention(
+                (q_proj): Inkling2LoopQueryProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=3072, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=3072, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (norm): Inkling2LoopScaledL2Clip()
+                )
+                (k_proj): Inkling2LoopKeyValueProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=1024, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=1024, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (sconv): Inkling2LoopShortConvolution(
+                    (conv1d): Conv1d(1024, 1024, kernel_size=(4,), stride=(1,), padding=(3,), groups=1024, bias=False)
+                  )
+                  (norm): Inkling2LoopL2Clip()
+                )
+                (v_proj): Inkling2LoopKeyValueProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=1024, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=1024, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (sconv): Inkling2LoopShortConvolution(
+                    (conv1d): Conv1d(1024, 1024, kernel_size=(4,), stride=(1,), padding=(3,), groups=1024, bias=False)
+                  )
+                  (norm): Inkling2LoopUnweightedRMSNorm()
+                )
+                (o_proj): Inkling2LoopGatedOutputProjection(
+                  (gate_proj): Linear(in_features=2304, out_features=3072, bias=False)
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=3072, out_features=2304, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=3072, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=2304, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                )
+                (sink_proj): Linear(in_features=2304, out_features=24, bias=False)
+                (relative_position_bias): Inkling2LoopRelativePositionBias(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=384, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=384, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (norm): Inkling2LoopScaledL2Clip()
+                )
+              )
+              (mlp): EPInkling2LoopMoELayer(
+                (expert_lora_dropout): Identity()
+                (gate): Inkling2LoopTopKRouter(
+                  (score_fn): Sigmoid()
+                )
+                (act_fn): Inkling2LoopSoftcappedSwiGLU(
+                  (gate_softcap): Inkling2LoopSoftcap()
+                  (up_softcap): Inkling2LoopSoftcap()
+                )
+              )
+              (input_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (post_attention_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (post_attention_convolution): Inkling2LoopShortConvolution(
+                (conv1d): Conv1d(2304, 2304, kernel_size=(4,), stride=(1,), padding=(3,), groups=2304, bias=False)
+              )
+              (post_mlp_convolution): Inkling2LoopShortConvolution(
+                (conv1d): Conv1d(2304, 2304, kernel_size=(4,), stride=(1,), padding=(3,), groups=2304, bias=False)
+              )
+            )
+            (5): Inkling2LoopFullDecoderLayer(
+              (attention_input): Inkling2LoopBlockAttentionResidual(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+              )
+              (mlp_input): Inkling2LoopBlockAttentionResidual(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+              )
+              (self_attn): Inkling2LoopFullAttention(
+                (q_proj): Inkling2LoopQueryProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=3072, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=3072, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (norm): Inkling2LoopLogScaledL2Clip(
+                    (l2_clip): Inkling2LoopL2Clip()
+                    (log_scale): Inkling2LoopLogScale()
+                  )
+                )
+                (k_proj): Inkling2LoopKeyValueProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=1024, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=1024, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (sconv): Inkling2LoopDynamicShortConvolution(
+                    (weight_proj): Linear(in_features=2304, out_features=32, bias=False)
+                  )
+                  (norm): Inkling2LoopL2Clip()
+                )
+                (v_proj): Inkling2LoopKeyValueProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=1024, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=1024, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (sconv): Inkling2LoopDynamicShortConvolution(
+                    (weight_proj): Linear(in_features=2304, out_features=32, bias=False)
+                  )
+                  (norm): Inkling2LoopUnweightedRMSNorm()
+                )
+                (o_proj): Inkling2LoopGatedOutputProjection(
+                  (gate_proj): Linear(in_features=2304, out_features=3072, bias=False)
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=3072, out_features=2304, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=3072, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=2304, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                )
+                (sink_proj): Linear(in_features=2304, out_features=24, bias=False)
+                (relative_position_bias): Inkling2LoopRelativePositionBias(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=384, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=384, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (norm): Inkling2LoopLogScaledL2Clip(
+                    (l2_clip): Inkling2LoopL2Clip()
+                    (log_scale): Inkling2LoopLogScale()
+                  )
+                )
+              )
+              (mlp): EPInkling2LoopMoELayer(
+                (expert_lora_dropout): Identity()
+                (gate): Inkling2LoopTopKRouter(
+                  (score_fn): Sigmoid()
+                )
+                (act_fn): Inkling2LoopSoftcappedSwiGLU(
+                  (gate_softcap): Inkling2LoopSoftcap()
+                  (up_softcap): Inkling2LoopSoftcap()
+                )
+              )
+              (q_input_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (k_input_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (v_input_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (post_attention_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (post_attention_convolution): Inkling2LoopShortConvolution(
+                (conv1d): Conv1d(2304, 2304, kernel_size=(4,), stride=(1,), padding=(3,), groups=2304, bias=False)
+              )
+              (post_mlp_convolution): Inkling2LoopShortConvolution(
+                (conv1d): Conv1d(2304, 2304, kernel_size=(4,), stride=(1,), padding=(3,), groups=2304, bias=False)
+              )
+            )
+            (6-10): 5 x Inkling2LoopSlidingLoopDecoderLayer(
+              (attention_input): Inkling2LoopBlockAttentionResidual(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+              )
+              (mlp_input): Inkling2LoopBlockAttentionResidual(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+              )
+              (self_attn): Inkling2LoopSlidingAttention(
+                (q_proj): Inkling2LoopQueryProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=3072, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=3072, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (norm): Inkling2LoopScaledL2Clip()
+                )
+                (k_proj): Inkling2LoopKeyValueProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=1024, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=1024, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (sconv): Inkling2LoopShortConvolution(
+                    (conv1d): Conv1d(1024, 1024, kernel_size=(4,), stride=(1,), padding=(3,), groups=1024, bias=False)
+                  )
+                  (norm): Inkling2LoopL2Clip()
+                )
+                (v_proj): Inkling2LoopKeyValueProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=1024, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=1024, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (sconv): Inkling2LoopShortConvolution(
+                    (conv1d): Conv1d(1024, 1024, kernel_size=(4,), stride=(1,), padding=(3,), groups=1024, bias=False)
+                  )
+                  (norm): Inkling2LoopUnweightedRMSNorm()
+                )
+                (o_proj): Inkling2LoopGatedOutputProjection(
+                  (gate_proj): Linear(in_features=2304, out_features=3072, bias=False)
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=3072, out_features=2304, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=3072, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=2304, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                )
+                (sink_proj): Linear(in_features=2304, out_features=24, bias=False)
+                (relative_position_bias): Inkling2LoopRelativePositionBias(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=384, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=384, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (norm): Inkling2LoopScaledL2Clip()
+                )
+              )
+              (mlp): EPInkling2LoopMoELayer(
+                (expert_lora_dropout): Identity()
+                (gate): Inkling2LoopTopKRouter(
+                  (score_fn): Sigmoid()
+                )
+                (act_fn): Inkling2LoopSoftcappedSwiGLU(
+                  (gate_softcap): Inkling2LoopSoftcap()
+                  (up_softcap): Inkling2LoopSoftcap()
+                )
+              )
+              (input_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (post_attention_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (post_attention_convolution): Inkling2LoopShortConvolution(
+                (conv1d): Conv1d(2304, 2304, kernel_size=(4,), stride=(1,), padding=(3,), groups=2304, bias=False)
+              )
+              (post_mlp_convolution): Inkling2LoopShortConvolution(
+                (conv1d): Conv1d(2304, 2304, kernel_size=(4,), stride=(1,), padding=(3,), groups=2304, bias=False)
+              )
+              (q_message_gate): Inkling2LoopMessageGate(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+                (down_proj): Linear(in_features=4608, out_features=64, bias=False)
+                (forget_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+                (message_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+              )
+              (k_message_gate): Inkling2LoopMessageGate(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+                (down_proj): Linear(in_features=4608, out_features=64, bias=False)
+                (forget_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+                (message_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+              )
+              (v_message_gate): Inkling2LoopMessageGate(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+                (down_proj): Linear(in_features=4608, out_features=64, bias=False)
+                (forget_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+                (message_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+              )
+              (mlp_message_gate): Inkling2LoopMessageGate(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+                (down_proj): Linear(in_features=4608, out_features=64, bias=False)
+                (forget_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+                (message_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+              )
+            )
+            (11): Inkling2LoopFullLoopDecoderLayer(
+              (attention_input): Inkling2LoopBlockAttentionResidual(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+              )
+              (mlp_input): Inkling2LoopBlockAttentionResidual(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+              )
+              (self_attn): Inkling2LoopFullAttention(
+                (q_proj): Inkling2LoopQueryProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=3072, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=3072, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (norm): Inkling2LoopLogScaledL2Clip(
+                    (l2_clip): Inkling2LoopL2Clip()
+                    (log_scale): Inkling2LoopLogScale()
+                  )
+                )
+                (k_proj): Inkling2LoopKeyValueProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=1024, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=1024, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (sconv): Inkling2LoopDynamicShortConvolution(
+                    (weight_proj): Linear(in_features=2304, out_features=32, bias=False)
+                  )
+                  (norm): Inkling2LoopL2Clip()
+                )
+                (v_proj): Inkling2LoopKeyValueProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=1024, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=1024, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (sconv): Inkling2LoopDynamicShortConvolution(
+                    (weight_proj): Linear(in_features=2304, out_features=32, bias=False)
+                  )
+                  (norm): Inkling2LoopUnweightedRMSNorm()
+                )
+                (o_proj): Inkling2LoopGatedOutputProjection(
+                  (gate_proj): Linear(in_features=2304, out_features=3072, bias=False)
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=3072, out_features=2304, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=3072, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=2304, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                )
+                (sink_proj): Linear(in_features=2304, out_features=24, bias=False)
+                (relative_position_bias): Inkling2LoopRelativePositionBias(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=384, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=384, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (norm): Inkling2LoopLogScaledL2Clip(
+                    (l2_clip): Inkling2LoopL2Clip()
+                    (log_scale): Inkling2LoopLogScale()
+                  )
+                )
+              )
+              (mlp): EPInkling2LoopMoELayer(
+                (expert_lora_dropout): Identity()
+                (gate): Inkling2LoopTopKRouter(
+                  (score_fn): Sigmoid()
+                )
+                (act_fn): Inkling2LoopSoftcappedSwiGLU(
+                  (gate_softcap): Inkling2LoopSoftcap()
+                  (up_softcap): Inkling2LoopSoftcap()
+                )
+              )
+              (q_input_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (k_input_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (v_input_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (post_attention_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (post_attention_convolution): Inkling2LoopShortConvolution(
+                (conv1d): Conv1d(2304, 2304, kernel_size=(4,), stride=(1,), padding=(3,), groups=2304, bias=False)
+              )
+              (post_mlp_convolution): Inkling2LoopShortConvolution(
+                (conv1d): Conv1d(2304, 2304, kernel_size=(4,), stride=(1,), padding=(3,), groups=2304, bias=False)
+              )
+              (q_message_gate): Inkling2LoopMessageGate(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+                (down_proj): Linear(in_features=4608, out_features=64, bias=False)
+                (forget_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+                (message_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+              )
+              (k_message_gate): Inkling2LoopMessageGate(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+                (down_proj): Linear(in_features=4608, out_features=64, bias=False)
+                (forget_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+                (message_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+              )
+              (v_message_gate): Inkling2LoopMessageGate(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+                (down_proj): Linear(in_features=4608, out_features=64, bias=False)
+                (forget_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+                (message_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+              )
+              (mlp_message_gate): Inkling2LoopMessageGate(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+                (down_proj): Linear(in_features=4608, out_features=64, bias=False)
+                (forget_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+                (message_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+              )
+            )
+            (12-16): 5 x Inkling2LoopSlidingLoopDecoderLayer(
+              (attention_input): Inkling2LoopBlockAttentionResidual(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+              )
+              (mlp_input): Inkling2LoopBlockAttentionResidual(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+              )
+              (self_attn): Inkling2LoopSlidingAttention(
+                (q_proj): Inkling2LoopQueryProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=3072, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=3072, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (norm): Inkling2LoopScaledL2Clip()
+                )
+                (k_proj): Inkling2LoopKeyValueProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=1024, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=1024, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (sconv): Inkling2LoopShortConvolution(
+                    (conv1d): Conv1d(1024, 1024, kernel_size=(4,), stride=(1,), padding=(3,), groups=1024, bias=False)
+                  )
+                  (norm): Inkling2LoopL2Clip()
+                )
+                (v_proj): Inkling2LoopKeyValueProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=1024, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=1024, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (sconv): Inkling2LoopShortConvolution(
+                    (conv1d): Conv1d(1024, 1024, kernel_size=(4,), stride=(1,), padding=(3,), groups=1024, bias=False)
+                  )
+                  (norm): Inkling2LoopUnweightedRMSNorm()
+                )
+                (o_proj): Inkling2LoopGatedOutputProjection(
+                  (gate_proj): Linear(in_features=2304, out_features=3072, bias=False)
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=3072, out_features=2304, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=3072, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=2304, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                )
+                (sink_proj): Linear(in_features=2304, out_features=24, bias=False)
+                (relative_position_bias): Inkling2LoopRelativePositionBias(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=384, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=384, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (norm): Inkling2LoopScaledL2Clip()
+                )
+              )
+              (mlp): EPInkling2LoopMoELayer(
+                (expert_lora_dropout): Identity()
+                (gate): Inkling2LoopTopKRouter(
+                  (score_fn): Sigmoid()
+                )
+                (act_fn): Inkling2LoopSoftcappedSwiGLU(
+                  (gate_softcap): Inkling2LoopSoftcap()
+                  (up_softcap): Inkling2LoopSoftcap()
+                )
+              )
+              (input_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (post_attention_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (post_attention_convolution): Inkling2LoopShortConvolution(
+                (conv1d): Conv1d(2304, 2304, kernel_size=(4,), stride=(1,), padding=(3,), groups=2304, bias=False)
+              )
+              (post_mlp_convolution): Inkling2LoopShortConvolution(
+                (conv1d): Conv1d(2304, 2304, kernel_size=(4,), stride=(1,), padding=(3,), groups=2304, bias=False)
+              )
+              (q_message_gate): Inkling2LoopMessageGate(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+                (down_proj): Linear(in_features=4608, out_features=64, bias=False)
+                (forget_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+                (message_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+              )
+              (k_message_gate): Inkling2LoopMessageGate(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+                (down_proj): Linear(in_features=4608, out_features=64, bias=False)
+                (forget_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+                (message_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+              )
+              (v_message_gate): Inkling2LoopMessageGate(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+                (down_proj): Linear(in_features=4608, out_features=64, bias=False)
+                (forget_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+                (message_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+              )
+              (mlp_message_gate): Inkling2LoopMessageGate(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+                (down_proj): Linear(in_features=4608, out_features=64, bias=False)
+                (forget_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+                (message_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+              )
+            )
+            (17): Inkling2LoopFullLoopDecoderLayer(
+              (attention_input): Inkling2LoopBlockAttentionResidual(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+              )
+              (mlp_input): Inkling2LoopBlockAttentionResidual(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+              )
+              (self_attn): Inkling2LoopFullAttention(
+                (q_proj): Inkling2LoopQueryProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=3072, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=3072, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (norm): Inkling2LoopLogScaledL2Clip(
+                    (l2_clip): Inkling2LoopL2Clip()
+                    (log_scale): Inkling2LoopLogScale()
+                  )
+                )
+                (k_proj): Inkling2LoopKeyValueProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=1024, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=1024, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (sconv): Inkling2LoopDynamicShortConvolution(
+                    (weight_proj): Linear(in_features=2304, out_features=32, bias=False)
+                  )
+                  (norm): Inkling2LoopL2Clip()
+                )
+                (v_proj): Inkling2LoopKeyValueProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=1024, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=1024, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (sconv): Inkling2LoopDynamicShortConvolution(
+                    (weight_proj): Linear(in_features=2304, out_features=32, bias=False)
+                  )
+                  (norm): Inkling2LoopUnweightedRMSNorm()
+                )
+                (o_proj): Inkling2LoopGatedOutputProjection(
+                  (gate_proj): Linear(in_features=2304, out_features=3072, bias=False)
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=3072, out_features=2304, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=3072, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=2304, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                )
+                (sink_proj): Linear(in_features=2304, out_features=24, bias=False)
+                (relative_position_bias): Inkling2LoopRelativePositionBias(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=384, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=384, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (norm): Inkling2LoopLogScaledL2Clip(
+                    (l2_clip): Inkling2LoopL2Clip()
+                    (log_scale): Inkling2LoopLogScale()
+                  )
+                )
+              )
+              (mlp): EPInkling2LoopMoELayer(
+                (expert_lora_dropout): Identity()
+                (gate): Inkling2LoopTopKRouter(
+                  (score_fn): Sigmoid()
+                )
+                (act_fn): Inkling2LoopSoftcappedSwiGLU(
+                  (gate_softcap): Inkling2LoopSoftcap()
+                  (up_softcap): Inkling2LoopSoftcap()
+                )
+              )
+              (q_input_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (k_input_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (v_input_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (post_attention_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (post_attention_convolution): Inkling2LoopShortConvolution(
+                (conv1d): Conv1d(2304, 2304, kernel_size=(4,), stride=(1,), padding=(3,), groups=2304, bias=False)
+              )
+              (post_mlp_convolution): Inkling2LoopShortConvolution(
+                (conv1d): Conv1d(2304, 2304, kernel_size=(4,), stride=(1,), padding=(3,), groups=2304, bias=False)
+              )
+              (q_message_gate): Inkling2LoopMessageGate(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+                (down_proj): Linear(in_features=4608, out_features=64, bias=False)
+                (forget_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+                (message_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+              )
+              (k_message_gate): Inkling2LoopMessageGate(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+                (down_proj): Linear(in_features=4608, out_features=64, bias=False)
+                (forget_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+                (message_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+              )
+              (v_message_gate): Inkling2LoopMessageGate(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+                (down_proj): Linear(in_features=4608, out_features=64, bias=False)
+                (forget_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+                (message_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+              )
+              (mlp_message_gate): Inkling2LoopMessageGate(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+                (down_proj): Linear(in_features=4608, out_features=64, bias=False)
+                (forget_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+                (message_gate_proj): Linear(in_features=64, out_features=2304, bias=False)
+              )
+            )
+            (18-22): 5 x Inkling2LoopSlidingDecoderLayer(
+              (attention_input): Inkling2LoopBlockAttentionResidual(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+              )
+              (mlp_input): Inkling2LoopBlockAttentionResidual(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+              )
+              (self_attn): Inkling2LoopSlidingAttention(
+                (q_proj): Inkling2LoopQueryProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=3072, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=3072, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (norm): Inkling2LoopScaledL2Clip()
+                )
+                (k_proj): Inkling2LoopKeyValueProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=1024, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=1024, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (sconv): Inkling2LoopShortConvolution(
+                    (conv1d): Conv1d(1024, 1024, kernel_size=(4,), stride=(1,), padding=(3,), groups=1024, bias=False)
+                  )
+                  (norm): Inkling2LoopL2Clip()
+                )
+                (v_proj): Inkling2LoopKeyValueProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=1024, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=1024, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (sconv): Inkling2LoopShortConvolution(
+                    (conv1d): Conv1d(1024, 1024, kernel_size=(4,), stride=(1,), padding=(3,), groups=1024, bias=False)
+                  )
+                  (norm): Inkling2LoopUnweightedRMSNorm()
+                )
+                (o_proj): Inkling2LoopGatedOutputProjection(
+                  (gate_proj): Linear(in_features=2304, out_features=3072, bias=False)
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=3072, out_features=2304, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=3072, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=2304, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                )
+                (sink_proj): Linear(in_features=2304, out_features=24, bias=False)
+                (relative_position_bias): Inkling2LoopRelativePositionBias(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=384, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=384, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (norm): Inkling2LoopScaledL2Clip()
+                )
+              )
+              (mlp): EPInkling2LoopMoELayer(
+                (expert_lora_dropout): Identity()
+                (gate): Inkling2LoopTopKRouter(
+                  (score_fn): Sigmoid()
+                )
+                (act_fn): Inkling2LoopSoftcappedSwiGLU(
+                  (gate_softcap): Inkling2LoopSoftcap()
+                  (up_softcap): Inkling2LoopSoftcap()
+                )
+              )
+              (input_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (post_attention_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (post_attention_convolution): Inkling2LoopShortConvolution(
+                (conv1d): Conv1d(2304, 2304, kernel_size=(4,), stride=(1,), padding=(3,), groups=2304, bias=False)
+              )
+              (post_mlp_convolution): Inkling2LoopShortConvolution(
+                (conv1d): Conv1d(2304, 2304, kernel_size=(4,), stride=(1,), padding=(3,), groups=2304, bias=False)
+              )
+            )
+            (23): Inkling2LoopFullDecoderLayer(
+              (attention_input): Inkling2LoopBlockAttentionResidual(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+              )
+              (mlp_input): Inkling2LoopBlockAttentionResidual(
+                (norm): Inkling2LoopUnweightedRMSNorm()
+              )
+              (self_attn): Inkling2LoopFullAttention(
+                (q_proj): Inkling2LoopQueryProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=3072, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=3072, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (norm): Inkling2LoopLogScaledL2Clip(
+                    (l2_clip): Inkling2LoopL2Clip()
+                    (log_scale): Inkling2LoopLogScale()
+                  )
+                )
+                (k_proj): Inkling2LoopKeyValueProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=1024, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=1024, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (sconv): Inkling2LoopDynamicShortConvolution(
+                    (weight_proj): Linear(in_features=2304, out_features=32, bias=False)
+                  )
+                  (norm): Inkling2LoopL2Clip()
+                )
+                (v_proj): Inkling2LoopKeyValueProjection(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=1024, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=1024, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (sconv): Inkling2LoopDynamicShortConvolution(
+                    (weight_proj): Linear(in_features=2304, out_features=32, bias=False)
+                  )
+                  (norm): Inkling2LoopUnweightedRMSNorm()
+                )
+                (o_proj): Inkling2LoopGatedOutputProjection(
+                  (gate_proj): Linear(in_features=2304, out_features=3072, bias=False)
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=3072, out_features=2304, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=3072, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=2304, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                )
+                (sink_proj): Linear(in_features=2304, out_features=24, bias=False)
+                (relative_position_bias): Inkling2LoopRelativePositionBias(
+                  (linear): lora.Linear(
+                    (base_layer): Linear(in_features=2304, out_features=384, bias=False)
+                    (lora_dropout): ModuleDict(
+                      (default): Identity()
+                    )
+                    (lora_A): ModuleDict(
+                      (default): Linear(in_features=2304, out_features=16, bias=False)
+                    )
+                    (lora_B): ModuleDict(
+                      (default): Linear(in_features=16, out_features=384, bias=False)
+                    )
+                    (lora_embedding_A): ParameterDict()
+                    (lora_embedding_B): ParameterDict()
+                    (lora_magnitude_vector): ModuleDict()
+                  )
+                  (norm): Inkling2LoopLogScaledL2Clip(
+                    (l2_clip): Inkling2LoopL2Clip()
+                    (log_scale): Inkling2LoopLogScale()
+                  )
+                )
+              )
+              (mlp): EPInkling2LoopMoELayer(
+                (expert_lora_dropout): Identity()
+                (gate): Inkling2LoopTopKRouter(
+                  (score_fn): Sigmoid()
+                )
+                (act_fn): Inkling2LoopSoftcappedSwiGLU(
+                  (gate_softcap): Inkling2LoopSoftcap()
+                  (up_softcap): Inkling2LoopSoftcap()
+                )
+              )
+              (q_input_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (k_input_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (v_input_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (post_attention_layernorm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+              (post_attention_convolution): Inkling2LoopShortConvolution(
+                (conv1d): Conv1d(2304, 2304, kernel_size=(4,), stride=(1,), padding=(3,), groups=2304, bias=False)
+              )
+              (post_mlp_convolution): Inkling2LoopShortConvolution(
+                (conv1d): Conv1d(2304, 2304, kernel_size=(4,), stride=(1,), padding=(3,), groups=2304, bias=False)
+              )
+            )
+          )
+          (norm): Inkling2LoopRMSNorm((2304,), eps=1e-06)
+          (final_input): Inkling2LoopBlockAttentionResidual(
+            (norm): Inkling2LoopUnweightedRMSNorm()
+          )
+          (message_input): Inkling2LoopMessageAttentionResidual(
+            (norm): Inkling2LoopUnweightedRMSNorm()
+          )
+        )
+        (vision_tower): Inkling2VisionModel(
+          (embeddings): Inkling2VisionEmbeddings(
+            (patch_embedding): Linear(in_features=1200, out_features=1024, bias=False)
+            (position_embedding): Embedding(1024, 1024)
+          )
+          (pre_layernorm): LayerNorm((1024,), eps=1e-05, elementwise_affine=True)
+          (rotary_emb): Inkling2VisionRotaryEmbedding()
+          (layers): ModuleList(
+            (0-22): 23 x Inkling2VisionEncoderLayer(
+              (self_attn): Inkling2VisionAttention(
+                (k_proj): Linear(in_features=1024, out_features=1024, bias=True)
+                (v_proj): Linear(in_features=1024, out_features=1024, bias=True)
+                (q_proj): Linear(in_features=1024, out_features=1024, bias=True)
+                (out_proj): Linear(in_features=1024, out_features=1024, bias=True)
+              )
+              (mlp): Inkling2VisionMLP(
+                (activation_fn): GELUActivation()
+                (fc1): Linear(in_features=1024, out_features=4096, bias=True)
+                (fc2): Linear(in_features=4096, out_features=1024, bias=True)
+              )
+              (layernorm_before): LayerNorm((1024,), eps=1e-05, elementwise_affine=True)
+              (layernorm_after): LayerNorm((1024,), eps=1e-05, elementwise_affine=True)
+            )
+          )
+          (merger): Inkling2VisionMerger(
+            (linear_1): Linear(in_features=4096, out_features=4096, bias=False)
+            (act): GELUActivation()
+            (linear_2): Linear(in_features=4096, out_features=2304, bias=False)
+          )
+        )
+      )
+      (lm_head): Linear(in_features=2304, out_features=200058, bias=False)
+      (logit_softcap): Inkling2LoopSoftcap()
+    )
+  )
+)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats - Total number of parameters (this rank): 26,394,129,408
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats - Number of trainable parameters (this rank): 7,716,864
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats - Percentage of trainable parameters: 0.03%
+
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats - 
+===== Model parameter statistics (per rank) =====
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats - List of module groups with normalized names:
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.q_proj.linear.lora_A.default.weight - trainable: 884,736 / 884,736 (100.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.q_proj.linear.lora_B.default.weight - trainable: 1,179,648 / 1,179,648 (100.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.k_proj.linear.lora_A.default.weight - trainable: 884,736 / 884,736 (100.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.k_proj.linear.lora_B.default.weight - trainable: 393,216 / 393,216 (100.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.v_proj.linear.lora_A.default.weight - trainable: 884,736 / 884,736 (100.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.v_proj.linear.lora_B.default.weight - trainable: 393,216 / 393,216 (100.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.o_proj.linear.lora_A.default.weight - trainable: 1,179,648 / 1,179,648 (100.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.o_proj.linear.lora_B.default.weight - trainable: 884,736 / 884,736 (100.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.relative_position_bias.linear.lora_A.default.weight - trainable: 884,736 / 884,736 (100.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.relative_position_bias.linear.lora_B.default.weight - trainable: 147,456 / 147,456 (100.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.embed_tokens.weight - trainable: 0 / 463,159,296 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.embed_tokens.embed_norm.weight - trainable: 0 / 2,304 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.mlp_input.query - trainable: 0 / 55,296 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.q_proj.linear.base_layer.weight - trainable: 0 / 169,869,312 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.q_proj.norm.scale - trainable: 0 / 73,728 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.k_proj.linear.base_layer.weight - trainable: 0 / 56,623,104 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.k_proj.sconv.conv1d.weight - trainable: 0 / 81,920 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.v_proj.linear.base_layer.weight - trainable: 0 / 56,623,104 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.v_proj.sconv.conv1d.weight - trainable: 0 / 81,920 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.o_proj.gate_proj.weight - trainable: 0 / 169,869,312 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.o_proj.linear.base_layer.weight - trainable: 0 / 169,869,312 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.sink_proj.weight - trainable: 0 / 1,327,104 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.relative_position_bias.proj - trainable: 0 / 393,216 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.relative_position_bias.linear.base_layer.weight - trainable: 0 / 21,233,664 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.relative_position_bias.norm.scale - trainable: 0 / 9,216 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.mlp.gate_up_proj - trainable: 0 / 16,307,453,952 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.mlp.down_proj - trainable: 0 / 8,153,726,976 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.mlp.gate.weight - trainable: 0 / 7,077,888 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.input_layernorm.weight - trainable: 0 / 46,080 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.post_attention_layernorm.weight - trainable: 0 / 55,296 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.post_attention_convolution.conv1d.weight - trainable: 0 / 221,184 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.post_mlp_convolution.conv1d.weight - trainable: 0 / 221,184 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.attention_input.query - trainable: 0 / 71,424 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.k_proj.sconv.static_weight - trainable: 0 / 16,384 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.k_proj.sconv.weight_proj.weight - trainable: 0 / 294,912 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.v_proj.sconv.static_weight - trainable: 0 / 16,384 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.self_attn.v_proj.sconv.weight_proj.weight - trainable: 0 / 294,912 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.q_input_layernorm.weight - trainable: 0 / 9,216 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.k_input_layernorm.weight - trainable: 0 / 9,216 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.v_input_layernorm.weight - trainable: 0 / 9,216 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.q_message_gate.down_proj.weight - trainable: 0 / 3,538,944 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.q_message_gate.forget_gate_proj.weight - trainable: 0 / 1,769,472 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.q_message_gate.message_gate_proj.weight - trainable: 0 / 1,769,472 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.k_message_gate.down_proj.weight - trainable: 0 / 3,538,944 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.k_message_gate.forget_gate_proj.weight - trainable: 0 / 1,769,472 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.k_message_gate.message_gate_proj.weight - trainable: 0 / 1,769,472 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.v_message_gate.down_proj.weight - trainable: 0 / 3,538,944 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.v_message_gate.forget_gate_proj.weight - trainable: 0 / 1,769,472 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.v_message_gate.message_gate_proj.weight - trainable: 0 / 1,769,472 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.mlp_message_gate.down_proj.weight - trainable: 0 / 3,538,944 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.mlp_message_gate.forget_gate_proj.weight - trainable: 0 / 1,769,472 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.layers.X.mlp_message_gate.message_gate_proj.weight - trainable: 0 / 1,769,472 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.norm.weight - trainable: 0 / 2,304 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.final_input.query - trainable: 0 / 2,304 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.language_model.message_input.query - trainable: 0 / 110,592 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.embeddings.class_embedding - trainable: 0 / 1,024 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.embeddings.cls_position_embedding - trainable: 0 / 1,024 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.embeddings.patch_embedding.weight - trainable: 0 / 1,228,800 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.embeddings.position_embedding.weight - trainable: 0 / 1,048,576 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.pre_layernorm.weight - trainable: 0 / 1,024 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.pre_layernorm.bias - trainable: 0 / 1,024 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.layers.X.lambda_1 - trainable: 0 / 23,552 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.layers.X.lambda_2 - trainable: 0 / 23,552 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.layers.X.self_attn.k_proj.weight - trainable: 0 / 24,117,248 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.layers.X.self_attn.k_proj.bias - trainable: 0 / 23,552 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.layers.X.self_attn.v_proj.weight - trainable: 0 / 24,117,248 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.layers.X.self_attn.v_proj.bias - trainable: 0 / 23,552 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.layers.X.self_attn.q_proj.weight - trainable: 0 / 24,117,248 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.layers.X.self_attn.q_proj.bias - trainable: 0 / 23,552 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.layers.X.self_attn.out_proj.weight - trainable: 0 / 24,117,248 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.layers.X.self_attn.out_proj.bias - trainable: 0 / 23,552 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.layers.X.mlp.fc1.weight - trainable: 0 / 96,468,992 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.layers.X.mlp.fc1.bias - trainable: 0 / 94,208 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.layers.X.mlp.fc2.weight - trainable: 0 / 96,468,992 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.layers.X.mlp.fc2.bias - trainable: 0 / 23,552 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.layers.X.layernorm_before.weight - trainable: 0 / 23,552 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.layers.X.layernorm_before.bias - trainable: 0 / 23,552 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.layers.X.layernorm_after.weight - trainable: 0 / 23,552 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.layers.X.layernorm_after.bias - trainable: 0 / 23,552 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.merger.linear_1.weight - trainable: 0 / 16,777,216 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.model.vision_tower.merger.linear_2.weight - trainable: 0 / 9,437,184 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   base_model.model.lm_head.weight - trainable: 0 / 460,933,632 (0.00%)
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats - 
+===== Model parameter dtypes =====
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats - Parameter dtypes breakdown:
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats -   torch.bfloat16  - total: 26,394,129,408 params, trainable: 7,716,864 (0.03%), memory: 49.16 GB
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats - Total parameter memory: 49.16 GB
+12/06/2026 03:07:18 - INFO - halo.callbacks.parameter_stats - ========================================
+
+12/06/2026 03:07:18 - INFO - halo.callbacks.moe_metrics - MoEMetricsCallback: output_router_logits is off and no balancing mode requires it, so no moe/* metrics are emitted (collecting them would add a [B*S, num_experts] tensor per MoE layer per forward and feed the router aux loss into the total loss). Set output_router_logits=true in model_init_kwargs to opt in, or moe_balancing=aux_loss/bias_update for balancing plus metrics.
+
+  0%|          | 0/3 [00:00<?, ?it/s]12/06/2026 03:07:38 - WARNING - liger_kernel.backends.registry - Backend impl 'liger_kernel.ops.backends._ascend.cross_entropy' for op 'cross_entropy' could not be imported: ImportError: cannot import name 'tanh' from 'triton.language.math' (/usr/local/lib/python3.12/dist-packages/triton/language/math.py)
+
+ 33%|███▎      | 1/3 [00:27<00:55, 27.94s/it]
+                                             
+{'loss': '0.9059', 'grad_norm': '0.6133', 'learning_rate': '0', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 911, 'num_attended_tokens_seen': '1479', 'entropy': '12.21', 'mean_token_accuracy': '0', 'epoch': '0.01429'}
+
+ 33%|███▎      | 1/3 [00:27<00:55, 27.94s/it]
+ 67%|██████▋   | 2/3 [00:31<00:13, 13.65s/it]
+                                             
+{'loss': '0.8423', 'grad_norm': '0.7686', 'learning_rate': '0.0001', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 2213, 'num_attended_tokens_seen': '3411', 'entropy': '12.21', 'mean_token_accuracy': '0', 'epoch': '0.02857'}
+
+ 67%|██████▋   | 2/3 [00:31<00:13, 13.65s/it]
+100%|██████████| 3/3 [00:35<00:00,  9.02s/it]
+                                             
+{'loss': '0.6372', 'grad_norm': '0.3792', 'learning_rate': '0.0002', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 3711, 'num_attended_tokens_seen': '5484', 'entropy': '12.21', 'mean_token_accuracy': '0', 'epoch': '0.04286'}
+
+100%|██████████| 3/3 [00:35<00:00,  9.02s/it][INFO|trainer.py:2003] 2026-12-06 03:07:53,354 >> 
+
+Training completed. Do not forget to share your model on huggingface.co/models =)
+
+
+
+                                             
+{'train_runtime': '35.14', 'train_samples_per_second': '0.341', 'train_steps_per_second': '0.085', 'train_loss': '0.7951', 'parallelism/dp_size': 1, 'parallelism/ep_size': 1, 'parallelism/num_ep_groups': 1, 'parallelism/grouped_gemm_only': '1', 'num_unmasked_output_tokens_seen': 3711, 'epoch': '0.04286'}
+
+100%|██████████| 3/3 [00:35<00:00,  9.02s/it]
+100%|██████████| 3/3 [00:35<00:00, 11.70s/it]
+12/06/2026 03:07:53 - INFO - halo.trainers.distributed_trainer - ✓ Released 24 DeepEP layers, freed 0 buffers
+12/06/2026 03:07:53 - INFO - halo.entrypoints.script - SFT training completed successfully!
+
+/usr/local/lib/python3.12/dist-packages/transformers/training_args.py:1541: FutureWarning: `gradient_checkpointing` is deprecated and will be removed in v6. Use `activation_checkpointing` instead.
+  warnings.warn(f"`{old}` is deprecated and will be removed in v6. Use `{new}` instead.", FutureWarning)
+/usr/local/lib/python3.12/dist-packages/transformers/training_args.py:1541: FutureWarning: `gradient_checkpointing_kwargs` is deprecated and will be removed in v6. Use `activation_checkpointing_kwargs` instead.
+  warnings.warn(f"`{old}` is deprecated and will be removed in v6. Use `{new}` instead.", FutureWarning)
+[INFO|training_args.py:1845] 2026-12-06 03:06:50,094 >> PyTorch: setting up devices
+/usr/local/lib/python3.12/dist-packages/transformers/hf_argparser.py:380: FutureWarning: `pad_token` is deprecated and will be removed in v2.0.0. Set `tokenizer.pad_token` directly and pass it as `processing_class` to the trainer instead.
+  obj = dtype(**inputs)

@@ -1,0 +1,58 @@
+# Inkling-2-Mini — Halo-native Online GRPO with NullSpaceEchelon optimizer.
+# Uses Halo's DistributedOnlineGRPOTrainer + `optim: nullspace_echelon` (wired via
+# halo/trainers/construction/optimizer_selection.py -> NAMED_OPTIMIZER_BUILDERS).
+#
+# Launch (with vLLM rollout server):
+#   HALO_ECHELON_RANK=32 HALO_ECHELON_NULLSPACE_PATH=/vol/runs/round4/looped_replay_q.pt \
+#     python scripts/training/grpo/online.py examples/grpo/online/inkling2/online-grpo-inkling2-mini-kernel-nullspace-echelon.yaml
+
+# --- Model ---
+model_name_or_path: thinkingmachines/Inkling-2-Mini
+pad_token: "<|endoftext|>"
+moe_balancing: none
+
+# --- LoRA ---
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|relative_position_bias|o_proj)\.linear'
+
+# --- Dataset ---
+dataset: Episte/inkling2-kernel-rlvr-data
+prompt_field: prompt
+answer_field: answer
+
+# --- Rewards ---
+rewards:
+  - source: format
+    weight: 0.25
+    pattern: "```python[\\s\\S]*?def kernel_fn[\\s\\S]*?```"
+
+# --- GRPO Hyperparameters ---
+beta: 0.03
+num_iterations: 1
+epsilon: 0.2
+scale_rewards: group
+num_generations: 4
+temperature: 0.8
+loss_type: grpo
+
+# --- Optimizer & LR (Halo-native NullSpaceEchelon) ---
+optim: nullspace_echelon
+learning_rate: 1.5e-03
+weight_decay: 0.0
+lr_scheduler_type: cosine
+warmup_steps: 2
+max_steps: 12
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 3
+max_prompt_length: 1024
+max_completion_length: 1024
+report_to: none
+
+# --- vLLM Generation ---
+use_vllm: true
+vllm_mode: server
+output_dir: /tmp/halo-inkling2-mini-kernel-grpo-nullspace-echelon
+logging_steps: 1

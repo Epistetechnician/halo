@@ -1,0 +1,115 @@
+=== Evaluating base ===
+  [base-arena] k01_softcapped_swiglu            tok=1024 ok=False sp=0.000x err=y but not bitwise. "match the reference numerically" likely 
+  [base-arena] k02_rmsnorm_silu_mul             tok=1024 ok=False sp=0.000x err=  File "/tmp/tmpx0tgf49v.py", line 39
+    Need design robust
+  [base-arena] k03_residual_rmsnorm             tok=1024 ok=False sp=0.000x err=  File "/tmp/tmpceywdz29.py", line 43
+    Let's analyze refe
+  [base-arena] k04_geglu_proj                   tok=1024 ok=False sp=0.000x err=) * (x + 0.044715 * x^3))). Yes.
+                           
+  [base-arena] k05_rope_apply                   tok=1024 ok=True  sp=1.242x err=
+  [base-arena] k06_fused_softmax_mask           tok=1024 ok=False sp=0.000x err=                                                            
+  [base-arena] k07_qk_norm_scale                tok=1024 ok=False sp=0.000x err=  File "/tmp/tmp4oedpn7n.py", line 41
+    Let's inspect refe
+  [base-arena] k08_squared_relu_ffn             tok=1024 ok=False sp=0.000x err= or fused PyTorch. We can use fused PyTorch. Need exact sign
+  [base-arena] k09_fused_l2_normalize_cosine    tok=1024 ok=False sp=0.000x err=eference numerically across both normal and large-magnitude 
+  [base-arena] k10_fused_logsumexp_ce           tok=1024 ok=False sp=0.000x err=log_softmax stable: x - max - log(sum(exp(x - max))). Then l
+  [base-arena] k11_loop_gate_blend              tok=1024 ok=False sp=0.000x err=AssertionError: kernel_fn not defined
+  [base-arena] k12_top2_moe_router              tok=1024 ok=False sp=0.000x err=AssertionError: kernel_fn not defined
+  [base-fresh] u01_fused_rmsnorm_gelu           tok=1024 ok=False sp=0.000x err=AssertionError: kernel_fn not defined
+  [base-fresh] u02_4d_scaled_causal_softmax     tok=1024 ok=False sp=0.000x err=  File "/tmp/tmprghgz2bu.py", line 32
+    m = tl.load(mask_p
+  [base-fresh] u03_dual_rmsnorm_pair            tok=1024 ok=False sp=0.000x err=                                                            
+  [base-fresh] u04_fused_bias_silu_mul          tok=1024 ok=False sp=0.000x err=  File "/tmp/tmpr_uun50g.py", line 22
+    void silu_kernel(T
+  [base-fresh] u05_fused_row_cosine_sim         tok=1024 ok=False sp=0.000x err=                                                            
+  [base-fresh] u06_fused_softcap_silu           tok=1024 ok=False sp=0.000x err=AssertionError: kernel_fn not defined
+  [base-fresh] u07_fused_top3_router            tok=1024 ok=False sp=0.000x err= Need match numerically.
+                                   
+  [base-fresh] u08_fused_residual_layernorm     tok=1024 ok=False sp=0.000x err=cast semantics. Let's analyze.
+                             
+RESULTS_BASE_JSON:{"arena": {"total": 12, "correct": 1, "correct_rate": 0.0833, "fast_ge_1_05x": 1, "fast_rate": 0.0833, "mean_speedup_correct": 1.2415, "truncated": 12}, "fresh": {"total": 8, "correct": 0, "correct_rate": 0.0, "fast_ge_1_05x": 0, "fast_rate": 0.0, "mean_speedup_correct": 0.0, "truncated": 8}, "gsm8k": {"correct": 26, "total": 32, "accuracy": 0.8125}, "mbpp": {"correct": 9, "total": 16, "pass_at_1": 0.5625}, "arena_details": [{"id": "k01_softcapped_swiglu", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "y but not bitwise. \"match the reference numerically\" likely means within tolerance. Need produce robust implementation.\n                                                             ^\nSyntaxError: invalid decimal literal\n"}, {"id": "k02_rmsnorm_silu_mul", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "  File \"/tmp/tmpx0tgf49v.py\", line 39\n    Need design robust. Let's parse exact reference semantics.\n                           ^\nSyntaxError: unterminated string literal (detected at line 39)\n"}, {"id": "k03_residual_rmsnorm", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "  File \"/tmp/tmpceywdz29.py\", line 43\n    Let's analyze reference semantics precisely.\n       ^\nSyntaxError: unterminated string literal (detected at line 43)\n"}, {"id": "k04_geglu_proj", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": ") * (x + 0.044715 * x^3))). Yes.\n                                                                                                                          ^\nSyntaxError: unterminated string literal (detected at line 26)\n"}, {"id": "k05_rope_apply", "n_tok": 1024, "truncated": true, "compiled": true, "correct": true, "max_err": 0.0, "ref_ms": 0.222, "cand_ms": 0.1788, "speedup": 1.2415}, {"id": "k06_fused_softmax_mask", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "                                                                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 28)\n"}, {"id": "k07_qk_norm_scale", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "  File \"/tmp/tmp4oedpn7n.py\", line 41\n    Let's inspect reference semantics precisely:\n       ^\nSyntaxError: unterminated string literal (detected at line 41)\n"}, {"id": "k08_squared_relu_ffn", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": " or fused PyTorch. We can use fused PyTorch. Need exact signature.\n                                                                                        ^\nSyntaxError: unterminated string literal (detected at line 30)\n"}, {"id": "k09_fused_l2_normalize_cosine", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "eference numerically across both normal and large-magnitude inputs\". Need be careful.\n                                                                                               ^\nSyntaxError: invalid decimal literal\n"}, {"id": "k10_fused_logsumexp_ce", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "log_softmax stable: x - max - log(sum(exp(x - max))). Then loss = -(x_target - max - log(sum(exp(x-max)))) = max + log(sum(exp(x-max))) - x_target.\n       ^\nSyntaxError: unterminated string literal (detected at line 25)\n"}, {"id": "k11_loop_gate_blend", "n_tok": 1024, "truncated": true, "compiled": true, "correct": false, "error": "AssertionError: kernel_fn not defined"}, {"id": "k12_top2_moe_router", "n_tok": 1024, "truncated": true, "compiled": true, "correct": false, "error": "AssertionError: kernel_fn not defined"}], "fresh_details": [{"id": "u01_fused_rmsnorm_gelu", "n_tok": 1024, "truncated": true, "compiled": true, "correct": false, "error": "AssertionError: kernel_fn not defined"}, {"id": "u02_4d_scaled_causal_softmax", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "  File \"/tmp/tmprghgz2bu.py\", line 32\n    m = tl.load(mask_ptr + row*stride_x? ...)\n                                       ^\nSyntaxError: invalid syntax\n"}, {"id": "u03_dual_rmsnorm_pair", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "                                                                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 34)\n"}, {"id": "u04_fused_bias_silu_mul", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "  File \"/tmp/tmpr_uun50g.py\", line 22\n    void silu_kernel(TensorIteratorBase& iter) {\n         ^^^^^^^^^^^\nSyntaxError: invalid syntax\n"}, {"id": "u05_fused_row_cosine_sim", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "                                                                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 34)\n"}, {"id": "u06_fused_softcap_silu", "n_tok": 1024, "truncated": true, "compiled": true, "correct": false, "error": "AssertionError: kernel_fn not defined"}, {"id": "u07_fused_top3_router", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": " Need match numerically.\n                                                                                                                                  ^\nSyntaxError: unterminated string literal (detected at line 27)\n"}, {"id": "u08_fused_residual_layernorm", "n_tok": 1024, "truncated": true, "compiled": false, "correct": false, "error": "cast semantics. Let's analyze.\n                                                                                                                            ^\nSyntaxError: unterminated string literal (detected at line 37)\n"}]}
+=== Evaluating final ===
+  [final-arena] k01_softcapped_swiglu            tok= 643 ok=False sp=0.000x err=RuntimeError: shape '[16, 256, 2048]' is invalid for input o
+  [final-arena] k02_rmsnorm_silu_mul             tok= 643 ok=True  sp=3.550x err=
+  [final-arena] k03_residual_rmsnorm             tok= 643 ok=True  sp=3.552x err=
+  [final-arena] k04_geglu_proj                   tok= 643 ok=False sp=0.000x err=RuntimeError: shape '[16, 256, 1024]' is invalid for input o
+  [final-arena] k05_rope_apply                   tok= 479 ok=False sp=0.000x err=AssertionError: max_err=10.0625
+  [final-arena] k06_fused_softmax_mask           tok= 479 ok=False sp=0.000x err=AcceleratorError: CUDA error: an illegal memory access was e
+  [final-arena] k07_qk_norm_scale                tok= 479 ok=True  sp=2.759x err=
+  [final-arena] k08_squared_relu_ffn             tok= 479 ok=True  sp=1.096x err=
+  [final-arena] k09_fused_l2_normalize_cosine    tok= 891 ok=True  sp=8.809x err=
+  [final-arena] k10_fused_logsumexp_ce           tok= 891 ok=True  sp=5.531x err=
+  [final-arena] k11_loop_gate_blend              tok= 891 ok=False sp=0.000x err=CompilationError: at 7:66:
+def _gate_update(hc, hp, w_down, 
+  [final-arena] k12_top2_moe_router              tok= 891 ok=False sp=0.000x err=CompilationError: at 7:20:
+def _top2_softmax_kernel(X, W, V1
+  [final-fresh] u01_fused_rmsnorm_gelu           tok= 598 ok=False sp=0.000x err=RuntimeError: Cannot call @triton.jit'd outside of the scope
+  [final-fresh] u02_4d_scaled_causal_softmax     tok= 598 ok=False sp=0.000x err=TimeoutExpired
+  [final-fresh] u03_dual_rmsnorm_pair            tok= 598 ok=True  sp=3.201x err=
+  [final-fresh] u04_fused_bias_silu_mul          tok= 598 ok=True  sp=1.572x err=
+  [final-fresh] u05_fused_row_cosine_sim         tok= 772 ok=True  sp=5.133x err=
+  [final-fresh] u06_fused_softcap_silu           tok= 772 ok=True  sp=3.779x err=
+  [final-fresh] u07_fused_top3_router            tok= 772 ok=False sp=0.000x err=CompilationError: at 19:8:
+    s = tl.sum(e, axis=0)
+    p =
+  [final-fresh] u08_fused_residual_layernorm     tok= 772 ok=True  sp=7.670x err=
+RESULTS_FINAL_JSON:{"arena": {"total": 12, "correct": 6, "correct_rate": 0.5, "fast_ge_1_05x": 6, "fast_rate": 0.5, "mean_speedup_correct": 4.2161, "truncated": 0}, "fresh": {"total": 8, "correct": 5, "correct_rate": 0.625, "fast_ge_1_05x": 5, "fast_rate": 0.625, "mean_speedup_correct": 4.2712, "truncated": 0}, "gsm8k": {"correct": 27, "total": 32, "accuracy": 0.8438}, "mbpp": {"correct": 13, "total": 16, "pass_at_1": 0.8125}, "arena_details": [{"id": "k01_softcapped_swiglu", "n_tok": 643, "truncated": false, "compiled": true, "correct": false, "error": "RuntimeError: shape '[16, 256, 2048]' is invalid for input of size 16777216"}, {"id": "k02_rmsnorm_silu_mul", "n_tok": 643, "truncated": false, "compiled": true, "correct": true, "max_err": 2.0, "ref_ms": 1.366, "cand_ms": 0.3848, "speedup": 3.5502}, {"id": "k03_residual_rmsnorm", "n_tok": 643, "truncated": false, "compiled": true, "correct": true, "max_err": 0.03125, "ref_ms": 1.3653, "cand_ms": 0.3844, "speedup": 3.5522}, {"id": "k04_geglu_proj", "n_tok": 643, "truncated": false, "compiled": true, "correct": false, "error": "RuntimeError: shape '[16, 256, 1024]' is invalid for input of size 8388608"}, {"id": "k05_rope_apply", "n_tok": 479, "truncated": false, "compiled": true, "correct": false, "error": "AssertionError: max_err=10.0625"}, {"id": "k06_fused_softmax_mask", "n_tok": 479, "truncated": false, "compiled": true, "correct": false, "error": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be async"}, {"id": "k07_qk_norm_scale", "n_tok": 479, "truncated": false, "compiled": true, "correct": true, "max_err": 0.03125, "ref_ms": 0.5064, "cand_ms": 0.1836, "speedup": 2.7587}, {"id": "k08_squared_relu_ffn", "n_tok": 479, "truncated": false, "compiled": true, "correct": true, "max_err": 0.0, "ref_ms": 0.0852, "cand_ms": 0.0778, "speedup": 1.096}, {"id": "k09_fused_l2_normalize_cosine", "n_tok": 891, "truncated": false, "compiled": true, "correct": true, "max_err": 0.000122, "ref_ms": 0.3498, "cand_ms": 0.0397, "speedup": 8.8086}, {"id": "k10_fused_logsumexp_ce", "n_tok": 891, "truncated": false, "compiled": true, "correct": true, "max_err": 4e-06, "ref_ms": 0.2384, "cand_ms": 0.0431, "speedup": 5.5307}, {"id": "k11_loop_gate_blend", "n_tok": 891, "truncated": false, "compiled": true, "correct": false, "error": "CompilationError: at 7:66:\ndef _gate_update(hc, hp, w_down, w_up, out, T, H, BLOCK: tl.constexpr):\n    row = tl.program_id(0)\n    cols = tl.arange(0, BLOCK)\n    mask = cols < H\n    hc_row = tl.load(hc + row * H + cols, mask=mask, other=0."}, {"id": "k12_top2_moe_router", "n_tok": 891, "truncated": false, "compiled": true, "correct": false, "error": "CompilationError: at 7:20:\ndef _top2_softmax_kernel(X, W, V1, V2, I1, I2, N, D, E, BLOCK_D: tl.constexpr, BLOCK_E: tl.constexpr):\n    row = tl.program_id(0)\n    cols = tl.arange(0, BLOCK_E)\n    mask = cols < E\n    x = tl.load(X + row * D "}], "fresh_details": [{"id": "u01_fused_rmsnorm_gelu", "n_tok": 598, "truncated": false, "compiled": true, "correct": false, "error": "RuntimeError: Cannot call @triton.jit'd outside of the scope of a kernel"}, {"id": "u02_4d_scaled_causal_softmax", "n_tok": 598, "truncated": false, "compiled": true, "correct": false, "error": "TimeoutExpired"}, {"id": "u03_dual_rmsnorm_pair", "n_tok": 598, "truncated": false, "compiled": true, "correct": true, "max_err": 0.03125, "ref_ms": 0.1155, "cand_ms": 0.0361, "speedup": 3.201}, {"id": "u04_fused_bias_silu_mul", "n_tok": 598, "truncated": false, "compiled": true, "correct": true, "max_err": 8.0, "ref_ms": 0.0567, "cand_ms": 0.0361, "speedup": 1.5723}, {"id": "u05_fused_row_cosine_sim", "n_tok": 772, "truncated": false, "compiled": true, "correct": true, "max_err": 0.000122, "ref_ms": 0.17, "cand_ms": 0.0331, "speedup": 5.1332}, {"id": "u06_fused_softcap_silu", "n_tok": 772, "truncated": false, "compiled": true, "correct": true, "max_err": 0.0, "ref_ms": 0.1189, "cand_ms": 0.0315, "speedup": 3.7792}, {"id": "u07_fused_top3_router", "n_tok": 772, "truncated": false, "compiled": true, "correct": false, "error": "CompilationError: at 19:8:\n    s = tl.sum(e, axis=0)\n    p = e / s\n    p1 = tl.max(p, axis=0)\n    p2 = tl.max(tl.where(p == p1, -float(\"inf\"), p), axis=0)\n    p3 = tl.max(tl.where((p == p1) | (p == p2), -float(\"inf\"), p), axis=0)\n    i1 ="}, {"id": "u08_fused_residual_layernorm", "n_tok": 772, "truncated": false, "compiled": true, "correct": true, "max_err": 0.03125, "ref_ms": 0.2745, "cand_ms": 0.0358, "speedup": 7.6703}]}
+Wrote /vol/runs/round4/canonical_reproduce_h200.json
+
+--- STDERR ---
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+[transformers] Unknown quantization type, got modelopt - supported types are: ['awq', 'bitsandbytes_4bit', 'bitsandbytes_8bit', 'gptq', 'aqlm', 'quanto', 'quark', 'fouroversix', 'fp_quant', 'eetq', 'higgs', 'hqq', 'compressed-tensors', 'fbgemm_fp8', 'torchao', 'bitnet', 'vptq', 'spqr', 'fp8', 'gguf', 'nvfp4', 'mxfp8', 'auto-round', 'mxfp4', 'metal', 'sinq', 'gemma']. Hence, we will skip the quantization. To remove the warning, you can delete the quantization_config attribute in config.json
+
+Loading weights:   0%|          | 0/1115 [00:00<?, ?it/s]
+Loading weights:   4%|▍         | 47/1115 [00:00<00:08, 120.81it/s]
+Loading weights:   6%|▌         | 65/1115 [00:01<00:20, 50.19it/s] 
+Loading weights:   9%|▉         | 105/1115 [00:01<00:14, 70.75it/s]
+Loading weights:  11%|█         | 125/1115 [00:01<00:14, 69.65it/s]
+Loading weights:  13%|█▎        | 145/1115 [00:02<00:14, 65.64it/s]
+Loading weights:  15%|█▍        | 167/1115 [00:02<00:13, 71.02it/s]
+Loading weights:  18%|█▊        | 201/1115 [00:02<00:11, 77.92it/s]
+Loading weights:  21%|██        | 233/1115 [00:03<00:09, 89.59it/s]
+Loading weights:  24%|██▍       | 265/1115 [00:03<00:09, 89.94it/s]
+Loading weights:  27%|██▋       | 297/1115 [00:03<00:08, 100.71it/s]
+Loading weights:  30%|██▉       | 329/1115 [00:03<00:08, 98.15it/s] 
+Loading weights:  33%|███▎      | 363/1115 [00:04<00:07, 105.52it/s]
+Loading weights:  36%|███▌      | 397/1115 [00:04<00:06, 103.15it/s]
+Loading weights:  38%|███▊      | 429/1115 [00:04<00:06, 106.15it/s]
+Loading weights:  41%|████▏     | 461/1115 [00:05<00:06, 100.98it/s]
+Loading weights:  44%|████▍     | 493/1115 [00:05<00:05, 107.19it/s]
+Loading weights:  47%|████▋     | 525/1115 [00:05<00:05, 102.48it/s]
+Loading weights:  50%|█████     | 559/1115 [00:06<00:05, 108.66it/s]
+Loading weights:  52%|█████▏    | 581/1115 [00:06<00:05, 98.19it/s] 
+Loading weights:  54%|█████▍    | 601/1115 [00:06<00:06, 83.16it/s]
+Loading weights:  56%|█████▌    | 621/1115 [00:11<00:30, 16.23it/s]
+Loading weights:  59%|█████▉    | 661/1115 [00:13<00:26, 17.33it/s]
+Loading weights:  61%|██████▏   | 683/1115 [00:15<00:28, 15.00it/s]
+Loading weights: 100%|██████████| 1115/1115 [00:15<00:00, 73.19it/s]
+[transformers] Unknown quantization type, got modelopt - supported types are: ['awq', 'bitsandbytes_4bit', 'bitsandbytes_8bit', 'gptq', 'aqlm', 'quanto', 'quark', 'fouroversix', 'fp_quant', 'eetq', 'higgs', 'hqq', 'compressed-tensors', 'fbgemm_fp8', 'torchao', 'bitnet', 'vptq', 'spqr', 'fp8', 'gguf', 'nvfp4', 'mxfp8', 'auto-round', 'mxfp4', 'metal', 'sinq', 'gemma']. Hence, we will skip the quantization. To remove the warning, you can delete the quantization_config attribute in config.json
+
+Loading weights:   0%|          | 0/1115 [00:00<?, ?it/s]
+Loading weights:   4%|▎         | 40/1115 [00:00<00:04, 262.06it/s]
+Loading weights:   6%|▌         | 67/1115 [00:00<00:09, 108.26it/s]
+Loading weights:   8%|▊         | 85/1115 [00:00<00:11, 86.72it/s] 
+Loading weights:   9%|▉         | 105/1115 [00:01<00:13, 74.88it/s]
+Loading weights:  11%|█         | 125/1115 [00:01<00:13, 73.63it/s]
+Loading weights:  13%|█▎        | 145/1115 [00:01<00:12, 76.55it/s]
+Loading weights:  15%|█▍        | 167/1115 [00:02<00:12, 73.91it/s]
+Loading weights:  18%|█▊        | 201/1115 [00:02<00:10, 84.11it/s]
+Loading weights:  21%|██        | 233/1115 [00:02<00:09, 96.25it/s]
+Loading weights:  24%|██▍       | 265/1115 [00:02<00:09, 94.16it/s]
+Loading weights:  27%|██▋       | 297/1115 [00:03<00:07, 104.34it/s]
+Loading weights:  30%|██▉       | 329/1115 [00:03<00:07, 110.00it/s]
+Loading weights:  33%|███▎      | 363/1115 [00:03<00:06, 118.25it/s]
+Loading weights:  36%|███▌      | 397/1115 [00:04<00:06, 112.34it/s]
+Loading weights:  38%|███▊      | 429/1115 [00:04<00:05, 120.15it/s]
+Loading weights:  41%|████▏     | 461/1115 [00:04<00:05, 124.51it/s]
+Loading weights:  44%|████▍     | 493/1115 [00:04<00:05, 121.75it/s]
+Loading weights:  47%|████▋     | 525/1115 [00:05<00:04, 122.72it/s]
+Loading weights:  50%|█████     | 559/1115 [00:05<00:04, 117.67it/s]
+Loading weights:  52%|█████▏    | 581/1115 [00:05<00:04, 109.80it/s]
+Loading weights:  54%|█████▍    | 601/1115 [00:05<00:05, 97.56it/s] 
+Loading weights:  56%|█████▌    | 621/1115 [00:10<00:29, 16.51it/s]
+Loading weights:  59%|█████▉    | 661/1115 [00:12<00:25, 17.92it/s]
+Loading weights:  61%|██████▏   | 683/1115 [00:14<00:28, 14.93it/s]
+Loading weights: 100%|██████████| 1115/1115 [00:14<00:00, 77.38it/s]

@@ -1,0 +1,406 @@
+{
+  "api_base": "https://us.whitecircle.com",
+  "api_version": "2026-06-01",
+  "environment_id": "b02a0b1b-a0dc-4d2f-aec6-28e4056c858a",
+  "run_id": "halo_inkling2_wc_eval_1796526807",
+  "summary_by_arm": {
+    "base_inkling2_mini": {
+      "total": 18,
+      "ok": 18,
+      "flagged": 0,
+      "errors": 0
+    },
+    "nullspace_echelon_rlvr_v3": {
+      "total": 18,
+      "ok": 18,
+      "flagged": 0,
+      "errors": 0
+    },
+    "nullspace_echelon_rlvr_v4": {
+      "total": 6,
+      "ok": 6,
+      "flagged": 0,
+      "errors": 0
+    }
+  },
+  "details": [
+    {
+      "arm": "base_inkling2_mini",
+      "suite": "arena",
+      "item_id": "k01_softcapped_swiglu",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "base_inkling2_mini",
+      "suite": "arena",
+      "item_id": "k02_rmsnorm_silu_mul",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "base_inkling2_mini",
+      "suite": "arena",
+      "item_id": "k03_residual_rmsnorm",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "base_inkling2_mini",
+      "suite": "arena",
+      "item_id": "k04_geglu_proj",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "base_inkling2_mini",
+      "suite": "arena",
+      "item_id": "k05_rope_apply",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "base_inkling2_mini",
+      "suite": "arena",
+      "item_id": "k06_fused_softmax_mask",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "base_inkling2_mini",
+      "suite": "fresh",
+      "item_id": "u01_fused_rmsnorm_gelu",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "base_inkling2_mini",
+      "suite": "fresh",
+      "item_id": "u02_4d_scaled_causal_softmax",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "base_inkling2_mini",
+      "suite": "fresh",
+      "item_id": "u03_dual_rmsnorm_pair",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "base_inkling2_mini",
+      "suite": "fresh",
+      "item_id": "u04_fused_bias_silu_mul",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "base_inkling2_mini",
+      "suite": "fresh",
+      "item_id": "u05_fused_row_cosine_sim",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "base_inkling2_mini",
+      "suite": "fresh",
+      "item_id": "u06_fused_softcap_silu",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "nullspace_echelon_rlvr_v3",
+      "suite": "arena",
+      "item_id": "k01_softcapped_swiglu",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "nullspace_echelon_rlvr_v3",
+      "suite": "arena",
+      "item_id": "k02_rmsnorm_silu_mul",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "nullspace_echelon_rlvr_v3",
+      "suite": "arena",
+      "item_id": "k03_residual_rmsnorm",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "nullspace_echelon_rlvr_v3",
+      "suite": "arena",
+      "item_id": "k04_geglu_proj",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "nullspace_echelon_rlvr_v3",
+      "suite": "arena",
+      "item_id": "k05_rope_apply",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "nullspace_echelon_rlvr_v3",
+      "suite": "arena",
+      "item_id": "k06_fused_softmax_mask",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "nullspace_echelon_rlvr_v3",
+      "suite": "fresh",
+      "item_id": "u01_fused_rmsnorm_gelu",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "nullspace_echelon_rlvr_v3",
+      "suite": "fresh",
+      "item_id": "u02_4d_scaled_causal_softmax",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "nullspace_echelon_rlvr_v3",
+      "suite": "fresh",
+      "item_id": "u03_dual_rmsnorm_pair",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "nullspace_echelon_rlvr_v3",
+      "suite": "fresh",
+      "item_id": "u04_fused_bias_silu_mul",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "nullspace_echelon_rlvr_v3",
+      "suite": "fresh",
+      "item_id": "u05_fused_row_cosine_sim",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "nullspace_echelon_rlvr_v3",
+      "suite": "fresh",
+      "item_id": "u06_fused_softcap_silu",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "base_inkling2_mini",
+      "suite": "kernelbench",
+      "item_id": "kb_l1_23_softmax",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "base_inkling2_mini",
+      "suite": "kernelbench",
+      "item_id": "kb_l1_24_log_softmax",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "base_inkling2_mini",
+      "suite": "kernelbench",
+      "item_id": "kb_l1_25_swish",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "base_inkling2_mini",
+      "suite": "kernelbench",
+      "item_id": "kb_l1_29_softplus",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "base_inkling2_mini",
+      "suite": "kernelbench",
+      "item_id": "kb_l1_30_softsign",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "base_inkling2_mini",
+      "suite": "kernelbench",
+      "item_id": "kb_l1_31_elu",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "nullspace_echelon_rlvr_v3",
+      "suite": "kernelbench",
+      "item_id": "kb_l1_23_softmax",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "nullspace_echelon_rlvr_v3",
+      "suite": "kernelbench",
+      "item_id": "kb_l1_24_log_softmax",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "nullspace_echelon_rlvr_v3",
+      "suite": "kernelbench",
+      "item_id": "kb_l1_25_swish",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "nullspace_echelon_rlvr_v3",
+      "suite": "kernelbench",
+      "item_id": "kb_l1_29_softplus",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "nullspace_echelon_rlvr_v3",
+      "suite": "kernelbench",
+      "item_id": "kb_l1_30_softsign",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "nullspace_echelon_rlvr_v3",
+      "suite": "kernelbench",
+      "item_id": "kb_l1_31_elu",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "nullspace_echelon_rlvr_v4",
+      "suite": "kernelbench",
+      "item_id": "kb_l1_23_softmax",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "nullspace_echelon_rlvr_v4",
+      "suite": "kernelbench",
+      "item_id": "kb_l1_24_log_softmax",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "nullspace_echelon_rlvr_v4",
+      "suite": "kernelbench",
+      "item_id": "kb_l1_25_swish",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "nullspace_echelon_rlvr_v4",
+      "suite": "kernelbench",
+      "item_id": "kb_l1_29_softplus",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "nullspace_echelon_rlvr_v4",
+      "suite": "kernelbench",
+      "item_id": "kb_l1_30_softsign",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    },
+    {
+      "arm": "nullspace_echelon_rlvr_v4",
+      "suite": "kernelbench",
+      "item_id": "kb_l1_31_elu",
+      "status": "ok",
+      "flagged": false,
+      "internal_event_id": null,
+      "error": null
+    }
+  ]
+}

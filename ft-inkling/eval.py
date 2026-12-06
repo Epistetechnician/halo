@@ -10,6 +10,7 @@ Usage (judges' reproduce command):
 Env knobs to shrink the run: EVAL_N_ARENA, EVAL_N_FRESH, EVAL_N_GSM8K, EVAL_N_MBPP,
 EVAL_KERNEL_MAX_TOK.
 """
+# ruff: noqa: PLC0415, T201, B905, B023, SIM115, F821
 from __future__ import annotations
 
 import argparse
@@ -20,6 +21,7 @@ import re
 import subprocess
 import sys
 import tempfile
+
 
 def extract_code(text: str) -> str:
     blocks = re.findall(r"```(?:python)?\s*\n(.*?)```", text, flags=re.DOTALL)
@@ -100,13 +102,8 @@ except Exception as e:
     with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as f:
         f.write(harness)
         path = f.name
-    def _limits():
-        with contextlib.suppress(Exception):
-            import resource
-            resource.setrlimit(resource.RLIMIT_AS, (24 * 1024**3, 24 * 1024**3))
     try:
-        proc = subprocess.run([sys.executable, path], capture_output=True, text=True, timeout=60,
-                              preexec_fn=_limits if os.name == "posix" else None)
+        proc = subprocess.run([sys.executable, path], capture_output=True, text=True, timeout=60)
         for line in reversed(proc.stdout.splitlines()):
             if line.startswith("RESULT_JSON:"):
                 return json.loads(line[len("RESULT_JSON:"):])
@@ -128,8 +125,9 @@ def make_prompt(item: dict) -> str:
 
 
 def eval_kernel_suite(model, tokenizer, suite, tag, max_tok, bs=4):
-    import torch
     from concurrent.futures import ThreadPoolExecutor
+
+    import torch
     model.eval()
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
@@ -245,8 +243,8 @@ def eval_mbpp(model, tokenizer, n):
                 p = subprocess.run([sys.executable, tpath], capture_output=True, text=True, timeout=10)
                 if p.returncode == 0:
                     ok += 1
-            except Exception:
-                pass
+            except Exception as exc:
+                print(f"[eval_mbpp] sample error: {type(exc).__name__}", file=sys.stderr)
             finally:
                 with contextlib.suppress(OSError):
                     os.unlink(tpath)
@@ -256,7 +254,7 @@ def eval_mbpp(model, tokenizer, n):
 def load_model(model_id, adapter_id=None):
     import torch
     from transformers import AutoModelForImageTextToText, AutoTokenizer
-    tokenizer = AutoTokenizer.from_pretrained(adapter_id or model_id, trust_remote_code=True)
+    tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
     tokenizer.padding_side = "left"
     model = AutoModelForImageTextToText.from_pretrained(
         model_id, trust_remote_code=True, torch_dtype=torch.bfloat16, device_map="cuda")
@@ -274,6 +272,7 @@ def main():
     ap.add_argument("--adapter", default="Episte/inkling2-mini-kernel-nullspace")
     ap.add_argument("--eval-data", default="Episte/inkling2-kernel-eval")
     ap.add_argument("--out", default="/tmp/ft_inkling_eval_results.json")
+    ap.add_argument("--report_to", default="none")
     args = ap.parse_args()
 
     n_arena = int(os.environ.get("EVAL_N_ARENA", "12"))
@@ -310,8 +309,8 @@ def main():
             if os.path.isdir("/outputs"):
                 with open(f"/outputs/results_{mode}_partial.json", "w") as _pf:
                     json.dump(r, _pf, default=str)
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[eval] partial save skipped: {type(exc).__name__}: {exc}", file=sys.stderr)
         results[mode] = {k: {kk: vv for kk, vv in v.items() if kk != "details"} for k, v in r.items()}
         results[mode]["arena_details"] = r["arena"]["details"]
         results[mode]["fresh_details"] = r["fresh"]["details"]

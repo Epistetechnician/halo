@@ -1,0 +1,380 @@
+{
+  "base": {
+    "total": 12,
+    "correct": 0,
+    "correct_rate": 0.0,
+    "fast_ge_1_05x": 0,
+    "fast_rate": 0.0,
+    "mean_speedup_correct": 0.0,
+    "truncated": 12,
+    "details": [
+      {
+        "id": "kb_l1_23_softmax",
+        "n_tok": 1024,
+        "truncated": true,
+        "compiled": false,
+        "correct": false,
+        "error": "                                                                                                                                                                                     ^\nSyntaxError: invalid decimal literal\n"
+      },
+      {
+        "id": "kb_l1_24_log_softmax",
+        "n_tok": 1024,
+        "truncated": true,
+        "compiled": false,
+        "correct": false,
+        "error": "ame as reference. Need faster GPU implementation. Could use torch.nn.functional.log_softmax? Same. Need faster.\n                                                                     ^\nSyntaxError: invalid decimal literal\n"
+      },
+      {
+        "id": "kb_l1_25_swish",
+        "n_tok": 1024,
+        "truncated": true,
+        "compiled": false,
+        "correct": false,
+        "error": "d(x) = 1/(1+exp(-x)). Yes.\n                                                                                                                                ^\nSyntaxError: unterminated string literal (detected at line 23)\n"
+      },
+      {
+        "id": "kb_l1_29_softplus",
+        "n_tok": 1024,
+        "truncated": true,
+        "compiled": false,
+        "correct": false,
+        "error": "pe) (kernel) = 3 kernels. Fused Triton kernel does 1 kernel. That's faster.\n                                                                                                  ^\nSyntaxError: invalid character '\u2014' (U+2014)\n"
+      },
+      {
+        "id": "kb_l1_30_softsign",
+        "n_tok": 1024,
+        "truncated": true,
+        "compiled": false,
+        "correct": false,
+        "error": "ntaining imports and kernel_fn. Need write faster GPU implementation of reference PyTorch function for NVIDIA GPU. Need match numerically across normal and large-magnitude inputs.\n       ^^^^\nSyntaxError: invalid syntax\n"
+      },
+      {
+        "id": "kb_l1_31_elu",
+        "n_tok": 1024,
+        "truncated": true,
+        "compiled": false,
+        "correct": false,
+        "error": "                                                                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 22)\n"
+      },
+      {
+        "id": "kb_l1_38_l1_norm",
+        "n_tok": 1024,
+        "truncated": true,
+        "compiled": true,
+        "correct": false,
+        "error": "AssertionError: kernel_fn not defined"
+      },
+      {
+        "id": "kb_l1_40_layernorm",
+        "n_tok": 1024,
+        "truncated": true,
+        "compiled": false,
+        "correct": false,
+        "error": "  File \"/tmp/tmpyiwtyvq7.py\", line 26\n    Let's design a Triton kernel:\n       ^\nSyntaxError: unterminated string literal (detected at line 26)\n"
+      },
+      {
+        "id": "kb_l1_47_sum_reduction",
+        "n_tok": 1024,
+        "truncated": true,
+        "compiled": false,
+        "correct": false,
+        "error": "                                                                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 22)\n"
+      },
+      {
+        "id": "kb_l1_88_mingpt_new_gelu",
+        "n_tok": 1024,
+        "truncated": true,
+        "compiled": false,
+        "correct": false,
+        "error": "n one. Need match numerically. We can compute in float32 with same operations: xf = x.to(float32); p = xf*xf*xf? Reference uses torch.pow(xf, 3.0).\n       ^\nSyntaxError: unterminated string literal (detected at line 31)\n"
+      },
+      {
+        "id": "kb_l1_100_hinge_loss",
+        "n_tok": 1024,
+        "truncated": true,
+        "compiled": false,
+        "correct": false,
+        "error": "                                                                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 21)\n"
+      },
+      {
+        "id": "kb_l2_09_matmul_sub_mul_relu",
+        "n_tok": 1024,
+        "truncated": true,
+        "compiled": false,
+        "correct": false,
+        "error": "  File \"/tmp/tmp2lcwmrru.py\", line 39\n    Let's analyze reference semantics:\n       ^\nSyntaxError: unterminated string literal (detected at line 39)\n"
+      }
+    ]
+  },
+  "rlvr_v3": {
+    "total": 12,
+    "correct": 10,
+    "correct_rate": 0.8333,
+    "fast_ge_1_05x": 8,
+    "fast_rate": 0.6667,
+    "mean_speedup_correct": 4.2562,
+    "truncated": 0,
+    "details": [
+      {
+        "id": "kb_l1_23_softmax",
+        "n_tok": 421,
+        "truncated": false,
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.000977,
+        "ref_ms": 0.5012,
+        "cand_ms": 0.5072,
+        "speedup": 0.9883
+      },
+      {
+        "id": "kb_l1_24_log_softmax",
+        "n_tok": 421,
+        "truncated": false,
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.5,
+        "ref_ms": 0.5068,
+        "cand_ms": 0.0328,
+        "speedup": 15.4666
+      },
+      {
+        "id": "kb_l1_25_swish",
+        "n_tok": 421,
+        "truncated": false,
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.0,
+        "ref_ms": 0.5021,
+        "cand_ms": 0.5076,
+        "speedup": 0.9893
+      },
+      {
+        "id": "kb_l1_29_softplus",
+        "n_tok": 421,
+        "truncated": false,
+        "compiled": true,
+        "correct": true,
+        "max_err": 3.1e-05,
+        "ref_ms": 0.1241,
+        "cand_ms": 0.0502,
+        "speedup": 2.4723
+      },
+      {
+        "id": "kb_l1_30_softsign",
+        "n_tok": 436,
+        "truncated": false,
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.0,
+        "ref_ms": 0.5895,
+        "cand_ms": 0.4094,
+        "speedup": 1.4398
+      },
+      {
+        "id": "kb_l1_31_elu",
+        "n_tok": 436,
+        "truncated": false,
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.0,
+        "ref_ms": 0.5861,
+        "cand_ms": 0.3171,
+        "speedup": 1.8481
+      },
+      {
+        "id": "kb_l1_38_l1_norm",
+        "n_tok": 436,
+        "truncated": false,
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.015625,
+        "ref_ms": 0.3969,
+        "cand_ms": 0.3064,
+        "speedup": 1.2953
+      },
+      {
+        "id": "kb_l1_40_layernorm",
+        "n_tok": 436,
+        "truncated": false,
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.007812,
+        "ref_ms": 0.3076,
+        "cand_ms": 0.0269,
+        "speedup": 11.4175
+      },
+      {
+        "id": "kb_l1_47_sum_reduction",
+        "n_tok": 411,
+        "truncated": false,
+        "compiled": true,
+        "correct": false,
+        "error": "ValueError: too many values to unpack (expected 2)"
+      },
+      {
+        "id": "kb_l1_88_mingpt_new_gelu",
+        "n_tok": 411,
+        "truncated": false,
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.0,
+        "ref_ms": 0.397,
+        "cand_ms": 0.1234,
+        "speedup": 3.218
+      },
+      {
+        "id": "kb_l1_100_hinge_loss",
+        "n_tok": 411,
+        "truncated": false,
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.03125,
+        "ref_ms": 0.138,
+        "cand_ms": 0.0403,
+        "speedup": 3.4273
+      },
+      {
+        "id": "kb_l2_09_matmul_sub_mul_relu",
+        "n_tok": 411,
+        "truncated": false,
+        "compiled": true,
+        "correct": false,
+        "error": "AssertionError: max_err=0.03125"
+      }
+    ]
+  },
+  "rlvr_v4": {
+    "total": 12,
+    "correct": 9,
+    "correct_rate": 0.75,
+    "fast_ge_1_05x": 9,
+    "fast_rate": 0.75,
+    "mean_speedup_correct": 3.6237,
+    "truncated": 0,
+    "details": [
+      {
+        "id": "kb_l1_23_softmax",
+        "n_tok": 330,
+        "truncated": false,
+        "compiled": true,
+        "correct": true,
+        "max_err": 1.5e-05,
+        "ref_ms": 0.0719,
+        "cand_ms": 0.0283,
+        "speedup": 2.5439
+      },
+      {
+        "id": "kb_l1_24_log_softmax",
+        "n_tok": 330,
+        "truncated": false,
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.25,
+        "ref_ms": 0.4535,
+        "cand_ms": 0.3199,
+        "speedup": 1.4175
+      },
+      {
+        "id": "kb_l1_25_swish",
+        "n_tok": 330,
+        "truncated": false,
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.0,
+        "ref_ms": 0.1732,
+        "cand_ms": 0.0376,
+        "speedup": 4.6012
+      },
+      {
+        "id": "kb_l1_29_softplus",
+        "n_tok": 330,
+        "truncated": false,
+        "compiled": true,
+        "correct": true,
+        "max_err": 3.1e-05,
+        "ref_ms": 0.4532,
+        "cand_ms": 0.3199,
+        "speedup": 1.4165
+      },
+      {
+        "id": "kb_l1_30_softsign",
+        "n_tok": 403,
+        "truncated": false,
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.0,
+        "ref_ms": 0.2065,
+        "cand_ms": 0.0389,
+        "speedup": 5.3083
+      },
+      {
+        "id": "kb_l1_31_elu",
+        "n_tok": 403,
+        "truncated": false,
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.0,
+        "ref_ms": 0.1211,
+        "cand_ms": 0.0388,
+        "speedup": 3.1177
+      },
+      {
+        "id": "kb_l1_38_l1_norm",
+        "n_tok": 403,
+        "truncated": false,
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.015625,
+        "ref_ms": 0.1084,
+        "cand_ms": 0.0826,
+        "speedup": 1.313
+      },
+      {
+        "id": "kb_l1_40_layernorm",
+        "n_tok": 403,
+        "truncated": false,
+        "compiled": true,
+        "correct": false,
+        "error": "ValueError: too many values to unpack (expected 2)"
+      },
+      {
+        "id": "kb_l1_47_sum_reduction",
+        "n_tok": 535,
+        "truncated": false,
+        "compiled": true,
+        "correct": false,
+        "error": "ValueError: too many values to unpack (expected 2)"
+      },
+      {
+        "id": "kb_l1_88_mingpt_new_gelu",
+        "n_tok": 535,
+        "truncated": false,
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.0,
+        "ref_ms": 0.3941,
+        "cand_ms": 0.0444,
+        "speedup": 8.8774
+      },
+      {
+        "id": "kb_l1_100_hinge_loss",
+        "n_tok": 535,
+        "truncated": false,
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.0,
+        "ref_ms": 0.1386,
+        "cand_ms": 0.0345,
+        "speedup": 4.0174
+      },
+      {
+        "id": "kb_l2_09_matmul_sub_mul_relu",
+        "n_tok": 535,
+        "truncated": false,
+        "compiled": true,
+        "correct": false,
+        "error": "TypeError: dynamic_func() missing 1 required positional argument: 'shift'"
+      }
+    ]
+  }
+}

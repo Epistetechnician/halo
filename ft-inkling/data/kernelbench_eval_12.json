@@ -1,0 +1,98 @@
+[
+  {
+    "id": "kb_l1_23_softmax",
+    "source": "ScalingIntelligence/KernelBench:level_1:23_Softmax",
+    "signature": "def kernel_fn(x):",
+    "ref_code": "import torch\ndef ref_fn(x):\n    return torch.softmax(x.float(), dim=1).to(x.dtype)\n",
+    "inputs_code": "def make_inputs(scale=1.0):\n    torch.manual_seed(1023)\n    x = torch.randn(4096, 2048, device='cuda', dtype=torch.bfloat16) * scale\n    return (x,)\n",
+    "private_scales": [1.0, 10.0]
+  },
+  {
+    "id": "kb_l1_24_log_softmax",
+    "source": "ScalingIntelligence/KernelBench:level_1:24_LogSoftmax",
+    "signature": "def kernel_fn(x):",
+    "ref_code": "import torch\ndef ref_fn(x):\n    return torch.log_softmax(x.float(), dim=1).to(x.dtype)\n",
+    "inputs_code": "def make_inputs(scale=1.0):\n    torch.manual_seed(1024)\n    x = torch.randn(4096, 2048, device='cuda', dtype=torch.bfloat16) * scale\n    return (x,)\n",
+    "private_scales": [1.0, 10.0]
+  },
+  {
+    "id": "kb_l1_25_swish",
+    "source": "ScalingIntelligence/KernelBench:level_1:25_Swish",
+    "signature": "def kernel_fn(x):",
+    "ref_code": "import torch\ndef ref_fn(x):\n    xf = x.float()\n    return (xf * torch.sigmoid(xf)).to(x.dtype)\n",
+    "inputs_code": "def make_inputs(scale=1.0):\n    torch.manual_seed(1025)\n    x = torch.randn(4096, 4096, device='cuda', dtype=torch.bfloat16) * scale\n    return (x,)\n",
+    "private_scales": [1.0, 10.0]
+  },
+  {
+    "id": "kb_l1_29_softplus",
+    "source": "ScalingIntelligence/KernelBench:level_1:29_Softplus",
+    "signature": "def kernel_fn(x):",
+    "ref_code": "import torch, torch.nn.functional as F\ndef ref_fn(x):\n    return F.softplus(x.float()).to(x.dtype)\n",
+    "inputs_code": "def make_inputs(scale=1.0):\n    torch.manual_seed(1029)\n    x = torch.randn(4096, 4096, device='cuda', dtype=torch.bfloat16) * scale\n    return (x,)\n",
+    "private_scales": [1.0, 10.0]
+  },
+  {
+    "id": "kb_l1_30_softsign",
+    "source": "ScalingIntelligence/KernelBench:level_1:30_Softsign",
+    "signature": "def kernel_fn(x):",
+    "ref_code": "import torch\ndef ref_fn(x):\n    xf = x.float()\n    return (xf / (1.0 + torch.abs(xf))).to(x.dtype)\n",
+    "inputs_code": "def make_inputs(scale=1.0):\n    torch.manual_seed(1030)\n    x = torch.randn(4096, 4096, device='cuda', dtype=torch.bfloat16) * scale\n    return (x,)\n",
+    "private_scales": [1.0, 10.0]
+  },
+  {
+    "id": "kb_l1_31_elu",
+    "source": "ScalingIntelligence/KernelBench:level_1:31_ELU",
+    "signature": "def kernel_fn(x):",
+    "ref_code": "import torch, torch.nn.functional as F\ndef ref_fn(x):\n    return F.elu(x.float(), alpha=1.0).to(x.dtype)\n",
+    "inputs_code": "def make_inputs(scale=1.0):\n    torch.manual_seed(1031)\n    x = torch.randn(4096, 4096, device='cuda', dtype=torch.bfloat16) * scale\n    return (x,)\n",
+    "private_scales": [1.0, 10.0]
+  },
+  {
+    "id": "kb_l1_38_l1_norm",
+    "source": "ScalingIntelligence/KernelBench:level_1:38_L1Norm_",
+    "signature": "def kernel_fn(x):",
+    "ref_code": "import torch\ndef ref_fn(x):\n    xf = x.float()\n    return (xf / (torch.mean(torch.abs(xf), dim=1, keepdim=True) + 1e-12)).to(x.dtype)\n",
+    "inputs_code": "def make_inputs(scale=1.0):\n    torch.manual_seed(1038)\n    x = torch.randn(4096, 2048, device='cuda', dtype=torch.bfloat16) * scale\n    return (x,)\n",
+    "private_scales": [1.0, 10.0]
+  },
+  {
+    "id": "kb_l1_40_layernorm",
+    "source": "ScalingIntelligence/KernelBench:level_1:40_LayerNorm",
+    "signature": "def kernel_fn(x, w, b):",
+    "ref_code": "import torch, torch.nn.functional as F\ndef ref_fn(x, w, b):\n    return F.layer_norm(x.float(), (x.shape[-1],), w.float(), b.float(), 1e-5).to(x.dtype)\n",
+    "inputs_code": "def make_inputs(scale=1.0):\n    torch.manual_seed(1040)\n    x = torch.randn(16, 64, 1024, device='cuda', dtype=torch.bfloat16) * scale\n    w = torch.ones(1024, device='cuda', dtype=torch.bfloat16)\n    b = torch.zeros(1024, device='cuda', dtype=torch.bfloat16)\n    return (x, w, b)\n",
+    "private_scales": [1.0, 10.0]
+  },
+  {
+    "id": "kb_l1_47_sum_reduction",
+    "source": "ScalingIntelligence/KernelBench:level_1:47_Sum_reduction_over_a_dimension",
+    "signature": "def kernel_fn(x):",
+    "ref_code": "import torch\ndef ref_fn(x):\n    return torch.sum(x.float(), dim=1, keepdim=True).to(x.dtype)\n",
+    "inputs_code": "def make_inputs(scale=1.0):\n    torch.manual_seed(1047)\n    x = torch.randn(64, 512, 511, device='cuda', dtype=torch.bfloat16) * scale\n    return (x,)\n",
+    "private_scales": [1.0, 10.0]
+  },
+  {
+    "id": "kb_l1_88_mingpt_new_gelu",
+    "source": "ScalingIntelligence/KernelBench:level_1:88_MinGPTNewGelu",
+    "signature": "def kernel_fn(x):",
+    "ref_code": "import math, torch\ndef ref_fn(x):\n    xf = x.float()\n    return (0.5 * xf * (1.0 + torch.tanh(math.sqrt(2.0 / math.pi) * (xf + 0.044715 * torch.pow(xf, 3.0))))).to(x.dtype)\n",
+    "inputs_code": "def make_inputs(scale=1.0):\n    torch.manual_seed(1088)\n    x = torch.randn(4096, 4096, device='cuda', dtype=torch.bfloat16) * scale\n    return (x,)\n",
+    "private_scales": [1.0, 10.0]
+  },
+  {
+    "id": "kb_l1_100_hinge_loss",
+    "source": "ScalingIntelligence/KernelBench:level_1:100_HingeLoss",
+    "signature": "def kernel_fn(predictions, targets):",
+    "ref_code": "import torch\ndef ref_fn(predictions, targets):\n    return torch.mean(torch.clamp(1.0 - predictions.float() * targets.float(), min=0.0), dim=-1).to(predictions.dtype)\n",
+    "inputs_code": "def make_inputs(scale=1.0):\n    torch.manual_seed(1100)\n    p = torch.randn(4096, 2048, device='cuda', dtype=torch.bfloat16) * scale\n    t = (torch.randint(0, 2, (4096, 2048), device='cuda').to(torch.bfloat16) * 2.0 - 1.0)\n    return (p, t)\n",
+    "private_scales": [1.0, 10.0]
+  },
+  {
+    "id": "kb_l2_09_matmul_sub_mul_relu",
+    "source": "ScalingIntelligence/KernelBench:level_2:9_Matmul_Subtract_Multiply_ReLU",
+    "signature": "def kernel_fn(x, w, b):",
+    "ref_code": "import torch, torch.nn.functional as F\ndef ref_fn(x, w, b):\n    y = F.linear(x, w, b).float()\n    y = torch.relu((y - 2.0) * 1.5)\n    return y.to(x.dtype)\n",
+    "inputs_code": "def make_inputs(scale=1.0):\n    torch.manual_seed(2009)\n    x = torch.randn(1024, 2048, device='cuda', dtype=torch.bfloat16) * scale\n    w = torch.randn(2048, 2048, device='cuda', dtype=torch.bfloat16) * 0.02\n    b = torch.randn(2048, device='cuda', dtype=torch.bfloat16) * 0.1\n    return (x, w, b)\n",
+    "private_scales": [1.0, 10.0]
+  }
+]

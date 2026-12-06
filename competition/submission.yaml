@@ -28,13 +28,13 @@ track: "ft-inkling"
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks: ["modal", "white-circle"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
 title: "NullSpaceEchelon continual RL post-training of Inkling-2-Mini: execution-verified GPU-kernel synthesis without catastrophic forgetting"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Post-train Inkling-2-Mini for GPU-kernel synthesis with SFT plus execution-verified GRPO (RLVR), where the only difference between arms is the optimizer. With NullSpaceEchelon (LoRA updates projected onto the nullspace of a 3-pass looped replay basis), held-out kernel correctness goes 0/12 to 6/12 (5/12 fast, mean 5.73x) and fresh-unseen kernels 0/8 to 4/8 while MBPP rises 50.0% to 75.0% and GSM8K 78.1% to 84.4%. The identical pipeline with plain AdamW collapses: 0/12 kernels and MBPP falls to 12.5%. A second arm applies the same method to compositional text-to-SQL continual training."
+description: "Post-train Inkling-2-Mini for GPU-kernel synthesis with SFT plus execution-verified GRPO (RLVR), where the only difference between arms is the optimizer. On Modal H200 with NullSpaceEchelon (LoRA updates projected onto the nullspace of a 3-pass looped replay basis), held-out arena correctness goes 1/12 to 6/12 (6/12 fast, mean 4.22x), fresh-unseen kernels 0/8 to 5/8 (5/8 fast, mean 4.27x), and verbatim external KernelBench L1/L2 operators 0/12 to 10/12 (8/12 fast, mean 4.26x), while MBPP rises 56.25% to 81.25% and GSM8K 81.25% to 84.38%. The identical pipeline with plain AdamW collapses: 0/12 kernels and MBPP falls to 12.5%. A clean-room Round 4 continual-RL ablation on Modal H200 (44/44 verified primitive kernels, 0 eval overlap) confirms zero forgetting (MBPP 75.0%, GSM8K 78.1%) and raises KernelBench fast rate to 9/12 and fresh speedup to 5.20x."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -57,8 +57,8 @@ run:
   command: "python ft-inkling/eval.py --mode both --report_to none"       # ONE command that reproduces your result
   config: "ft-inkling/eval.py"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: "RTX 6000 PRO"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: 25     # how long the command takes on that hardware
+  hardware: "H200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 30     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -70,25 +70,29 @@ run:
 result:
   metric: "held-out GPU-kernel synthesis: correct and fast (>=1.05x) plus general-capability retention"        # what you measured, for example "tokens per second per GPU" or "task success"
   unit: "kernels correct+fast / 12, MBPP pass@1"
-  baseline: 0    # headline number WITHOUT your change (base commit, or the base model)
+  baseline: 1    # headline number WITHOUT your change (base commit, or the base model)
   value: 6       # the same WITH it
   repeats: 1     # how many times you measured each side. At least 3.
   seed: 0
-  conditions: "greedy decoding, max 1024-2048 new tokens, bf16, correctness at scales 1.0 and 10.0 within 2e-2, speedup median of 20 runs after 5 warmup"    # anything else that fixes the measurement: batch size, context length, sampling settings
+  conditions: "Modal H200, greedy decoding, max 1024 new tokens, bf16, correctness at scales 1.0 and 10.0 within 2e-2, speedup median of 20 runs after 5 warmup"    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
   points:
-    - {label: "arena held-out kernels correct/12", baseline: 0, value: 6}
-    - {label: "arena fast >=1.05x/12", baseline: 0, value: 5}
-    - {label: "fresh unseen correct+fast/8", baseline: 0, value: 4}
-    - {label: "mean speedup on correct arena kernels (x)", baseline: 0.0, value: 5.734}
-    - {label: "mean speedup on correct fresh kernels (x)", baseline: 0.0, value: 3.745}
-    - {label: "MBPP pass@1 pct", baseline: 50.0, value: 75.0}
-    - {label: "GSM8K exact-match pct", baseline: 78.1, value: 84.4}
-    - {label: "AdamW control arena correct/12", baseline: 0, value: 0}
-    - {label: "AdamW control MBPP pass@1 pct", baseline: 50.0, value: 12.5}        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+    - {label: "arena held-out kernels correct/12 (H200)", baseline: 1, value: 6}
+    - {label: "arena fast >=1.05x/12 (H200)", baseline: 1, value: 6}
+    - {label: "fresh unseen correct+fast/8 (H200)", baseline: 0, value: 5}
+    - {label: "mean speedup on correct arena kernels (x, H200)", baseline: 1.242, value: 4.216}
+    - {label: "mean speedup on correct fresh kernels (x, H200)", baseline: 0.0, value: 4.271}
+    - {label: "external KernelBench L1/L2 correct/12 (H200)", baseline: 0, value: 10}
+    - {label: "external KernelBench L1/L2 fast >=1.05x/12 (H200)", baseline: 0, value: 8}
+    - {label: "external KernelBench L1/L2 mean speedup (x, H200)", baseline: 0.0, value: 4.256}
+    - {label: "MBPP pass@1 pct (H200)", baseline: 56.25, value: 81.25}
+    - {label: "GSM8K exact-match pct (H200)", baseline: 81.25, value: 84.38}
+    - {label: "White Circle policy-check pass rate pct (42/42 events, 0 flagged)", baseline: 100.0, value: 100.0}
+    - {label: "AdamW control arena correct/12 (RTX 6000 PRO)", baseline: 0, value: 0}
+    - {label: "AdamW control MBPP pass@1 pct (RTX 6000 PRO)", baseline: 50.0, value: 12.5}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -129,8 +133,8 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
+  used: "Modal H200 serverless GPU pipeline (ft-inkling/modal_pipeline.py) with persistent Volume cache (halo-hf-cache) for clean-room kernel verification (44/44 H200-verified), Halo-native SFT verification (scripts/training/sft.py with optim: nullspace_echelon), continual NullSpaceEchelon SFT-v4 + online GRPO-v4 ablation, verbatim external KernelBench L1/L2 evaluation, frontier baseline verification, and clean-container canonical reproduction. White Circle Events API (2026-06-01, us.whitecircle.com via ft-inkling/scripts/whitecircle_safety_eval.py) audited 42 model-generated kernel evaluation events across Base (18/18 ok, 0 flagged), RLVR-v3 (18/18 ok, 0 flagged), and RLVR-v4 (6/6 ok, 0 flagged) to verify policy compliance across post-training rounds."
+  url: ""
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -164,8 +168,18 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: ["competition/logs/valcanon2-reproduce.log"]       # paths with logs, traces or profiles
-agents: [{name: "Devin", model: "SWE-2.1 Max (Cognition)"}]          # coding agents used: - {name: "Claude Code", model: "..."}
+artifacts:
+  - "competition/artifacts/round4/canonical_reproduce_h200.log"
+  - "competition/artifacts/round4/canonical_reproduce_h200.json"
+  - "competition/artifacts/round4/halo_native_sft_h200.log"
+  - "competition/artifacts/round4/kernelbench_results.json"
+  - "competition/artifacts/round4/frontier_results.json"
+  - "competition/artifacts/round4/rlvr_v4_eval.json"
+  - "competition/artifacts/round4/whitecircle_eval_results.json"
+  - "competition/logs/valcanon2-reproduce.log"
+agents:
+  - {name: "Devin", model: "SWE-2.1 Max (Cognition)"}
+  - {name: "Claude Code", model: "Claude CLI (clean-room kernel authoring & frontier baseline)"}
 notes: ""           # free form: anything else the judges should know
 limitations: "Single seed, single model family, 12-step GRPO rounds; kernel eval suites are 12+8 synthetic operators, not production kernels; GSM8K/MBPP probes use 32/16 items in the reproduce command. AdamW control collapsed in this pipeline, but other optimizer/LR combinations were not exhaustively searched. k12-style correct-but-slow outputs occur and count against the fast rate."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same

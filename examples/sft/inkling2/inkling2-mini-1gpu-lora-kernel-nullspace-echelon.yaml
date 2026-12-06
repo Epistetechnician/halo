@@ -1,0 +1,49 @@
+# Inkling-2-Mini — Halo-native NullSpaceEchelon LoRA SFT for GPU-kernel synthesis on one H200 GPU.
+# Uses Halo's registered `optim: nullspace_echelon` (halo/optimizers/nullspace_echelon.py) with
+# 3-pass looped replay-activation bases bound to all 240 language_model attention LoRA projections.
+#
+# Launch:
+#   HALO_ECHELON_RANK=32 HALO_ECHELON_NULLSPACE_PATH=/vol/runs/round4/looped_replay_q.pt \
+#     python scripts/training/sft.py examples/sft/inkling2/inkling2-mini-1gpu-lora-kernel-nullspace-echelon.yaml
+
+# --- Model ---
+model_name_or_path: thinkingmachines/Inkling-2-Mini
+pad_token: "<|endoftext|>"
+moe_balancing: none
+
+# --- LoRA (r=16 on language_model attention; frozen experts) ---
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|relative_position_bias|o_proj)\.linear'
+
+# --- Dataset (H200-verified Triton GPU-kernel synthesis SFT pairs) ---
+dataset:
+- Episte/inkling2-kernel-rlvr-data
+conversation_field: messages
+assistant_message_template: "<|message_model|>"
+dataset_num_proc: 4
+
+# --- Sequence ---
+packing: false
+max_length: 2048
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 4
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+
+# --- Optimizer & LR (Halo-native NullSpaceEchelon registry) ---
+optim: nullspace_echelon
+learning_rate: 4.0e-04
+weight_decay: 0.0
+lr_scheduler_type: cosine
+warmup_steps: 4
+num_train_epochs: 1.0
+report_to: none
+
+# --- Checkpointing & logging ---
+output_dir: /tmp/halo-inkling2-mini-kernel-nullspace-echelon
+save_total_limit: 1
+logging_steps: 1
