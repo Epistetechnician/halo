@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 import time
 from collections import defaultdict
@@ -26,9 +27,9 @@ from peft import PeftModel
 from transformers import AutoModelForImageTextToText, AutoTokenizer
 
 MODEL_ID = "thinkingmachines/Inkling-2-Mini"
-ADAPTER_PRE = "/outputs/inkling2-kernel-rlvr-v2"
-ADAPTER_POST = "/outputs/inkling2-kernel-rlvr-v3"
-OUT_PATH = Path("/outputs/qdrift_inkling_v2_v3.json")
+ADAPTER_PRE = os.environ.get("ADAPTER_PRE", "/outputs/inkling2-kernel-rlvr-v2")
+ADAPTER_POST = os.environ.get("ADAPTER_POST", "/outputs/inkling2-kernel-rlvr-v3")
+OUT_PATH = Path(os.environ.get("QDRIFT_OUT", "/outputs/qdrift_inkling_v2_v3.json"))
 MAX_RANK = 64
 ENERGY_THRESHOLD = 0.999
 MAX_LEN = 512
