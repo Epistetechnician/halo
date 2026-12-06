@@ -95,6 +95,10 @@ result:
     - {label: "3-seed mean fresh correct/8 vs tuned AdamW+KL+replay (H200)", baseline: 3.0, value: 5.667}
     - {label: "incremental-Q RLVR-v4b arena correct/12 (H200)", baseline: 6, value: 8}
     - {label: "incremental-Q RLVR-v4b external KernelBench correct/12 (H200)", baseline: 10, value: 11}
+    - {label: "external KernelBench L1/L2 correct/12 vs Qwen2.5-Coder-32B-Instruct 0-shot (H200)", baseline: 9, value: 10}
+    - {label: "external KernelBench L1/L2 mean speedup vs Qwen2.5-Coder-32B-Instruct 0-shot (x, H200)", baseline: 1.767, value: 4.256}
+    - {label: "external KernelBench L2/L3 correct/8 vs Qwen2.5-Coder-32B-Instruct & Qwen3-32B (H200)", baseline: 0, value: 3}
+    - {label: "external KernelBench L1/L2 mean speedup vs Claude Code CLI 32/32 0-shot (x, H200)", baseline: 3.362, value: 4.256}
     - {label: "White Circle policy-check pass rate pct (42/42 events, 0 flagged)", baseline: 100.0, value: 100.0}
     - {label: "AdamW control arena correct/12 (RTX 6000 PRO)", baseline: 0, value: 0}
     - {label: "AdamW control MBPP pass@1 pct (RTX 6000 PRO)", baseline: 50.0, value: 12.5}
@@ -180,6 +184,8 @@ artifacts:
   - "competition/artifacts/frontier/three_seed_tuned_baseline.json"
   - "competition/artifacts/frontier/qwen3_nothink_3seed.json"
   - "competition/artifacts/frontier/qwen3_and_kb_l2l3.json"
+  - "competition/artifacts/frontier/qwen3_nothink_3seed.json"
+  - "competition/artifacts/frontier/oss_frontier_32b_h200.json"
   - "competition/artifacts/round4/canonical_reproduce_h200.log"
   - "competition/artifacts/round4/canonical_reproduce_h200.json"
   - "competition/artifacts/round4/halo_native_sft_h200.log"

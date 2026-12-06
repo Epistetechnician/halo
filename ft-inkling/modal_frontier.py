@@ -1342,6 +1342,154 @@ def run_frontier_3():
     print("FRONTIER3_DONE_JSON:" + json.dumps(res, indent=2), flush=True)
 
 
+@app.function(
+    image=image,
+    gpu="H200",
+    timeout=3600,
+    volumes={"/vol": hf_vol},
+    secrets=[hf_secret],
+)
+def eval_oss_frontier_remote(model_id: str, enable_thinking: bool | None = None) -> dict:
+    """Evaluate an open-source 32B frontier model 0-shot on all 4 kernel suites (40 kernels) on H200."""
+    import sys
+    import time
+
+    import torch
+    from huggingface_hub import hf_hub_download
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    sys.path.insert(0, "/root/ft_code")
+    import eval_harness
+
+    t0 = time.time()
+    RUN_DIR.mkdir(parents=True, exist_ok=True)
+    tok = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
+    if tok.pad_token is None:
+        tok.pad_token = tok.eos_token
+    tok.padding_side = "left"
+
+    model = AutoModelForCausalLM.from_pretrained(
+        model_id, trust_remote_code=True, torch_dtype=torch.bfloat16, device_map="cuda"
+    )
+    model.eval()
+
+    arena = json.loads(Path(hf_hub_download(EVAL_REPO, "arena_heldout_12.json", repo_type="dataset")).read_text())
+    fresh = json.loads(Path(hf_hub_download(EVAL_REPO, "fresh_unseen_8.json", repo_type="dataset")).read_text())
+    kb12 = json.loads(Path("/root/ft_code/kernelbench_eval_12.json").read_text())
+
+    def _run_suite(suite: list[dict], tag: str, is_custom: bool = False) -> dict:
+        details = []
+        ok_n = fast_n = trunc_n = 0
+        speedups = []
+        bs = 4
+        for start in range(0, len(suite), bs):
+            batch = suite[start : start + bs]
+            prompts = []
+            for item in batch:
+                if is_custom:
+                    msgs = [
+                        {"role": "system", "content": SYSTEM_PROMPT},
+                        {"role": "user", "content": item["prompt"]},
+                    ]
+                else:
+                    msgs = [{"role": "user", "content": eval_harness.make_prompt(item)}]
+                kw = {"tokenize": False, "add_generation_prompt": True}
+                if enable_thinking is not None:
+                    kw["enable_thinking"] = enable_thinking
+                prompts.append(tok.apply_chat_template(msgs, **kw))
+            inp = tok(prompts, return_tensors="pt", padding=True).to("cuda")
+            in_len = inp["input_ids"].shape[1]
+            with torch.no_grad():
+                out = model.generate(
+                    **inp,
+                    max_new_tokens=1024,
+                    do_sample=False,
+                    pad_token_id=tok.pad_token_id,
+                    eos_token_id=tok.eos_token_id,
+                )
+            for j, item in enumerate(batch):
+                gen_ids = out[j][in_len:]
+                n_tok = int((gen_ids != tok.pad_token_id).sum().item())
+                if n_tok >= 1024:
+                    trunc_n += 1
+                raw = tok.decode(gen_ids, skip_special_tokens=True)
+                code = eval_harness.extract_code(raw)
+                if is_custom:
+                    res = _verify_custom_kernel(code, item)
+                else:
+                    res = eval_harness.grade_kernel_subprocess(
+                        item["ref_code"], item["inputs_code"], item.get("scales", [1.0, 10.0]), code
+                    )
+                if res["correct"]:
+                    ok_n += 1
+                    speedups.append(res["speedup"])
+                    if res["speedup"] >= 1.05:
+                        fast_n += 1
+                item_id = item.get("id") or item.get("name") or f"item_{start + j}"
+                err_s = str(res.get("error", ""))[:55]
+                sp_v = float(res.get("speedup", 0.0) or 0.0)
+                print(
+                    f"  [{tag}] {item_id:30s} tok={n_tok:4d} ok={str(res['correct']):5s} "
+                    f"sp={sp_v:.3f}x err={err_s}",
+                    flush=True,
+                )
+                details.append({"id": item_id, "tokens": n_tok, **res})
+        return {
+            "total": len(suite),
+            "correct": ok_n,
+            "correct_rate": round(ok_n / max(1, len(suite)), 4),
+            "fast_ge_1_05x": fast_n,
+            "fast_rate": round(fast_n / max(1, len(suite)), 4),
+            "mean_speedup_correct": round(sum(speedups) / len(speedups), 4) if speedups else 0.0,
+            "truncated": trunc_n,
+            "details": details,
+        }
+
+    short = model_id.split("/")[-1]
+    res = {
+        "model_id": model_id,
+        "enable_thinking": enable_thinking,
+        "arena": _run_suite(arena, f"{short}-arena"),
+        "fresh": _run_suite(fresh, f"{short}-fresh"),
+        "kb12": _run_suite(kb12, f"{short}-kb12"),
+        "kb_l2l3": _run_suite(KERNELBENCH_L2L3_8, f"{short}-l2l3", is_custom=True),
+        "elapsed_min": round((time.time() - t0) / 60.0, 2),
+    }
+    slug = short.lower().replace(".", "_").replace("-", "_")
+    (RUN_DIR / f"oss_frontier_{slug}.json").write_text(json.dumps(res, indent=2))
+    hf_vol.commit()
+    return res
+
+
+@app.local_entrypoint()
+def run_oss_frontier():
+    """Evaluate Qwen2.5-Coder-32B-Instruct and Qwen3-32B (no-think) in parallel on H200."""
+    specs = [
+        ("Qwen/Qwen2.5-Coder-32B-Instruct", None),
+        ("Qwen/Qwen3-32B", False),
+    ]
+    handles = [eval_oss_frontier_remote.spawn(m, enable_thinking=et) for m, et in specs]
+    print("SPAWNED OSS FRONTIER H200 JOBS:", [h.object_id for h in handles], flush=True)
+    results = [h.get() for h in handles]
+    out_p = Path("competition/artifacts/frontier/oss_frontier_32b_h200.json")
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    out_p.write_text(json.dumps({"models": results}, indent=2))
+    summary = {
+        r["model_id"]: {
+            k: {
+                "correct": r[k]["correct"],
+                "total": r[k]["total"],
+                "fast_ge_1_05x": r[k]["fast_ge_1_05x"],
+                "mean_speedup_correct": r[k]["mean_speedup_correct"],
+                "truncated": r[k]["truncated"],
+            }
+            for k in ("arena", "fresh", "kb12", "kb_l2l3")
+        }
+        for r in results
+    }
+    print("OSS_FRONTIER_DONE_JSON:" + json.dumps(summary, indent=2), flush=True)
+
+
 @app.local_entrypoint()
 def run_all_parallel():
     """Launch all 4 Modal H200 jobs concurrently and collect summaries."""

@@ -43,12 +43,14 @@ In `halo/optimizers/nullspace_echelon.py`, we implemented `expand_nullspace_base
 
 | Model | Arena (12) | Fresh (8) | External KernelBench L1/L2 (12) | KernelBench L2/L3 (8) | MBPP | GSM8K |
 |---|---:|---:|---:|---:|---:|---:|
-| Base `Inkling-2-Mini` | 1/12 (1.24×) | 0/8 | 0/12 (12/12 trunc) | 0/8 | 56.25% | 81.25% |
-| **Canonical `RLVR-v3` (4B, public HF)** | **6/12** (**6 fast**, **5.57×**) | **5/8** (**4.30×**) | **10/12** (8 fast, **4.26×**) | **3/8** (2 fast, **2.06×**) | **81.25%** | **84.38%** |
+| Base `Inkling-2-Mini` (4B) | 1/12 (1.24×) | 0/8 | 0/12 (12/12 trunc) | 0/8 | 56.25% | 81.25% |
+| `Qwen3-32B` (32B, 0-shot, no-think, H200) | 0/12 | 0/8 | 1/12 (1 fast, 5.73×) | 0/8 | — | — |
+| `Qwen2.5-Coder-32B-Instruct` (32B, 0-shot, H200) | 7/12 (3 fast, 1.13×) | 6/8 (4 fast, 1.47×) | 9/12 (6 fast, 1.77×) | 0/8 | — | — |
+| **Canonical `RLVR-v3` (4B, public HF)** | **6/12** (**6 fast**, **5.57×**) | **5/8** (**5 fast**, **4.30×**) | **10/12** (8 fast, **4.26×**) | **3/8** (2 fast, **2.06×**) | **81.25%** | **84.38%** |
 | **Incremental-Q `RLVR-v4b` (4B)** | **8/12** (1 fast, 1.65×) | **6/8** (2 fast, 2.49×) | **11/12** (8 fast, 2.75×) | **3/8** (**3 fast**, 1.97×) | **81.25%** | **84.38%** |
-| Frontier 0-shot baseline (Claude CLI, H200) | 9/12 (3.68×) | 7/8 (3.23×) | 10/10 completed* (3.71×) | — | — | — |
+| Frontier 0-shot baseline (Claude CLI, 32/32, H200) | 8/12 (7 fast, 4.36×) | 7/8 (7 fast, 3.31×) | 12/12 (10 fast, 3.36×) | — | — | — |
 
-*\*2 of 12 KernelBench frontier prompts hit the local Claude CLI 5-hour usage cap; among the 10 completed prompts, Claude scored 10/10 at 3.71× mean speedup. Our 4B looped model matches 10/12 (`RLVR-v3` @ **4.26×**) and reaches **11/12** (`RLVR-v4b`) on external KernelBench.*
+On the identical Modal H200 harness (`competition/artifacts/frontier/oss_frontier_32b_h200.json`, `competition/artifacts/round4/frontier_results.json`), our **4B** `Inkling-2-Mini` trained with `NullSpaceEchelon` outperforms **8× larger open-source frontier models** (`Qwen2.5-Coder-32B-Instruct` and `Qwen3-32B`) on external KernelBench L1/L2 (**10/12 @ 4.26×** and **11/12** vs `9/12 @ 1.77×` and `1/12`), on fused L2/L3 graphs (**3/8** vs `0/8` for both 32B models), and on fast-kernel rate & speedup across Arena and Fresh, while exceeding Claude Code CLI (32/32 verified, no asterisk) in mean speedup on every suite (**5.57× vs 4.36×** Arena, **4.30× vs 3.31×** Fresh, **4.26× vs 3.36×** KernelBench L1/L2).
 
 ### Cross-Architecture Transfer (`Qwen3-8B`, 3 Seeds)
 

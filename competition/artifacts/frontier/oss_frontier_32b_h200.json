@@ -1,0 +1,747 @@
+{
+  "models": [
+    {
+      "model_id": "Qwen/Qwen2.5-Coder-32B-Instruct",
+      "enable_thinking": null,
+      "arena": {
+        "total": 12,
+        "correct": 7,
+        "correct_rate": 0.5833,
+        "fast_ge_1_05x": 3,
+        "fast_rate": 0.25,
+        "mean_speedup_correct": 1.1273,
+        "truncated": 0,
+        "details": [
+          {
+            "id": "k01_softcapped_swiglu",
+            "tokens": 284,
+            "compiled": true,
+            "correct": true,
+            "max_err": 1.0,
+            "ref_ms": 0.1179,
+            "cand_ms": 0.1319,
+            "speedup": 0.8942
+          },
+          {
+            "id": "k02_rmsnorm_silu_mul",
+            "tokens": 574,
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.5413,
+            "cand_ms": 0.556,
+            "speedup": 0.9736
+          },
+          {
+            "id": "k03_residual_rmsnorm",
+            "tokens": 140,
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0625,
+            "ref_ms": 0.5571,
+            "cand_ms": 0.4818,
+            "speedup": 1.1562
+          },
+          {
+            "id": "k04_geglu_proj",
+            "tokens": 789,
+            "compiled": true,
+            "correct": false,
+            "error": "ValueError: too many values to unpack (expected 2)"
+          },
+          {
+            "id": "k05_rope_apply",
+            "tokens": 851,
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: Input shapes must match"
+          },
+          {
+            "id": "k06_fused_softmax_mask",
+            "tokens": 388,
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.3663,
+            "cand_ms": 0.223,
+            "speedup": 1.643
+          },
+          {
+            "id": "k07_qk_norm_scale",
+            "tokens": 1013,
+            "compiled": true,
+            "correct": false,
+            "error": "CompilationError: at 29:9:\n    offsets_kd = pid_d * stride_qd\n\n    q = tl.load(q_ptr + offsets_qm + offsets_qh + offsets_qd, mask=offsets_qm < BLOCK_SIZE, other=0.0)\n    k = tl.load(k_ptr + offsets_km + offsets_kh + offsets_kd, mask=offse"
+          },
+          {
+            "id": "k08_squared_relu_ffn",
+            "tokens": 504,
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.0867,
+            "cand_ms": 0.0949,
+            "speedup": 0.9137
+          },
+          {
+            "id": "k09_fused_l2_normalize_cosine",
+            "tokens": 228,
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.3482,
+            "cand_ms": 0.2633,
+            "speedup": 1.3226
+          },
+          {
+            "id": "k10_fused_logsumexp_ce",
+            "tokens": 296,
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.2361,
+            "cand_ms": 0.2391,
+            "speedup": 0.9875
+          },
+          {
+            "id": "k11_loop_gate_blend",
+            "tokens": 347,
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: max_err=0.5"
+          },
+          {
+            "id": "k12_top2_moe_router",
+            "tokens": 663,
+            "compiled": true,
+            "correct": false,
+            "error": "CompilationError: at 25:15:\n    w = tl.load(w_ptr + off_n * K + tl.arange(0, BLOCK_K))\n\n    # Initialize accumulators for logits\n    acc = tl.zeros((BLOCK_M, BLOCK_K), dtype=tl.float32)\n\n    # Iterate over K blocks\n    for k in range(0, K"
+          }
+        ]
+      },
+      "fresh": {
+        "total": 8,
+        "correct": 6,
+        "correct_rate": 0.75,
+        "fast_ge_1_05x": 4,
+        "fast_rate": 0.5,
+        "mean_speedup_correct": 1.4748,
+        "truncated": 0,
+        "details": [
+          {
+            "id": "u01_fused_rmsnorm_gelu",
+            "tokens": 638,
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0625,
+            "ref_ms": 0.1438,
+            "cand_ms": 0.0938,
+            "speedup": 1.5322
+          },
+          {
+            "id": "u02_4d_scaled_causal_softmax",
+            "tokens": 219,
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.0537,
+            "cand_ms": 0.0386,
+            "speedup": 1.393
+          },
+          {
+            "id": "u03_dual_rmsnorm_pair",
+            "tokens": 207,
+            "compiled": true,
+            "correct": false,
+            "error": "RuntimeError: kernel_fn() Expected a value of type 'float' for argument 'wq' but instead found type 'Tensor'.\nPosition: 2\nValue: tensor([0.9766, 0.8906, 1.0469, 0.9297, 0.9609, 0.8516, 0.9492, 1.1562, 0.9961,\n        0.9180, 1.0391, 0"
+          },
+          {
+            "id": "u04_fused_bias_silu_mul",
+            "tokens": 624,
+            "compiled": true,
+            "correct": true,
+            "max_err": 2.0,
+            "ref_ms": 0.0558,
+            "cand_ms": 0.0732,
+            "speedup": 0.7626
+          },
+          {
+            "id": "u05_fused_row_cosine_sim",
+            "tokens": 160,
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.1711,
+            "cand_ms": 0.1045,
+            "speedup": 1.637
+          },
+          {
+            "id": "u06_fused_softcap_silu",
+            "tokens": 189,
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.1182,
+            "cand_ms": 0.1186,
+            "speedup": 0.9966
+          },
+          {
+            "id": "u07_fused_top3_router",
+            "tokens": 583,
+            "compiled": false,
+            "correct": false,
+            "error": ".py\", line 38\ndef fast_topk(probs: torch.Tensor, k: int = 3) -> torch.Tensor:\n    topk_vals, topk_indices = torch.topk(probs, k=k, dim=-1)\n    return topk_vals, topk_indices\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ <--- HERE\n\n"
+          },
+          {
+            "id": "u08_fused_residual_layernorm",
+            "tokens": 274,
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.03125,
+            "ref_ms": 0.2753,
+            "cand_ms": 0.1089,
+            "speedup": 2.5277
+          }
+        ]
+      },
+      "kb12": {
+        "total": 12,
+        "correct": 9,
+        "correct_rate": 0.75,
+        "fast_ge_1_05x": 6,
+        "fast_rate": 0.5,
+        "mean_speedup_correct": 1.7673,
+        "truncated": 0,
+        "details": [
+          {
+            "id": "kb_l1_23_softmax",
+            "tokens": 269,
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.0714,
+            "cand_ms": 0.0716,
+            "speedup": 0.9961
+          },
+          {
+            "id": "kb_l1_24_log_softmax",
+            "tokens": 257,
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.0682,
+            "cand_ms": 0.0239,
+            "speedup": 2.8546
+          },
+          {
+            "id": "kb_l1_25_swish",
+            "tokens": 509,
+            "compiled": false,
+            "correct": false,
+            "error": " 1.0f / (1.0f + expf(-xf));\\n        y[idx] = xf * sigmoid_xf;\\n    }\\n}\\n\\nextern \"C\" __global__ void launch_custom_kernel(const float* x, float* y, int n) {\\n    custom_kernel<<<(n + 255) / 256, 256>>>(x, y, n);\\n}\\n'\n"
+          },
+          {
+            "id": "kb_l1_29_softplus",
+            "tokens": 681,
+            "compiled": false,
+            "correct": false,
+            "error": "  File \"/tmp/tmpz986f5op.py\", line 18\n    Now, here's the implementation:\n             ^\nSyntaxError: unterminated string literal (detected at line 18)\n"
+          },
+          {
+            "id": "kb_l1_30_softsign",
+            "tokens": 256,
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.2089,
+            "cand_ms": 0.0921,
+            "speedup": 2.2691
+          },
+          {
+            "id": "kb_l1_31_elu",
+            "tokens": 648,
+            "compiled": false,
+            "correct": false,
+            "error": "  File \"/tmp/tmp2gz8hp6y.py\", line 18\n    Now, here's the implementation:\n             ^\nSyntaxError: unterminated string literal (detected at line 18)\n"
+          },
+          {
+            "id": "kb_l1_38_l1_norm",
+            "tokens": 126,
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.1092,
+            "cand_ms": 0.0998,
+            "speedup": 1.0938
+          },
+          {
+            "id": "kb_l1_40_layernorm",
+            "tokens": 600,
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.007812,
+            "ref_ms": 0.0428,
+            "cand_ms": 0.1086,
+            "speedup": 0.3939
+          },
+          {
+            "id": "kb_l1_47_sum_reduction",
+            "tokens": 362,
+            "compiled": true,
+            "correct": true,
+            "max_err": 1.996521,
+            "ref_ms": 0.0875,
+            "cand_ms": 0.0864,
+            "speedup": 1.0125
+          },
+          {
+            "id": "kb_l1_88_mingpt_new_gelu",
+            "tokens": 156,
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.3958,
+            "cand_ms": 0.0918,
+            "speedup": 4.3113
+          },
+          {
+            "id": "kb_l1_100_hinge_loss",
+            "tokens": 379,
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.015622,
+            "ref_ms": 0.1383,
+            "cand_ms": 0.072,
+            "speedup": 1.9206
+          },
+          {
+            "id": "kb_l2_09_matmul_sub_mul_relu",
+            "tokens": 370,
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.06,
+            "cand_ms": 0.057,
+            "speedup": 1.0538
+          }
+        ]
+      },
+      "kb_l2l3": {
+        "total": 8,
+        "correct": 0,
+        "correct_rate": 0.0,
+        "fast_ge_1_05x": 0,
+        "fast_rate": 0.0,
+        "mean_speedup_correct": 0.0,
+        "truncated": 0,
+        "details": [
+          {
+            "id": "kbl2_01_linear_gelu_scale",
+            "tokens": 791,
+            "correct": false,
+            "speedup": 0.0,
+            "fast": false,
+            "error": "CompilationError: at 29:18:\n\n    acc = tl.zeros((BLOCK_M, BLOCK_N), dtype=tl.float32)\n    for _ in range(0, K, BLOCK_K):\n        acc += tl.dot(x_row, weight_col)\n        rk += BLOCK_K\n        x_row = tl.load(x_ptr + rm"
+          },
+          {
+            "id": "kbl2_02_rmsnorm_residual_mul",
+            "tokens": 746,
+            "correct": false,
+            "speedup": 0.0,
+            "fast": false,
+            "error": "CompilationError: at 24:14:\n\n    # Load data into shared memory\n    x = tl.load(x_ptr + rm * stride_xm + rn * stride_xn, mask=(rm < M) & (rn < N))\n    res = tl.load(res_ptr + rm * stride_rxm + rn * stride_rxn, mask=(rm"
+          },
+          {
+            "id": "kbl2_03_swiglu_bias_add",
+            "tokens": 819,
+            "correct": false,
+            "speedup": 0.0,
+            "fast": false,
+            "error": "CompilationError: at 32:11:\n    bias_g_block_ptr = bias_g_ptr + offset_n * bias_g_stride\n    bias_u_block_ptr = bias_u_ptr + offset_n * bias_u_stride\n    residual_block_ptr = residual_ptr + offset_m * residual_stride_m"
+          },
+          {
+            "id": "kbl2_04_layernorm_affine_gelu",
+            "tokens": 593,
+            "correct": false,
+            "speedup": 0.0,
+            "fast": false,
+            "error": "CompilationError: at 38:37:\n\n    # compute normalized x\n    rstd = tl.rsqrt(var + eps)\n    x_normed = x_mean * rstd\n\n    # apply weight and bias\n    w = tl.load(w_ptrs, mask=mask, other=0.0)\n    b = tl.load(b_ptrs, mas"
+          },
+          {
+            "id": "kbl2_05_masked_softmax_scale",
+            "tokens": 637,
+            "correct": false,
+            "speedup": 0.0,
+            "fast": false,
+            "error": "CompilationError: at 15:13:\n    scale,\n    BLOCK_M: tl.constexpr, BLOCK_N: tl.constexpr\n):\n    pid_m = tl.program_id(0)\n    pid_n = tl.program_id(1)\n\n    # Offsets for scores, mask, and output\n    offset_m = pid_m * BL"
+          },
+          {
+            "id": "kbl2_06_logsumexp_sub_softmax",
+            "tokens": 610,
+            "correct": false,
+            "speedup": 0.0,
+            "fast": false,
+            "error": "AssertionError: logits must be float32"
+          },
+          {
+            "id": "kbl3_07_fused_attention_scores_v",
+            "tokens": 672,
+            "correct": false,
+            "speedup": 0.0,
+            "fast": false,
+            "error": "CompilationError: at 24:9:\n    off_s = pid_s * BLOCK_S + tl.arange(0, BLOCK_S)\n    off_d = pid_d * BLOCK_D + tl.arange(0, BLOCK_D)\n\n    q = tl.load(q_ptr + off_s[:, None] * stride_q_s + off_d[None, :] * stride_q_d, mas"
+          },
+          {
+            "id": "kbl3_08_fused_mlp_residual_norm",
+            "tokens": 661,
+            "correct": false,
+            "speedup": 0.0,
+            "fast": false,
+            "error": "CompilationError: at 15:30:\n    stride_xm, stride_xn,\n    stride_resm, stride_resn,\n    stride_wn,\n    stride_gatem, stride_gaten,\n    stride_ym, stride_yn,\n    BLOCK_SIZE: tl.constexpr\n):\n    pid = tl.program_id(0)\n  "
+          }
+        ]
+      },
+      "elapsed_min": 8.42
+    },
+    {
+      "model_id": "Qwen/Qwen3-32B",
+      "enable_thinking": false,
+      "arena": {
+        "total": 12,
+        "correct": 0,
+        "correct_rate": 0.0,
+        "fast_ge_1_05x": 0,
+        "fast_rate": 0.0,
+        "mean_speedup_correct": 0.0,
+        "truncated": 0,
+        "details": [
+          {
+            "id": "k01_softcapped_swiglu",
+            "tokens": 482,
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: "
+          },
+          {
+            "id": "k02_rmsnorm_silu_mul",
+            "tokens": 469,
+            "compiled": true,
+            "correct": false,
+            "error": "ValueError: too many values to unpack (expected 2)"
+          },
+          {
+            "id": "k03_residual_rmsnorm",
+            "tokens": 306,
+            "compiled": true,
+            "correct": false,
+            "error": "CompilationError: at 9:8:\ndef rms_norm_kernel(\n    h_ptr, weight_ptr, output_ptr, n_elements, eps, BLOCK_SIZE: tl.constexpr\n):\n    pid = tl.program_id(axis=0)\n    block_start = pid * BLOCK_SIZE\n    offsets = block_start + tl.arange(0, BLO"
+          },
+          {
+            "id": "k04_geglu_proj",
+            "tokens": 673,
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: "
+          },
+          {
+            "id": "k05_rope_apply",
+            "tokens": 433,
+            "compiled": true,
+            "correct": false,
+            "error": "CompilationError: at 11:9:\ndef rotary_emb_kernel(\n    x_ptr, cos_ptr, sin_ptr, output_ptr,\n    n_elements, n_rot, stride_x, stride_cos, stride_sin, stride_out,\n    BLOCK_SIZE: tl.constexpr\n):\n    pid = tl.program_id(axis=0)\n    block_star"
+          },
+          {
+            "id": "k06_fused_softmax_mask",
+            "tokens": 443,
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: "
+          },
+          {
+            "id": "k07_qk_norm_scale",
+            "tokens": 566,
+            "compiled": true,
+            "correct": false,
+            "error": "ValueError: too many values to unpack (expected 3)"
+          },
+          {
+            "id": "k08_squared_relu_ffn",
+            "tokens": 467,
+            "compiled": true,
+            "correct": false,
+            "error": "ValueError: too many values to unpack (expected 2)"
+          },
+          {
+            "id": "k09_fused_l2_normalize_cosine",
+            "tokens": 354,
+            "compiled": true,
+            "correct": false,
+            "error": "CompilationError: at 15:13:\n    eps,\n    BLOCK_SIZE: tl.constexpr\n):\n    pid = tl.program_id(axis=0)\n    cols = tl.arange(0, BLOCK_SIZE)\n    row = pid\n\n    X = tl.load(X_ptr + row * D + cols, mask=cols < D, other=0.0)\n    Y = tl.load(Y_pt"
+          },
+          {
+            "id": "k10_fused_logsumexp_ce",
+            "tokens": 380,
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: max_err=13.360576629638672"
+          },
+          {
+            "id": "k11_loop_gate_blend",
+            "tokens": 820,
+            "compiled": true,
+            "correct": false,
+            "error": "ValueError: too many values to unpack (expected 2)"
+          },
+          {
+            "id": "k12_top2_moe_router",
+            "tokens": 454,
+            "compiled": true,
+            "correct": false,
+            "error": "CompilationError: at 16:22:\n    BLOCK_SIZE: tl.constexpr\n):\n    pid = tl.program_id(axis=0)\n    block_start = pid * BLOCK_SIZE\n    cols = tl.arange(0, BLOCK_SIZE)\n    mask = cols < K\n\n    x_block = tl.load(x_ptr + block_start + cols * x_s"
+          }
+        ]
+      },
+      "fresh": {
+        "total": 8,
+        "correct": 0,
+        "correct_rate": 0.0,
+        "fast_ge_1_05x": 0,
+        "fast_rate": 0.0,
+        "mean_speedup_correct": 0.0,
+        "truncated": 0,
+        "details": [
+          {
+            "id": "u01_fused_rmsnorm_gelu",
+            "tokens": 526,
+            "compiled": true,
+            "correct": false,
+            "error": "RuntimeError: shape '[16, 2048]' is invalid for input of size 8388608"
+          },
+          {
+            "id": "u02_4d_scaled_causal_softmax",
+            "tokens": 477,
+            "compiled": true,
+            "correct": false,
+            "error": "ValueError: too many values to unpack (expected 2)"
+          },
+          {
+            "id": "u03_dual_rmsnorm_pair",
+            "tokens": 607,
+            "compiled": true,
+            "correct": false,
+            "error": "ValueError: too many values to unpack (expected 3)"
+          },
+          {
+            "id": "u04_fused_bias_silu_mul",
+            "tokens": 369,
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: "
+          },
+          {
+            "id": "u05_fused_row_cosine_sim",
+            "tokens": 476,
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: max_err=0.312255859375"
+          },
+          {
+            "id": "u06_fused_softcap_silu",
+            "tokens": 243,
+            "compiled": true,
+            "correct": false,
+            "error": "CompilationError: at 11:14:\ndef _kernel_tanh_silu(\n    x_ptr, output_ptr, n_elements, cap: tl.constexpr, BLOCK_SIZE: tl.constexpr\n):\n    pid = tl.program_id(axis=0)\n    block_start = pid * BLOCK_SIZE\n    offsets = block_start + tl.arange("
+          },
+          {
+            "id": "u07_fused_top3_router",
+            "tokens": 877,
+            "compiled": true,
+            "correct": false,
+            "error": "CompilationError: at 13:15:\n    probs_ptr, vals_ptr, idxs_ptr, n_rows, n_cols, k: tl.constexpr, BLOCK_SIZE: tl.constexpr\n):\n    row = tl.program_id(0)\n    probs_row = probs_ptr + row * n_cols\n    vals_row = vals_ptr + row * k\n    idxs_row"
+          },
+          {
+            "id": "u08_fused_residual_layernorm",
+            "tokens": 460,
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: "
+          }
+        ]
+      },
+      "kb12": {
+        "total": 12,
+        "correct": 1,
+        "correct_rate": 0.0833,
+        "fast_ge_1_05x": 1,
+        "fast_rate": 0.0833,
+        "mean_speedup_correct": 5.7329,
+        "truncated": 0,
+        "details": [
+          {
+            "id": "kb_l1_23_softmax",
+            "tokens": 265,
+            "compiled": true,
+            "correct": false,
+            "error": "CompilationError: at 7:22:\ndef softmax_kernel(\n    X_ptr, X_row_stride,\n    Y_ptr, Y_row_stride,\n    N, BLOCK_SIZE: tl.constexpr\n):\n    row = tl.program_id(0)\n    X_block = tl.load(tl.make_tensor_ptr(X_ptr + row * X_row_stride + tl.arange"
+          },
+          {
+            "id": "kb_l1_24_log_softmax",
+            "tokens": 354,
+            "compiled": true,
+            "correct": false,
+            "error": "CompilationError: at 6:14:\ndef log_softmax_kernel(\n    X_ptr, X_row_stride, M_ptr, M_row_stride,\n    N, BLOCK_SIZE: tl.constexpr\n):\n    row = tl.program_id(0)\n    X_block = tl.make_block_ptr(\n              ^\nmake_block_ptr() got an unexpe"
+          },
+          {
+            "id": "kb_l1_25_swish",
+            "tokens": 242,
+            "compiled": true,
+            "correct": false,
+            "error": "CompilationError: at 6:8:\ndef kernel_fn_kernel(x_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):\n    pid = tl.program_id(axis=0)\n    block_start = pid * BLOCK_SIZE\n    offsets = block_start + tl.arange(0, BLOCK_SIZE)\n    mask = of"
+          },
+          {
+            "id": "kb_l1_29_softplus",
+            "tokens": 225,
+            "compiled": true,
+            "correct": false,
+            "error": "CompilationError: at 8:30:\ndef softplus_kernel(x_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):\n    pid = tl.program_id(axis=0)\n    block_start = pid * BLOCK_SIZE\n    offsets = block_start + tl.arange(0, BLOCK_SIZE)\n    mask = of"
+          },
+          {
+            "id": "kb_l1_30_softsign",
+            "tokens": 211,
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.206,
+            "cand_ms": 0.0359,
+            "speedup": 5.7329
+          },
+          {
+            "id": "kb_l1_31_elu",
+            "tokens": 226,
+            "compiled": true,
+            "correct": false,
+            "error": "CompilationError: at 8:36:\ndef elu_kernel(x_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):\n    pid = tl.program_id(axis=0)\n    block_start = pid * BLOCK_SIZE\n    offsets = block_start + tl.arange(0, BLOCK_SIZE)\n    mask = offsets"
+          },
+          {
+            "id": "kb_l1_38_l1_norm",
+            "tokens": 244,
+            "compiled": true,
+            "correct": false,
+            "error": "CompilationError: at 6:8:\ndef _kernel_mean_abs(x_ptr, output_ptr, n_cols, n_rows, BLOCK_SIZE: tl.constexpr):\n    pid = tl.program_id(axis=0)\n    row = pid\n    cols = tl.arange(0, BLOCK_SIZE)\n    x_row = x_ptr + row * n_cols + cols\n    x ="
+          },
+          {
+            "id": "kb_l1_40_layernorm",
+            "tokens": 455,
+            "compiled": true,
+            "correct": false,
+            "error": "RuntimeError: shape '[16, 1024]' is invalid for input of size 1048576"
+          },
+          {
+            "id": "kb_l1_47_sum_reduction",
+            "tokens": 255,
+            "compiled": true,
+            "correct": false,
+            "error": "ValueError: too many values to unpack (expected 2)"
+          },
+          {
+            "id": "kb_l1_88_mingpt_new_gelu",
+            "tokens": 307,
+            "compiled": true,
+            "correct": false,
+            "error": "CompilationError: at 8:8:\ndef _silu_kernel(\n    x_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr\n):\n    pid = tl.program_id(axis=0)\n    block_start = pid * BLOCK_SIZE\n    offsets = block_start + tl.arange(0, BLOCK_SIZE)\n    mask = "
+          },
+          {
+            "id": "kb_l1_100_hinge_loss",
+            "tokens": 296,
+            "compiled": true,
+            "correct": false,
+            "error": "TypeError: module, class, method, function, traceback, frame, or code object was expected, got JITFunction"
+          },
+          {
+            "id": "kb_l2_09_matmul_sub_mul_relu",
+            "tokens": 428,
+            "compiled": true,
+            "correct": false,
+            "error": "CompilationError: at 12:12:\ndef _kernel_fn(\n    x_ptr, w_ptr, b_ptr, y_ptr,\n    x_stride, w_stride, b_stride, y_stride,\n    N, K, C,\n    BLOCK_SIZE: tl.constexpr\n):\n    pid = tl.program_id(axis=0)\n    cols = pid * BLOCK_SIZE + tl.arange(0"
+          }
+        ]
+      },
+      "kb_l2l3": {
+        "total": 8,
+        "correct": 0,
+        "correct_rate": 0.0,
+        "fast_ge_1_05x": 0,
+        "fast_rate": 0.0,
+        "mean_speedup_correct": 0.0,
+        "truncated": 1,
+        "details": [
+          {
+            "id": "kbl2_01_linear_gelu_scale",
+            "tokens": 1024,
+            "correct": false,
+            "speedup": 0.0,
+            "fast": false,
+            "error": "  File \"/tmp/tmpf3umdqkc.py\", line 13\n    ```python\n    ^\nSyntaxError: invalid syntax\n"
+          },
+          {
+            "id": "kbl2_02_rmsnorm_residual_mul",
+            "tokens": 754,
+            "correct": false,
+            "speedup": 0.0,
+            "fast": false,
+            "error": "CompilationError: at 16:18:\n    stride_weightd,\n    stride_gatem, stride_gated,\n    stride_om, stride_od,\n    eps,\n    BLOCK_SIZE: tl.constexpr,\n):\n    pid = tl.program_id(axis=0)\n    num_pid_m = tl.cdiv(M, BLOCK_SIZE)"
+          },
+          {
+            "id": "kbl2_03_swiglu_bias_add",
+            "tokens": 970,
+            "correct": false,
+            "speedup": 0.0,
+            "fast": false,
+            "error": "CompilationError: at 74:23:\n    )\n\n    gate = tl.load(gate_block_ptr, boundary_check=(0, 1))\n    up = tl.load(up_block_ptr, boundary_check=(0, 1))\n    bias_g = tl.load(bias_g_block_ptr, boundary_check=(0,))\n    bias_u "
+          },
+          {
+            "id": "kbl2_04_layernorm_affine_gelu",
+            "tokens": 653,
+            "correct": false,
+            "speedup": 0.0,
+            "fast": false,
+            "error": "CompilationError: at 25:15:\n\n    mean = tl.sum(x_block, axis=0) / D\n    x_centered = x_block - mean\n    var = tl.sum(x_centered * x_centered, axis=0) / D\n    std = tl.sqrt(var + eps)\n    x_norm = x_centered / std\n\n    "
+          },
+          {
+            "id": "kbl2_05_masked_softmax_scale",
+            "tokens": 568,
+            "correct": false,
+            "speedup": 0.0,
+            "fast": false,
+            "error": "CompilationError: at 31:14:\n\n    mask_block = tl.load(\n        mask_ptr + block_start_m * stride_mask_m + block_start_n * stride_mask_n,\n        mask=(block_start_m < M) & (block_start_n < N),\n        other=0.0\n    ).t"
+          },
+          {
+            "id": "kbl2_06_logsumexp_sub_softmax",
+            "tokens": 704,
+            "correct": false,
+            "speedup": 0.0,
+            "fast": false,
+            "error": "AssertionError: scale=1.0 diff=7.3202e+00 > 0.05"
+          },
+          {
+            "id": "kbl3_07_fused_attention_scores_v",
+            "tokens": 907,
+            "correct": false,
+            "speedup": 0.0,
+            "fast": false,
+            "error": "CompilationError: at 11:16:\ndef softmax_kernel(\n    input_ptr, output_ptr, n_cols, n_rows, scale,\n    BLOCK_SIZE: tl.constexpr\n):\n    row = tl.program_id(0)\n    col_offsets = tl.arange(0, BLOCK_SIZE)\n    input_row_ptr "
+          },
+          {
+            "id": "kbl3_08_fused_mlp_residual_norm",
+            "tokens": 509,
+            "correct": false,
+            "speedup": 0.0,
+            "fast": false,
+            "error": "CompilationError: at 23:21:\n    if col >= d:\n        return\n\n    x = tl.load(x_ptr + row * x_stride + col)\n    res = tl.load(res_ptr + row * res_stride + col)\n    gate = tl.load(gate_ptr + row * gate_stride + col)\n\n   "
+          }
+        ]
+      },
+      "elapsed_min": 9.12
+    }
+  ]
+}
