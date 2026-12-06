@@ -1,3 +1,4 @@
+# ruff: noqa
 """Generate & H200-verify SFT-v2 training corpus (t01..t28, ZERO overlap with k01..k12)
 + 32 GSM8K-train + 12 MBPP-train replay examples.
 """

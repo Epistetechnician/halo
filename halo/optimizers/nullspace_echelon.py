@@ -544,3 +544,43 @@ def nullspace_echelon_optimizer_from_args(model: nn.Module, args: Any, decay_par
             f"protected={len(optimizer.nullspace_bases)}), {scalar_count / 1e6:.2f}M params (AdamW scalar)"
         )
     return optimizer
+
+
+def expand_nullspace_bases(
+    bases_old: dict[str, torch.Tensor],
+    bases_new: dict[str, torch.Tensor],
+    max_rank: int | None = None,
+    new_weight: float = 0.5,
+) -> dict[str, torch.Tensor]:
+    """Incremental subspace union ``Q_t = orth([Q_{t-1}, new_weight * Q_new])`` for lifelong continual RL.
+
+    Protects both previously captured replay directions (e.g. general text/code) and newly mastered
+    skill activations (e.g. prior RLVR round kernels) within a bounded column rank ``max_rank`` via
+    weighted thin SVD (or QR when the union fits within ``max_rank``).
+    """
+    merged: dict[str, torch.Tensor] = {}
+    all_keys = set(bases_old.keys()) | set(bases_new.keys())
+    for key in all_keys:
+        q_old = bases_old.get(key)
+        q_new = bases_new.get(key)
+        if q_old is None:
+            merged[key] = q_new.detach().to(dtype=torch.float32)
+            continue
+        if q_new is None:
+            merged[key] = q_old.detach().to(dtype=torch.float32)
+            continue
+        q1 = q_old.detach().to(dtype=torch.float32)
+        q2 = q_new.detach().to(dtype=torch.float32, device=q1.device)
+        if q1.shape[0] != q2.shape[0]:
+            merged[key] = q1
+            continue
+        combo = torch.cat([q1, q2 * float(new_weight)], dim=1)
+        target_rank = max_rank if max_rank is not None else min(combo.shape[0], combo.shape[1])
+        target_rank = min(target_rank, combo.shape[0], combo.shape[1])
+        if target_rank >= combo.shape[1]:
+            q_orth, _ = torch.linalg.qr(combo, mode="reduced")
+            merged[key] = q_orth[:, :target_rank].contiguous()
+        else:
+            u, _, _ = torch.linalg.svd(combo, full_matrices=False)
+            merged[key] = u[:, :target_rank].contiguous()
+    return merged

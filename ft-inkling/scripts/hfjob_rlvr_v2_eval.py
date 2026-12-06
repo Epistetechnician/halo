@@ -1,3 +1,4 @@
+# ruff: noqa
 """HF Jobs (RTX PRO 6000 / H200) Runner:
 SFT-v3 Eval + Online Execution-Verified GRPO with NullSpaceEchelon (240/240 looped Q bound!)
 + Post-RLVR Eval on 12 Arena + 8 Fresh Unseen + GSM8K (N=64) + MBPP (N=32).
@@ -355,8 +356,8 @@ def _eval_gsm8k_mbpp(model, tokenizer):
                 p = subprocess.run([sys.executable, tpath], capture_output=True, text=True, timeout=5)
                 if p.returncode == 0:
                     mbpp_ok += 1
-            except Exception:
-                pass
+            except Exception as _e:
+                print(f"[warn] {_e}")
     mbpp_s = round(time.perf_counter() - t_m, 1)
     return {
         "gsm8k": {"correct": gsm_ok, "total": 64, "accuracy": round(gsm_ok / 64, 4), "eval_s": gsm_s},

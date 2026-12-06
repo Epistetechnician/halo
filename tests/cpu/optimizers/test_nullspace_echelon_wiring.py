@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import torch
 import torch.nn as nn
 
-from halo.optimizers.nullspace_echelon import NullSpaceEchelon
+from halo.optimizers.nullspace_echelon import NullSpaceEchelon, expand_nullspace_bases
 from halo.optimizers.registry import NAMED_OPTIMIZER_BUILDERS, register_custom_optimizers
 from halo.trainers.construction.optimizer_selection import build_optimizer, resolve_bf16_optimizer
 
@@ -66,3 +66,19 @@ def test_nullspace_echelon_registered_and_built_by_halo(tmp_path, monkeypatch):
     delta = model.lora_a.weight.detach() - w_before
     leak = (delta @ q).norm().item() / (delta.norm().item() + 1e-12)
     assert leak < 1e-4, f"Expected nullspace leakage < 1e-4, got {leak}"
+
+
+def test_expand_nullspace_bases_preserves_old_and_new_subspaces():
+    d = 32
+    q_old = torch.linalg.qr(torch.randn(d, 4)).Q
+    q_new = torch.linalg.qr(torch.randn(d, 4)).Q
+    q_union = expand_nullspace_bases({"w": q_old}, {"w": q_new}, max_rank=8)["w"]
+
+    assert q_union.shape == (d, 8)
+    # Orthonormality: Q^T Q == I
+    assert torch.allclose(q_union.T @ q_union, torch.eye(8), atol=1e-4)
+    # Both old and new bases lie in span(Q_union)
+    proj_old = q_union @ (q_union.T @ q_old)
+    proj_new = q_union @ (q_union.T @ q_new)
+    assert (q_old - proj_old).norm().item() < 1e-4
+    assert (q_new - proj_new).norm().item() < 1e-4

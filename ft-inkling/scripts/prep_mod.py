@@ -1,3 +1,4 @@
+# ruff: noqa
 """Phase #2 Prep on Modal H200:
 1. Fair 4,096-token base Inkling-2-Mini check on the 12 held-out eval kernels.
 2. Generate, H200-execute, numerically verify (normal + large-mag), and benchmark
