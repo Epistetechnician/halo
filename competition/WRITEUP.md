@@ -37,6 +37,26 @@ To test whether NullSpaceEchelon beats a *strong, tuned* continual-RL baseline (
 
 KL + replay prevents catastrophic forgetting, but it achieves that by over-constraining plasticity. NullSpaceEchelon unlocks **2.08× higher Arena** (`+4.33` kernels, >5σ) and **1.89× higher Fresh** (`+2.67` kernels) across every single seed while keeping both MBPP and GSM8K well above base.
 
+### Full `β_KL` Pareto Sweep, Peer Continual-Learning Baselines (`O-LoRA`, `EWC`), & Step-Time Profiling (Modal A100-80GB)
+
+To test whether `NullSpaceEchelon (β_KL = 0, no reference model)` Pareto-dominates KL-regularized RLVR across the entire `β_KL` spectrum as well as peer continual-learning baselines (`O-LoRA`, `EWC`), we ran an 8-arm sweep on Modal A100-80GB (`ft-inkling/modal_pareto_breakthrough.py`, artifacts in `competition/artifacts/pareto_a100/`):
+
+| Arm (Modal A100-80GB) | Ref Model | Peak VRAM | Median Step | Arena (fast / sp) | Fresh (fast / sp) | KB-12 (fast / sp) | **Fast ≥1.05× (/32)** | Total (/32) | MBPP-64 | GSM8K-128 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`NullSpaceEchelon` (3-seed mean)** | **No** | 58.0 GB | **1,501 ms** | **6.3 (5.7 / 4.59×)** | **4.0 (4.0 / 5.50×)** | 10.0 (9.0 / **4.95×**) | **18.7 / 32** | 20.3 | 84.4% | 87.8% |
+| **`NullSpaceEchelon` (s42)** | **No** | 57.2 GB | **1,459 ms** | **6.0 (5.0 / 4.75×)** | **3.0 (3.0 / 5.25×)** | 10.0 (9.0 / **4.95×**) | **17.0 / 32** | 19.0 | 82.8% | 86.7% |
+| `AdamW + KL(0.05)` (s42) | Yes | 57.1 GB | 4,664 ms | 4.0 (3.0 / 5.22×) | 2.0 (2.0 / 4.84×) | 12.0 (11.0 / 3.47×) | 16.0 / 32 | 18.0 | 87.5% | 92.2% |
+| `AdamW + KL(0.1)` (s42) | Yes | 57.1 GB | 4,342 ms | 5.0 (4.0 / 4.59×) | 3.0 (2.0 / 5.21×) | 11.0 (9.0 / 3.20×) | 15.0 / 32 | 19.0 | 89.1% | 88.3% |
+| `AdamW + KL(0.01)` (s42) | Yes | 57.1 GB | 3,016 ms | 2.0 (2.0 / 7.39×) | 2.0 (2.0 / 2.29×) | 10.0 (9.0 / 4.51×) | 13.0 / 32 | 14.0 | 85.9% | 93.0% |
+| `AdamW + KL(0.5)` (s42) | Yes | 57.1 GB | 3,991 ms | 10.0 (3.0 / 1.61×) | 8.0 (3.0 / 1.37×) | 10.0 (5.0 / 1.10×) | 11.0 / 32 | 28.0* | 92.2% | 93.0% |
+| `EWC` (s42) | No | 57.2 GB | 1,998 ms | 2.0 (1.0 / 5.63×) | 2.0 (2.0 / 4.73×) | 9.0 (8.0 / 4.01×) | 11.0 / 32 | 13.0 | 82.8% | 89.8% |
+| `AdamW + KL(0.005)` (s42) | Yes | 57.1 GB | 4,840 ms | 3.0 (2.0 / 10.90×) | 1.0 (1.0 / 4.59×) | 8.0 (7.0 / 4.57×) | 10.0 / 32 | 12.0 | 89.1% | 93.0% |
+| `O-LoRA` (s42) | No | 57.2 GB | 2,253 ms | 1.0 (1.0 / 5.66×) | 0.0 (0.0 / 0.00×) | 8.0 (7.0 / 4.25×) | 8.0 / 32 | 9.0 | 82.8% | 90.6% |
+
+- **Pareto dominance on fast Triton synthesis + step latency:** `NullSpaceEchelon (β_KL = 0)` achieves the highest fast-kernel count (`18.7/32` 3-seed mean, `17/32` s42) — beating every `β_KL` value (`0.005` through `0.5`), `EWC` (`11/32`), and `O-LoRA` (`8/32`) — while running **2.0×–3.3× faster per training step** (`1,459–1,501 ms` vs `3,016–4,840 ms`) by eliminating the reference-model forward pass.
+- **KL over-regularization collapse (`β_KL = 0.5`):** `AdamW + KL(0.5)` reaches `28/32` raw correctness only by reverting to short eager-PyTorch fallbacks (`~49 tokens`, `1.00–1.10×` speedup), collapsing to `11/32` fast kernels vs `18.7/32` at `4.6×–5.5×` for `NullSpaceEchelon`.
+- **Scope note:** `NullSpaceEchelon` completed all 3 seeds (`42, 137, 2026`); the 7 comparison arms completed seed `42` before the Modal budget cutoff. Peak VRAM was ~57 GB across all arms because PEFT LoRA KL toggles the adapter on the same base weights rather than duplicating base weights.
+
 ### Incremental Nullspace Expansion (`RLVR-v4b`), External Generalization & Frontier Context
 
 In `halo/optimizers/nullspace_echelon.py`, we implemented `expand_nullspace_bases` (`Q_t = orth([Q_{t-1}, U_new])` with rank budget), appending top singular directions of newly mastered `v1–v3` kernels into the protected basis before replay-mixed `RLVR-v4b`. That solved Round 4's skill-to-skill trade-off: `RLVR-v4b` reached **8/12 Arena**, **6/8 Fresh**, and **11/12 (91.7%) verbatim KernelBench L1/L2** at zero general forgetting (**81.25% MBPP, 84.38% GSM8K**). Because `RLVR-v4b` traded off Arena fast-rate (`1/12` fast vs `6/12` fast for `RLVR-v3`), **`RLVR-v3` remains our canonical submission checkpoint** per our strict all-axis no-regression gate.

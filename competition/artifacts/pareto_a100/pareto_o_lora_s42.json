@@ -1,0 +1,43 @@
+{
+  "seed": 42,
+  "bound_bases": 0,
+  "peak_vram_gb": 57.19,
+  "median_step_ms": 2253.2,
+  "arena": {
+    "total": 12,
+    "correct": 1,
+    "correct_rate": 0.0833,
+    "fast_ge_1_05x": 1,
+    "fast_rate": 0.0833,
+    "mean_speedup_correct": 5.6602,
+    "truncated": 8
+  },
+  "fresh": {
+    "total": 8,
+    "correct": 0,
+    "correct_rate": 0.0,
+    "fast_ge_1_05x": 0,
+    "fast_rate": 0.0,
+    "mean_speedup_correct": 0.0,
+    "truncated": 0
+  },
+  "kb12": {
+    "total": 12,
+    "correct": 8,
+    "correct_rate": 0.6667,
+    "fast_ge_1_05x": 7,
+    "fast_rate": 0.5833,
+    "mean_speedup_correct": 4.2495,
+    "truncated": 0
+  },
+  "mbpp64": {
+    "passed": 53,
+    "total": 64,
+    "pass_at_1": 82.81
+  },
+  "gsm8k128": {
+    "correct": 116,
+    "total": 128,
+    "accuracy": 90.62
+  }
+}
