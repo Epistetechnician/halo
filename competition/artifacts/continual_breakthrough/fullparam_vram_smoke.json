@@ -1,0 +1,37 @@
+{
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "gpu": "NVIDIA H200",
+  "seq_tokens": 512,
+  "steps": 5,
+  "nullspace_echelon_no_ref": {
+    "mode": "nullspace_echelon_no_ref",
+    "model": "thinkingmachines/Inkling-2-Mini",
+    "gpu": "NVIDIA H200",
+    "seq_tokens": 512,
+    "steps": 5,
+    "oom": true,
+    "oom_stage": "train_step",
+    "peak_vram_allocated_gb": 138.317,
+    "peak_vram_reserved_gb": 138.531,
+    "median_step_ms": null,
+    "tokens_per_sec": null
+  },
+  "adamw_kl_with_ref": {
+    "mode": "adamw_kl_with_ref",
+    "model": "thinkingmachines/Inkling-2-Mini",
+    "gpu": "NVIDIA H200",
+    "seq_tokens": 512,
+    "steps": 5,
+    "oom": true,
+    "oom_stage": "train_step",
+    "peak_vram_allocated_gb": 138.679,
+    "peak_vram_reserved_gb": 138.953,
+    "median_step_ms": null,
+    "tokens_per_sec": null
+  },
+  "delta": {
+    "vram_allocated_saved_gb": 0.362,
+    "vram_reserved_saved_gb": 0.422,
+    "step_speedup_x": null
+  }
+}

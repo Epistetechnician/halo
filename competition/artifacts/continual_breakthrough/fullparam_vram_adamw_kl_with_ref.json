@@ -1,0 +1,13 @@
+{
+  "mode": "adamw_kl_with_ref",
+  "model": "Qwen/Qwen3-8B",
+  "gpu": "NVIDIA H200",
+  "seq_tokens": 512,
+  "steps": 12,
+  "oom": false,
+  "oom_stage": null,
+  "peak_vram_allocated_gb": 91.601,
+  "peak_vram_reserved_gb": 91.758,
+  "median_step_ms": 357.8,
+  "tokens_per_sec": 1431.0
+}

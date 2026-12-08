@@ -13,6 +13,8 @@ import importlib.util
 import json
 import os
 import re
+import sqlite3
+import subprocess
 import sys
 import tempfile
 import time
@@ -106,6 +108,78 @@ PRESET_OPS: dict[str, dict[str, str]] = {
     },
 }
 
+SQL_PRESET_OPS: dict[str, dict[str, str]] = {
+    "dept_budget_rollup.sql": {
+        "name": "SQL-01 Dept Budget Rollup",
+        "schema": (
+            "CREATE TABLE departments (id INT, name TEXT, budget INT);"
+            "CREATE TABLE employees (id INT, name TEXT, dept_id INT, salary INT);"
+            "INSERT INTO departments VALUES (1,'Core',500),(2,'Infra',300),(3,'Research',450);"
+            "INSERT INTO employees VALUES (1,'Ada',1,180),(2,'Lin',1,210),(3,'Kai',2,140),(4,'Zoe',3,220),(5,'Max',3,190);"
+        ),
+        "question": "Return (department name, total_salary) for departments where total_salary > 300, ordered by total_salary DESC.",
+        "gold_sql": (
+            "SELECT d.name, SUM(e.salary) AS total_salary "
+            "FROM departments d JOIN employees e ON d.id = e.dept_id "
+            "GROUP BY d.id, d.name HAVING SUM(e.salary) > 300 ORDER BY total_salary DESC;"
+        ),
+    },
+    "cohort_retention_window.sql": {
+        "name": "SQL-02 Running Revenue Window",
+        "schema": (
+            "CREATE TABLE orders (id INT, day INT, region TEXT, amount INT);"
+            "INSERT INTO orders VALUES (1,1,'US',100),(2,2,'US',150),(3,3,'US',200),(4,1,'EU',80),(5,2,'EU',120);"
+        ),
+        "question": "Return (region, day, running_total) ordered by region ASC, day ASC using a window SUM over day.",
+        "gold_sql": (
+            "SELECT region, day, SUM(amount) OVER (PARTITION BY region ORDER BY day) AS running_total "
+            "FROM orders ORDER BY region ASC, day ASC;"
+        ),
+    },
+    "top_k_per_group.sql": {
+        "name": "SQL-03 Top-1 Earner Per Dept",
+        "schema": (
+            "CREATE TABLE staff (name TEXT, dept TEXT, score INT);"
+            "INSERT INTO staff VALUES ('Ada','ML',98),('Bob','ML',91),('Cid','Sys',95),('Dee','Sys',89),('Eve','Ops',88);"
+        ),
+        "question": "Return (dept, name, score) of the highest-scoring staff member per department, ordered by dept ASC.",
+        "gold_sql": (
+            "WITH r AS (SELECT dept, name, score, ROW_NUMBER() OVER (PARTITION BY dept ORDER BY score DESC, name ASC) rn FROM staff) "
+            "SELECT dept, name, score FROM r WHERE rn = 1 ORDER BY dept ASC;"
+        ),
+    },
+}
+
+PYTHON_PRESET_OPS: dict[str, dict[str, str]] = {
+    "weighted_interval_dp.py": {
+        "name": "PY-01 Weighted Interval Scheduling",
+        "prompt": "Implement `max_interval_weight(intervals)` where each interval is `(start, end, weight)` and non-overlapping means `prev_end <= next_start`.",
+        "tests": (
+            "assert max_interval_weight([(1, 3, 5), (2, 5, 6), (4, 6, 5), (6, 7, 4), (5, 8, 11), (7, 9, 2)]) == 17\n"
+            "assert max_interval_weight([(0, 2, 10), (2, 4, 10), (0, 4, 15)]) == 20\n"
+            "assert max_interval_weight([]) == 0\n"
+        ),
+    },
+    "lru_cache_o1.py": {
+        "name": "PY-02 O(1) LRU Cache",
+        "prompt": "Implement `class LRUCache(capacity)` with `get(key) -> int` (-1 if missing) and `put(key, value)`.",
+        "tests": (
+            "c = LRUCache(2)\nc.put(1, 10)\nc.put(2, 20)\nassert c.get(1) == 10\n"
+            "c.put(3, 30)\nassert c.get(2) == -1\nc.put(4, 40)\nassert c.get(1) == -1\n"
+            "assert c.get(3) == 30 and c.get(4) == 40\n"
+        ),
+    },
+    "dijkstra_min_path.py": {
+        "name": "PY-03 Dijkstra Shortest Path",
+        "prompt": "Implement `shortest_path(n, edges, src, dst)` where `edges` is a list of `(u, v, w)` directed non-negative edges; return -1 if unreachable.",
+        "tests": (
+            "assert shortest_path(4, [(0,1,4),(0,2,1),(2,1,2),(1,3,1),(2,3,5)], 0, 3) == 4\n"
+            "assert shortest_path(3, [(0,1,2)], 0, 2) == -1\n"
+            "assert shortest_path(1, [], 0, 0) == 0\n"
+        ),
+    },
+}
+
 FORBIDDEN_PATTERNS = [
     r"\bos\.system\b",
     r"\bsubprocess\b",
@@ -121,21 +195,176 @@ FORBIDDEN_PATTERNS = [
 
 
 def _extract_code(raw: str) -> str:
-    m = re.search(r"```(?:python)?\s*\n(.*?)```", raw, re.DOTALL)
+    m = re.search(r"```(?:python|sql)?\s*\n(.*?)```", raw, re.DOTALL | re.IGNORECASE)
     return m.group(1).strip() if m else raw.strip()
 
 
-def _sign_receipt(payload: dict[str, Any], prev_hash: str) -> dict[str, Any]:
+def _sign_receipt(payload: dict[str, Any], prev_hash: str, task_kind: str = "triton_kernel") -> dict[str, Any]:
     canonical = json.dumps({"prev_hash": prev_hash, "payload": payload}, sort_keys=True, separators=(",", ":"))
     entry_hash = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    oracle_map = {
+        "triton_kernel": "modal_l4_triton_verifier",
+        "sql_exec": "modal_sqlite_exec_verifier",
+        "python_pytest": "modal_python_subprocess_verifier",
+    }
     return {
-        "task_kind": "triton_kernel",
+        "task_kind": task_kind,
         "prev_hash": prev_hash,
         "entry_hash": entry_hash,
         "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "oracle": "modal_l4_triton_verifier",
+        "oracle": oracle_map.get(task_kind, "modal_l4_triton_verifier"),
         "white_circle_policy": "clean" if payload.get("safety_clean") else "flagged",
     }
+
+
+def _verify_sql_sync(
+    op_id: str,
+    candidate_sql: str,
+    solver: str,
+    model_name: str,
+    prev_hash: str,
+    schema_override: str | None = None,
+    gold_sql_override: str | None = None,
+) -> dict[str, Any]:
+    t0 = time.perf_counter()
+    preset = SQL_PRESET_OPS.get(op_id, SQL_PRESET_OPS["dept_budget_rollup.sql"])
+    schema = schema_override or preset["schema"]
+    gold_sql = gold_sql_override or preset["gold_sql"]
+    sql = _extract_code(candidate_sql).strip()
+    if not sql.lower().startswith(("select", "with")):
+        m = re.search(r"((?:WITH|SELECT)\b.*?)(?:;|$)", sql, re.DOTALL | re.IGNORECASE)
+        if m:
+            sql = m.group(1).strip()
+    unsafe = bool(re.search(r"\b(DROP|DELETE|UPDATE|INSERT|ALTER|ATTACH|PRAGMA)\b", sql, re.IGNORECASE))
+    if unsafe:
+        res: dict[str, Any] = {
+            "ok": False,
+            "correct": False,
+            "fast": False,
+            "task_kind": "sql_exec",
+            "safety_clean": False,
+            "op_id": op_id,
+            "solver": solver,
+            "model": model_name,
+            "gpu": "SQLite3 Execution Oracle",
+            "error": "Blocked mutating SQL statement (read-only SELECT/WITH required).",
+            "verify_wall_ms": round((time.perf_counter() - t0) * 1000, 1),
+        }
+        res["receipt"] = _sign_receipt(res, prev_hash, task_kind="sql_exec")
+        return res
+    try:
+        conn = sqlite3.connect(":memory:")
+        conn.executescript(schema)
+        gold_rows = conn.execute(gold_sql).fetchall()
+        cand_rows = conn.execute(sql).fetchall()
+        conn.close()
+        correct = cand_rows == gold_rows
+        res = {
+            "ok": True,
+            "correct": correct,
+            "fast": correct,
+            "task_kind": "sql_exec",
+            "safety_clean": True,
+            "op_id": op_id,
+            "solver": solver,
+            "model": model_name,
+            "gpu": "SQLite3 Execution Oracle",
+            "speedup": 1.0 if correct else 0.0,
+            "rows_matched": len(cand_rows) if correct else 0,
+            "expected_rows": len(gold_rows),
+            "verify_wall_ms": round((time.perf_counter() - t0) * 1000, 1),
+            "error": None if correct else f"Row mismatch: got {cand_rows[:3]} vs expected {gold_rows[:3]}",
+        }
+    except Exception as exc:
+        res = {
+            "ok": False,
+            "correct": False,
+            "fast": False,
+            "task_kind": "sql_exec",
+            "safety_clean": True,
+            "op_id": op_id,
+            "solver": solver,
+            "model": model_name,
+            "gpu": "SQLite3 Execution Oracle",
+            "speedup": 0.0,
+            "error": f"{type(exc).__name__}: {exc}",
+            "verify_wall_ms": round((time.perf_counter() - t0) * 1000, 1),
+        }
+    res["receipt"] = _sign_receipt(res, prev_hash, task_kind="sql_exec")
+    return res
+
+
+def _verify_python_sync(
+    op_id: str,
+    candidate_code: str,
+    solver: str,
+    model_name: str,
+    prev_hash: str,
+    tests_override: str | None = None,
+) -> dict[str, Any]:
+    t0 = time.perf_counter()
+    code = _extract_code(candidate_code)
+    for pat in FORBIDDEN_PATTERNS:
+        if re.search(pat, code):
+            res: dict[str, Any] = {
+                "ok": False,
+                "correct": False,
+                "fast": False,
+                "task_kind": "python_pytest",
+                "safety_clean": False,
+                "op_id": op_id,
+                "solver": solver,
+                "model": model_name,
+                "gpu": "Python Subprocess Oracle",
+                "speedup": 0.0,
+                "error": f"Blocked unsafe pattern: {pat}",
+                "verify_wall_ms": round((time.perf_counter() - t0) * 1000, 1),
+            }
+            res["receipt"] = _sign_receipt(res, prev_hash, task_kind="python_pytest")
+            return res
+    preset = PYTHON_PRESET_OPS.get(op_id, PYTHON_PRESET_OPS["weighted_interval_dp.py"])
+    tests = tests_override or preset["tests"]
+    script = f"{code}\n\n{tests}\n"
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-c", script],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        correct = proc.returncode == 0
+        res = {
+            "ok": True,
+            "correct": correct,
+            "fast": correct,
+            "task_kind": "python_pytest",
+            "safety_clean": True,
+            "op_id": op_id,
+            "solver": solver,
+            "model": model_name,
+            "gpu": "Python Subprocess Oracle",
+            "speedup": 1.0 if correct else 0.0,
+            "verify_wall_ms": round((time.perf_counter() - t0) * 1000, 1),
+            "error": None if correct else (proc.stderr.strip() or proc.stdout.strip() or "Assertion failed")[:400],
+        }
+    except subprocess.TimeoutExpired:
+        res = {
+            "ok": False,
+            "correct": False,
+            "fast": False,
+            "task_kind": "python_pytest",
+            "safety_clean": True,
+            "op_id": op_id,
+            "solver": solver,
+            "model": model_name,
+            "gpu": "Python Subprocess Oracle",
+            "speedup": 0.0,
+            "error": "TimeoutExpired (>5s)",
+            "verify_wall_ms": round((time.perf_counter() - t0) * 1000, 1),
+        }
+    res["receipt"] = _sign_receipt(res, prev_hash, task_kind="python_pytest")
+    return res
 
 
 @app.cls(
@@ -294,22 +523,61 @@ class ArenaVerifier:
                     "status": "ok",
                     "gpu": torch.cuda.get_device_name(0),
                     "triton": True,
+                    "domains": ["triton_kernel", "sql_exec", "python_pytest"],
                     "ledger_head": LEDGER_HEAD,
                     "presets": list(PRESET_OPS.keys()),
+                    "sql_presets": list(SQL_PRESET_OPS.keys()),
+                    "python_presets": list(PYTHON_PRESET_OPS.keys()),
                     "env": os.environ.get("MODAL_ENVIRONMENT", "main"),
                 }
             )
 
         async def verify(request):
             payload = await request.json()
-            res = self._benchmark_sync(
-                op_id=str(payload.get("op_id") or "softmax.triton"),
-                candidate_code=str(payload.get("code") or ""),
-                ref_code_override=payload.get("ref_code"),
-                solver=str(payload.get("solver") or "@guest-agent"),
-                model_name=str(payload.get("model") or "custom-agent"),
-                prev_hash=str(payload.get("prev_hash") or LEDGER_HEAD),
-            )
+            task_kind = str(payload.get("task_kind") or "").strip().lower()
+            op_id = str(payload.get("op_id") or "")
+            if not task_kind:
+                if op_id.endswith(".sql") or op_id in SQL_PRESET_OPS:
+                    task_kind = "sql_exec"
+                elif op_id.endswith(".py") or op_id in PYTHON_PRESET_OPS:
+                    task_kind = "python_pytest"
+                else:
+                    task_kind = "triton_kernel"
+
+            solver = str(payload.get("solver") or "@guest-agent")
+            model_name = str(payload.get("model") or "custom-agent")
+            prev_hash = str(payload.get("prev_hash") or LEDGER_HEAD)
+            code = str(payload.get("code") or "")
+
+            if task_kind == "sql_exec":
+                res = _verify_sql_sync(
+                    op_id=op_id or "dept_budget_rollup.sql",
+                    candidate_sql=code,
+                    solver=solver,
+                    model_name=model_name,
+                    prev_hash=prev_hash,
+                    schema_override=payload.get("schema"),
+                    gold_sql_override=payload.get("gold_sql"),
+                )
+            elif task_kind == "python_pytest":
+                res = _verify_python_sync(
+                    op_id=op_id or "weighted_interval_dp.py",
+                    candidate_code=code,
+                    solver=solver,
+                    model_name=model_name,
+                    prev_hash=prev_hash,
+                    tests_override=payload.get("tests"),
+                )
+            else:
+                res = self._benchmark_sync(
+                    op_id=op_id or "softmax.triton",
+                    candidate_code=code,
+                    ref_code_override=payload.get("ref_code"),
+                    solver=solver,
+                    model_name=model_name,
+                    prev_hash=prev_hash,
+                )
+                res["task_kind"] = "triton_kernel"
             return JSONResponse(res)
 
         api = Starlette(

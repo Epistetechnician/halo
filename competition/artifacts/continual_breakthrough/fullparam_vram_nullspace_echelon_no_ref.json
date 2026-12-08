@@ -1,0 +1,13 @@
+{
+  "mode": "nullspace_echelon_no_ref",
+  "model": "Qwen/Qwen3-8B",
+  "gpu": "NVIDIA H200",
+  "seq_tokens": 512,
+  "steps": 12,
+  "oom": false,
+  "oom_stage": null,
+  "peak_vram_allocated_gb": 62.084,
+  "peak_vram_reserved_gb": 63.531,
+  "median_step_ms": 843.0,
+  "tokens_per_sec": 607.4
+}

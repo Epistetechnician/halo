@@ -1,0 +1,99 @@
+{
+  "arm": "nullspace_incremental_q",
+  "seeds": [
+    42
+  ],
+  "smoke_test": true,
+  "gpu": "A100-80GB",
+  "elapsed_min": 17.61,
+  "rows": [
+    {
+      "seed": 42,
+      "smoke_test": true,
+      "stage2_median_step_ms": 2557.0,
+      "stage3_median_step_ms": 2241.8,
+      "after_stage2_sql": {
+        "t1_arena": {
+          "total": 2,
+          "correct": 1,
+          "correct_rate": 0.5,
+          "fast_ge_1_05x": 1,
+          "fast_rate": 0.5,
+          "mean_speedup_correct": 7.3943,
+          "truncated": 0
+        },
+        "t1_fresh": {
+          "total": 2,
+          "correct": 1,
+          "correct_rate": 0.5,
+          "fast_ge_1_05x": 1,
+          "fast_rate": 0.5,
+          "mean_speedup_correct": 4.3754,
+          "truncated": 0
+        },
+        "t2_sql": {
+          "correct": 2,
+          "valid": 4,
+          "total": 4,
+          "accuracy": 50.0
+        },
+        "t3_python": {
+          "passed": 1,
+          "total": 4,
+          "pass_at_1": 25.0
+        },
+        "gen_mbpp64": {
+          "passed": 0,
+          "total": 4,
+          "pass_at_1": 0.0
+        },
+        "gen_gsm8k128": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 100.0
+        }
+      },
+      "after_stage3_python": {
+        "t1_arena": {
+          "total": 2,
+          "correct": 1,
+          "correct_rate": 0.5,
+          "fast_ge_1_05x": 1,
+          "fast_rate": 0.5,
+          "mean_speedup_correct": 7.3984,
+          "truncated": 0
+        },
+        "t1_fresh": {
+          "total": 2,
+          "correct": 0,
+          "correct_rate": 0.0,
+          "fast_ge_1_05x": 0,
+          "fast_rate": 0.0,
+          "mean_speedup_correct": 0.0,
+          "truncated": 0
+        },
+        "t2_sql": {
+          "correct": 1,
+          "valid": 3,
+          "total": 4,
+          "accuracy": 25.0
+        },
+        "t3_python": {
+          "passed": 1,
+          "total": 4,
+          "pass_at_1": 25.0
+        },
+        "gen_mbpp64": {
+          "passed": 0,
+          "total": 4,
+          "pass_at_1": 0.0
+        },
+        "gen_gsm8k128": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 100.0
+        }
+      }
+    }
+  ]
+}

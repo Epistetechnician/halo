@@ -1,0 +1,188 @@
+{
+  "arm": "nullspace_incremental_q",
+  "seeds": [
+    42,
+    137
+  ],
+  "smoke_test": false,
+  "gpu": "A100-80GB",
+  "elapsed_min": 105.83,
+  "rows": [
+    {
+      "seed": 42,
+      "smoke_test": false,
+      "stage2_median_step_ms": 1931.3,
+      "stage3_median_step_ms": 1824.6,
+      "after_stage2_sql": {
+        "t1_arena": {
+          "total": 12,
+          "correct": 7,
+          "correct_rate": 0.5833,
+          "fast_ge_1_05x": 6,
+          "fast_rate": 0.5,
+          "mean_speedup_correct": 3.6138,
+          "truncated": 0
+        },
+        "t1_fresh": {
+          "total": 8,
+          "correct": 6,
+          "correct_rate": 0.75,
+          "fast_ge_1_05x": 6,
+          "fast_rate": 0.75,
+          "mean_speedup_correct": 3.993,
+          "truncated": 0
+        },
+        "t2_sql": {
+          "correct": 25,
+          "valid": 40,
+          "total": 40,
+          "accuracy": 62.5
+        },
+        "t3_python": {
+          "passed": 20,
+          "total": 40,
+          "pass_at_1": 50.0
+        },
+        "gen_mbpp64": {
+          "passed": 36,
+          "total": 64,
+          "pass_at_1": 56.25
+        },
+        "gen_gsm8k128": {
+          "correct": 114,
+          "total": 128,
+          "accuracy": 89.06
+        }
+      },
+      "after_stage3_python": {
+        "t1_arena": {
+          "total": 12,
+          "correct": 6,
+          "correct_rate": 0.5,
+          "fast_ge_1_05x": 5,
+          "fast_rate": 0.4167,
+          "mean_speedup_correct": 4.531,
+          "truncated": 0
+        },
+        "t1_fresh": {
+          "total": 8,
+          "correct": 5,
+          "correct_rate": 0.625,
+          "fast_ge_1_05x": 5,
+          "fast_rate": 0.625,
+          "mean_speedup_correct": 4.2096,
+          "truncated": 0
+        },
+        "t2_sql": {
+          "correct": 21,
+          "valid": 37,
+          "total": 40,
+          "accuracy": 52.5
+        },
+        "t3_python": {
+          "passed": 34,
+          "total": 40,
+          "pass_at_1": 85.0
+        },
+        "gen_mbpp64": {
+          "passed": 49,
+          "total": 64,
+          "pass_at_1": 76.56
+        },
+        "gen_gsm8k128": {
+          "correct": 113,
+          "total": 128,
+          "accuracy": 88.28
+        }
+      }
+    },
+    {
+      "seed": 137,
+      "smoke_test": false,
+      "stage2_median_step_ms": 1893.4,
+      "stage3_median_step_ms": 1807.5,
+      "after_stage2_sql": {
+        "t1_arena": {
+          "total": 12,
+          "correct": 6,
+          "correct_rate": 0.5,
+          "fast_ge_1_05x": 5,
+          "fast_rate": 0.4167,
+          "mean_speedup_correct": 3.5447,
+          "truncated": 0
+        },
+        "t1_fresh": {
+          "total": 8,
+          "correct": 4,
+          "correct_rate": 0.5,
+          "fast_ge_1_05x": 4,
+          "fast_rate": 0.5,
+          "mean_speedup_correct": 4.5499,
+          "truncated": 0
+        },
+        "t2_sql": {
+          "correct": 25,
+          "valid": 38,
+          "total": 40,
+          "accuracy": 62.5
+        },
+        "t3_python": {
+          "passed": 23,
+          "total": 40,
+          "pass_at_1": 57.5
+        },
+        "gen_mbpp64": {
+          "passed": 34,
+          "total": 64,
+          "pass_at_1": 53.12
+        },
+        "gen_gsm8k128": {
+          "correct": 114,
+          "total": 128,
+          "accuracy": 89.06
+        }
+      },
+      "after_stage3_python": {
+        "t1_arena": {
+          "total": 12,
+          "correct": 7,
+          "correct_rate": 0.5833,
+          "fast_ge_1_05x": 6,
+          "fast_rate": 0.5,
+          "mean_speedup_correct": 4.3321,
+          "truncated": 0
+        },
+        "t1_fresh": {
+          "total": 8,
+          "correct": 4,
+          "correct_rate": 0.5,
+          "fast_ge_1_05x": 4,
+          "fast_rate": 0.5,
+          "mean_speedup_correct": 4.9125,
+          "truncated": 0
+        },
+        "t2_sql": {
+          "correct": 23,
+          "valid": 38,
+          "total": 40,
+          "accuracy": 57.5
+        },
+        "t3_python": {
+          "passed": 30,
+          "total": 40,
+          "pass_at_1": 75.0
+        },
+        "gen_mbpp64": {
+          "passed": 48,
+          "total": 64,
+          "pass_at_1": 75.0
+        },
+        "gen_gsm8k128": {
+          "correct": 114,
+          "total": 128,
+          "accuracy": 89.06
+        }
+      }
+    }
+  ]
+}

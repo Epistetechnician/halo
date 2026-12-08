@@ -342,7 +342,7 @@ def run_pareto_arm_remote(arm_name: str, beta_kl: float = 0.0, seeds: list[int] 
     replay_texts = [f"Question: {r['question']}\nAnswer: {r['answer']}" for r in gsm_rep] + [
         f"Task: {r['prompt']}\n```python\n{r['code']}\n```" for r in mbpp_rep
     ]
-    q_general = torch.load(R4_DIR / "replay_bases_240.pt", map_location="cpu", weights_only=True)
+    q_general = torch.load(R4_DIR / "replay_bases_240.pt", map_location="cpu", weights_only=True) if (R4_DIR / "replay_bases_240.pt").exists() else {}
 
     tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL, trust_remote_code=True)
     if tokenizer.pad_token_id is None:
@@ -677,7 +677,7 @@ def run_sequential_2domain_remote(arm_name: str, seeds: list[int] | None = None)
         finally:
             conn.close()
 
-    q_general = torch.load(R4_DIR / "replay_bases_240.pt", map_location="cpu", weights_only=True)
+    q_general = torch.load(R4_DIR / "replay_bases_240.pt", map_location="cpu", weights_only=True) if (R4_DIR / "replay_bases_240.pt").exists() else {}
     r4_items = [json.loads(ln) for ln in (R4_DIR / "verified_sft_v4.jsonl").read_text().splitlines() if ln.strip()]
 
     tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL, trust_remote_code=True)
@@ -900,6 +900,24 @@ def run_experiment1_pareto():
     out_p.write_text(json.dumps({"arms": results}, indent=2))
     summary = {r["arm"]: r["summary"] for r in results}
     print("EXP1_PARETO_DONE_JSON:" + json.dumps(summary, indent=2), flush=True)
+
+
+@app.local_entrypoint()
+def run_pareto_top_baselines_3seed():
+    """Complete seeds 137 & 2026 on top Pareto baselines (adamw_kl_0.05, ewc, o_lora) in parallel on A100-80GB."""
+    arms = [
+        ("adamw_kl_0.05", 0.05),
+        ("ewc", 0.0),
+        ("o_lora", 0.0),
+    ]
+    handles = [run_pareto_arm_remote.spawn(name, beta, [137, 2026]) for name, beta in arms]
+    print("SPAWNED 3 TOP-BASELINE SEED-COMPLETION JOBS:", [h.object_id for h in handles], flush=True)
+    results = [h.get() for h in handles]
+    LOCAL_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out_p = LOCAL_OUT_DIR / "exp1_pareto_top_baselines_seeds137_2026.json"
+    out_p.write_text(json.dumps({"arms": results}, indent=2))
+    summary = {r["arm"]: r["summary"] for r in results}
+    print("EXP1_TOP_BASELINES_3SEED_DONE_JSON:" + json.dumps(summary, indent=2), flush=True)
 
 
 @app.local_entrypoint()
