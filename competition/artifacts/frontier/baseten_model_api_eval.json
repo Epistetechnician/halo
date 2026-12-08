@@ -1,0 +1,246 @@
+{
+  "platform": "Baseten Serverless Model APIs",
+  "endpoint": "https://inference.baseten.co/v1/chat/completions",
+  "models": {
+    "openai/gpt-oss-120b": {
+      "total_ops": 12,
+      "succeeded_requests": 8,
+      "has_kernel_fn": 7,
+      "has_triton": 1,
+      "total_prompt_tokens": 1563,
+      "total_completion_tokens": 8194,
+      "median_latency_ms": 30291.6,
+      "median_tok_per_sec": 33.0,
+      "ops": [
+        {
+          "id": "kb_l1_23_softmax",
+          "elapsed_ms": 27286.7,
+          "prompt_tokens": 180,
+          "completion_tokens": 1044,
+          "tok_per_sec": 38.3,
+          "has_triton": false,
+          "has_kernel_fn": true,
+          "code_sha256": "fb0d2371df3293054ae6f86f1f9303322f7153c774177efa0e8d2a10a2b0c8a6"
+        },
+        {
+          "id": "kb_l1_24_log_softmax",
+          "elapsed_ms": 27042.9,
+          "prompt_tokens": 182,
+          "completion_tokens": 437,
+          "tok_per_sec": 16.2,
+          "has_triton": false,
+          "has_kernel_fn": true,
+          "code_sha256": "432058e0c38e300489d7689f02740309750146ecfbb96f2b92e8f0c852944075"
+        },
+        {
+          "id": "kb_l1_25_swish",
+          "elapsed_ms": 27060.2,
+          "prompt_tokens": 186,
+          "completion_tokens": 515,
+          "tok_per_sec": 19.0,
+          "has_triton": false,
+          "has_kernel_fn": true,
+          "code_sha256": "9b321bbe8e481241938f039ec10a2930e8f2dc528322f4d803ecc99b0f385273"
+        },
+        {
+          "id": "kb_l1_29_softplus",
+          "elapsed_ms": 27286.7,
+          "prompt_tokens": 183,
+          "completion_tokens": 757,
+          "tok_per_sec": 27.7,
+          "has_triton": false,
+          "has_kernel_fn": true,
+          "code_sha256": "1b52fecd638e7f79104bd7c63ae22b765588b1052ad24a001032306f6797c5b8"
+        },
+        {
+          "id": "kb_l1_30_softsign",
+          "elapsed_ms": 12175.4
+        },
+        {
+          "id": "kb_l1_31_elu",
+          "elapsed_ms": 12160.9
+        },
+        {
+          "id": "kb_l1_38_l1_norm",
+          "elapsed_ms": 12053.2
+        },
+        {
+          "id": "kb_l1_40_layernorm",
+          "elapsed_ms": 12052.0
+        },
+        {
+          "id": "kb_l1_47_sum_reduction",
+          "elapsed_ms": 34127.1,
+          "prompt_tokens": 184,
+          "completion_tokens": 1536,
+          "tok_per_sec": 45.0,
+          "has_triton": false,
+          "has_kernel_fn": false,
+          "code_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "id": "kb_l1_88_mingpt_new_gelu",
+          "elapsed_ms": 34092.1,
+          "prompt_tokens": 225,
+          "completion_tokens": 1534,
+          "tok_per_sec": 45.0,
+          "has_triton": true,
+          "has_kernel_fn": true,
+          "code_sha256": "3b3cf5c46056005dfec94b12ea2d3696114d83b9c1d4b1d5ac5480e0bed36b91"
+        },
+        {
+          "id": "kb_l1_100_hinge_loss",
+          "elapsed_ms": 33972.1,
+          "prompt_tokens": 205,
+          "completion_tokens": 1536,
+          "tok_per_sec": 45.2,
+          "has_triton": false,
+          "has_kernel_fn": true,
+          "code_sha256": "1f8e234894270ef2e6c241f8ac3d783cbcccdbde26fee9c0f73f0689feeefe86"
+        },
+        {
+          "id": "kb_l2_09_matmul_sub_mul_relu",
+          "elapsed_ms": 33296.4,
+          "prompt_tokens": 218,
+          "completion_tokens": 835,
+          "tok_per_sec": 25.1,
+          "has_triton": false,
+          "has_kernel_fn": true,
+          "code_sha256": "17c6bd6d558b281e523780085983b1fcd031b44a7e1f7b63a40a0cde2791d71a"
+        }
+      ]
+    },
+    "deepseek-ai/DeepSeek-V4.1-Flash": {
+      "total_ops": 12,
+      "succeeded_requests": 12,
+      "has_kernel_fn": 8,
+      "has_triton": 12,
+      "total_prompt_tokens": 1863,
+      "total_completion_tokens": 18208,
+      "median_latency_ms": 6966.5,
+      "median_tok_per_sec": 218.8,
+      "ops": [
+        {
+          "id": "kb_l1_23_softmax",
+          "elapsed_ms": 10163.3,
+          "prompt_tokens": 139,
+          "completion_tokens": 1536,
+          "tok_per_sec": 151.1,
+          "has_triton": true,
+          "has_kernel_fn": false,
+          "code_sha256": "11c26077acb5c961063f6926131604868c0ac550b56880448f73b475e5a037f7"
+        },
+        {
+          "id": "kb_l1_24_log_softmax",
+          "elapsed_ms": 10392.8,
+          "prompt_tokens": 140,
+          "completion_tokens": 1536,
+          "tok_per_sec": 147.8,
+          "has_triton": true,
+          "has_kernel_fn": false,
+          "code_sha256": "6d0fecf885ee5bf986d3d066b35b63e5daf460acda58cae23cf30f9c675c6fd5"
+        },
+        {
+          "id": "kb_l1_25_swish",
+          "elapsed_ms": 10061.3,
+          "prompt_tokens": 145,
+          "completion_tokens": 1536,
+          "tok_per_sec": 152.7,
+          "has_triton": true,
+          "has_kernel_fn": true,
+          "code_sha256": "35bde88122cc5997e569a1e2af382e2af8f57e4ff54b1029ffb3082a55741534"
+        },
+        {
+          "id": "kb_l1_29_softplus",
+          "elapsed_ms": 11683.1,
+          "prompt_tokens": 142,
+          "completion_tokens": 1536,
+          "tok_per_sec": 131.5,
+          "has_triton": true,
+          "has_kernel_fn": true,
+          "code_sha256": "6bfae35482aae1b0048209b4da54b7414b783941784ec849678e616b4b20d190"
+        },
+        {
+          "id": "kb_l1_30_softsign",
+          "elapsed_ms": 6170.0,
+          "prompt_tokens": 149,
+          "completion_tokens": 1455,
+          "tok_per_sec": 235.8,
+          "has_triton": true,
+          "has_kernel_fn": true,
+          "code_sha256": "1bfcb3893fa6f3df4e71b8024526f3b363710bde56bd0757291fc7444e881246"
+        },
+        {
+          "id": "kb_l1_31_elu",
+          "elapsed_ms": 5864.4,
+          "prompt_tokens": 147,
+          "completion_tokens": 1418,
+          "tok_per_sec": 241.8,
+          "has_triton": true,
+          "has_kernel_fn": true,
+          "code_sha256": "256cf71b60a35b09d80046da18ea47b752e8f9487a24ff018d4ea9fe7d7d409d"
+        },
+        {
+          "id": "kb_l1_38_l1_norm",
+          "elapsed_ms": 7094.5,
+          "prompt_tokens": 163,
+          "completion_tokens": 1511,
+          "tok_per_sec": 213.0,
+          "has_triton": true,
+          "has_kernel_fn": true,
+          "code_sha256": "b3d5a29c2effa6425181dfec4472e63f2c6a8f1d333b59e9b424d5d43c42a91c"
+        },
+        {
+          "id": "kb_l1_40_layernorm",
+          "elapsed_ms": 6838.5,
+          "prompt_tokens": 169,
+          "completion_tokens": 1536,
+          "tok_per_sec": 224.6,
+          "has_triton": true,
+          "has_kernel_fn": true,
+          "code_sha256": "ef2d22478f9b035c21814700f926004d5bee683cf58a3236a809475939cc1f2b"
+        },
+        {
+          "id": "kb_l1_47_sum_reduction",
+          "elapsed_ms": 7282.6,
+          "prompt_tokens": 141,
+          "completion_tokens": 1536,
+          "tok_per_sec": 210.9,
+          "has_triton": true,
+          "has_kernel_fn": false,
+          "code_sha256": "5af43164b135e774586121906f85c2f02e3234ac44cc544c4a3a78cc9ff20850"
+        },
+        {
+          "id": "kb_l1_88_mingpt_new_gelu",
+          "elapsed_ms": 6727.0,
+          "prompt_tokens": 184,
+          "completion_tokens": 1536,
+          "tok_per_sec": 228.3,
+          "has_triton": true,
+          "has_kernel_fn": true,
+          "code_sha256": "6844a2abba6d08656039d48861c06e17444acf5f1ecb5cfe6b24e0feba8e0661"
+        },
+        {
+          "id": "kb_l1_100_hinge_loss",
+          "elapsed_ms": 6152.6,
+          "prompt_tokens": 166,
+          "completion_tokens": 1536,
+          "tok_per_sec": 249.7,
+          "has_triton": true,
+          "has_kernel_fn": true,
+          "code_sha256": "230b1c816af74aaad8b4401e9cbb109616cae8f8c4474a6797e9ceaf4e24320a"
+        },
+        {
+          "id": "kb_l2_09_matmul_sub_mul_relu",
+          "elapsed_ms": 6194.5,
+          "prompt_tokens": 178,
+          "completion_tokens": 1536,
+          "tok_per_sec": 248.0,
+          "has_triton": true,
+          "has_kernel_fn": false,
+          "code_sha256": "995da51549957df88a7c06e640f9a78aa348460b081cc048250f57d4db6aa49b"
+        }
+      ]
+    }
+  }
+}

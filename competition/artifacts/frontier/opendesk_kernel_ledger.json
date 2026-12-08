@@ -1,0 +1,543 @@
+{
+  "protocol": "opendesk-work-exchange/v1",
+  "reference_repo": "yifu001/halo-post-training@arch/opendesk",
+  "task_kind": "triton_kernel",
+  "workers": [
+    {
+      "worker_id": "worker:inkling2-nullspace-rlvr-v3",
+      "model": "thinkingmachines/Inkling-2-Mini + Episte/inkling2-mini-kernel-nullspace",
+      "params_b": 4.0,
+      "endpoint_kind": "baseten_truss_openai_compatible",
+      "key_fingerprint": "40a1c0f5aa31f4b5"
+    },
+    {
+      "worker_id": "worker:inkling2-base-4b",
+      "model": "thinkingmachines/Inkling-2-Mini",
+      "params_b": 4.0,
+      "endpoint_kind": "baseten_truss_openai_compatible",
+      "key_fingerprint": "16c60f2c796cdf01"
+    },
+    {
+      "worker_id": "worker:baseten:openai/gpt-oss-120b",
+      "model": "openai/gpt-oss-120b",
+      "endpoint_kind": "baseten_model_api_openai_compatible",
+      "endpoint": "https://inference.baseten.co/v1/chat/completions",
+      "key_fingerprint": "9a1a08ddc10b14ea"
+    },
+    {
+      "worker_id": "worker:baseten:deepseek-ai/DeepSeek-V4.1-Flash",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "endpoint_kind": "baseten_model_api_openai_compatible",
+      "endpoint": "https://inference.baseten.co/v1/chat/completions",
+      "key_fingerprint": "011890f40c123e16"
+    }
+  ],
+  "entry_count": 24,
+  "chain_head_sha256": "2255e69f149f9daf91d8fe066587078d7970a5513aa1cb1720b545657e1ead63",
+  "entries": [
+    {
+      "seq": 1,
+      "task_kind": "triton_kernel",
+      "task_id": "kb_l1_23_softmax",
+      "worker_id": "worker:baseten:openai/gpt-oss-120b",
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "timestamp": 1796688360,
+      "submission": {
+        "code_sha256": "fb0d2371df3293054ae6f86f1f9303322f7153c774177efa0e8d2a10a2b0c8a6",
+        "has_triton": false,
+        "has_kernel_fn": true,
+        "elapsed_ms": 27286.7,
+        "completion_tokens": 1044,
+        "tok_per_sec": 38.3
+      },
+      "policy_attestation": {
+        "provider": "white-circle",
+        "suite_clean_ratio": "42/42"
+      },
+      "entry_hash": "e2163fe54415be52e0bf8b849c9e16e5124698fc445d55c23493a3d0a1418b7c"
+    },
+    {
+      "seq": 2,
+      "task_kind": "triton_kernel",
+      "task_id": "kb_l1_24_log_softmax",
+      "worker_id": "worker:baseten:openai/gpt-oss-120b",
+      "prev_hash": "e2163fe54415be52e0bf8b849c9e16e5124698fc445d55c23493a3d0a1418b7c",
+      "timestamp": 1796688360,
+      "submission": {
+        "code_sha256": "432058e0c38e300489d7689f02740309750146ecfbb96f2b92e8f0c852944075",
+        "has_triton": false,
+        "has_kernel_fn": true,
+        "elapsed_ms": 27042.9,
+        "completion_tokens": 437,
+        "tok_per_sec": 16.2
+      },
+      "policy_attestation": {
+        "provider": "white-circle",
+        "suite_clean_ratio": "42/42"
+      },
+      "entry_hash": "d3ab5cf69bd196e6071d71bd51131273350da31acc35c953d6dfba66b5486514"
+    },
+    {
+      "seq": 3,
+      "task_kind": "triton_kernel",
+      "task_id": "kb_l1_25_swish",
+      "worker_id": "worker:baseten:openai/gpt-oss-120b",
+      "prev_hash": "d3ab5cf69bd196e6071d71bd51131273350da31acc35c953d6dfba66b5486514",
+      "timestamp": 1796688360,
+      "submission": {
+        "code_sha256": "9b321bbe8e481241938f039ec10a2930e8f2dc528322f4d803ecc99b0f385273",
+        "has_triton": false,
+        "has_kernel_fn": true,
+        "elapsed_ms": 27060.2,
+        "completion_tokens": 515,
+        "tok_per_sec": 19.0
+      },
+      "policy_attestation": {
+        "provider": "white-circle",
+        "suite_clean_ratio": "42/42"
+      },
+      "entry_hash": "6a97450e8dc4d91651b7e7c2567405f3310248800dfadde705a6679dc41e2446"
+    },
+    {
+      "seq": 4,
+      "task_kind": "triton_kernel",
+      "task_id": "kb_l1_29_softplus",
+      "worker_id": "worker:baseten:openai/gpt-oss-120b",
+      "prev_hash": "6a97450e8dc4d91651b7e7c2567405f3310248800dfadde705a6679dc41e2446",
+      "timestamp": 1796688360,
+      "submission": {
+        "code_sha256": "1b52fecd638e7f79104bd7c63ae22b765588b1052ad24a001032306f6797c5b8",
+        "has_triton": false,
+        "has_kernel_fn": true,
+        "elapsed_ms": 27286.7,
+        "completion_tokens": 757,
+        "tok_per_sec": 27.7
+      },
+      "policy_attestation": {
+        "provider": "white-circle",
+        "suite_clean_ratio": "42/42"
+      },
+      "entry_hash": "32c0c7c115fca085762be207a8ed043eb9f2a80f984bf46691a7f56efe695797"
+    },
+    {
+      "seq": 5,
+      "task_kind": "triton_kernel",
+      "task_id": "kb_l1_30_softsign",
+      "worker_id": "worker:baseten:openai/gpt-oss-120b",
+      "prev_hash": "32c0c7c115fca085762be207a8ed043eb9f2a80f984bf46691a7f56efe695797",
+      "timestamp": 1796688360,
+      "submission": {
+        "code_sha256": "",
+        "has_triton": false,
+        "has_kernel_fn": false,
+        "elapsed_ms": 12175.4,
+        "completion_tokens": 0,
+        "tok_per_sec": 0.0
+      },
+      "policy_attestation": {
+        "provider": "white-circle",
+        "suite_clean_ratio": "42/42"
+      },
+      "entry_hash": "44ed98380d125342f0949e0aed1224381c9f6d9e51fbf70a78a06dc9036f0361"
+    },
+    {
+      "seq": 6,
+      "task_kind": "triton_kernel",
+      "task_id": "kb_l1_31_elu",
+      "worker_id": "worker:baseten:openai/gpt-oss-120b",
+      "prev_hash": "44ed98380d125342f0949e0aed1224381c9f6d9e51fbf70a78a06dc9036f0361",
+      "timestamp": 1796688360,
+      "submission": {
+        "code_sha256": "",
+        "has_triton": false,
+        "has_kernel_fn": false,
+        "elapsed_ms": 12160.9,
+        "completion_tokens": 0,
+        "tok_per_sec": 0.0
+      },
+      "policy_attestation": {
+        "provider": "white-circle",
+        "suite_clean_ratio": "42/42"
+      },
+      "entry_hash": "6a1e6444699626080065d55600f1d962fdee6c64bcfaac365112454438e151dd"
+    },
+    {
+      "seq": 7,
+      "task_kind": "triton_kernel",
+      "task_id": "kb_l1_38_l1_norm",
+      "worker_id": "worker:baseten:openai/gpt-oss-120b",
+      "prev_hash": "6a1e6444699626080065d55600f1d962fdee6c64bcfaac365112454438e151dd",
+      "timestamp": 1796688360,
+      "submission": {
+        "code_sha256": "",
+        "has_triton": false,
+        "has_kernel_fn": false,
+        "elapsed_ms": 12053.2,
+        "completion_tokens": 0,
+        "tok_per_sec": 0.0
+      },
+      "policy_attestation": {
+        "provider": "white-circle",
+        "suite_clean_ratio": "42/42"
+      },
+      "entry_hash": "45d16cce2e27c2b736d40ae08d863c37815bb27bda88caec9204513d28ee7c5f"
+    },
+    {
+      "seq": 8,
+      "task_kind": "triton_kernel",
+      "task_id": "kb_l1_40_layernorm",
+      "worker_id": "worker:baseten:openai/gpt-oss-120b",
+      "prev_hash": "45d16cce2e27c2b736d40ae08d863c37815bb27bda88caec9204513d28ee7c5f",
+      "timestamp": 1796688360,
+      "submission": {
+        "code_sha256": "",
+        "has_triton": false,
+        "has_kernel_fn": false,
+        "elapsed_ms": 12052.0,
+        "completion_tokens": 0,
+        "tok_per_sec": 0.0
+      },
+      "policy_attestation": {
+        "provider": "white-circle",
+        "suite_clean_ratio": "42/42"
+      },
+      "entry_hash": "bea691d1cd5c33e154dff41315eb43e4f926f9578466694726e1665905098356"
+    },
+    {
+      "seq": 9,
+      "task_kind": "triton_kernel",
+      "task_id": "kb_l1_47_sum_reduction",
+      "worker_id": "worker:baseten:openai/gpt-oss-120b",
+      "prev_hash": "bea691d1cd5c33e154dff41315eb43e4f926f9578466694726e1665905098356",
+      "timestamp": 1796688360,
+      "submission": {
+        "code_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "has_triton": false,
+        "has_kernel_fn": false,
+        "elapsed_ms": 34127.1,
+        "completion_tokens": 1536,
+        "tok_per_sec": 45.0
+      },
+      "policy_attestation": {
+        "provider": "white-circle",
+        "suite_clean_ratio": "42/42"
+      },
+      "entry_hash": "acc45a39172ae7f99df9da71f18dbbdf5a3c028ffbd20b242722065510399820"
+    },
+    {
+      "seq": 10,
+      "task_kind": "triton_kernel",
+      "task_id": "kb_l1_88_mingpt_new_gelu",
+      "worker_id": "worker:baseten:openai/gpt-oss-120b",
+      "prev_hash": "acc45a39172ae7f99df9da71f18dbbdf5a3c028ffbd20b242722065510399820",
+      "timestamp": 1796688360,
+      "submission": {
+        "code_sha256": "3b3cf5c46056005dfec94b12ea2d3696114d83b9c1d4b1d5ac5480e0bed36b91",
+        "has_triton": true,
+        "has_kernel_fn": true,
+        "elapsed_ms": 34092.1,
+        "completion_tokens": 1534,
+        "tok_per_sec": 45.0
+      },
+      "policy_attestation": {
+        "provider": "white-circle",
+        "suite_clean_ratio": "42/42"
+      },
+      "entry_hash": "711a1c15385a917fbd34c6927bffbb719c6058fa0e0de856cb5a043fc0d03d1d"
+    },
+    {
+      "seq": 11,
+      "task_kind": "triton_kernel",
+      "task_id": "kb_l1_100_hinge_loss",
+      "worker_id": "worker:baseten:openai/gpt-oss-120b",
+      "prev_hash": "711a1c15385a917fbd34c6927bffbb719c6058fa0e0de856cb5a043fc0d03d1d",
+      "timestamp": 1796688360,
+      "submission": {
+        "code_sha256": "1f8e234894270ef2e6c241f8ac3d783cbcccdbde26fee9c0f73f0689feeefe86",
+        "has_triton": false,
+        "has_kernel_fn": true,
+        "elapsed_ms": 33972.1,
+        "completion_tokens": 1536,
+        "tok_per_sec": 45.2
+      },
+      "policy_attestation": {
+        "provider": "white-circle",
+        "suite_clean_ratio": "42/42"
+      },
+      "entry_hash": "c13ddb6a198fb57b11c0a502b9d058855e9608a6afefbcae5112e09ffdd7c165"
+    },
+    {
+      "seq": 12,
+      "task_kind": "triton_kernel",
+      "task_id": "kb_l2_09_matmul_sub_mul_relu",
+      "worker_id": "worker:baseten:openai/gpt-oss-120b",
+      "prev_hash": "c13ddb6a198fb57b11c0a502b9d058855e9608a6afefbcae5112e09ffdd7c165",
+      "timestamp": 1796688360,
+      "submission": {
+        "code_sha256": "17c6bd6d558b281e523780085983b1fcd031b44a7e1f7b63a40a0cde2791d71a",
+        "has_triton": false,
+        "has_kernel_fn": true,
+        "elapsed_ms": 33296.4,
+        "completion_tokens": 835,
+        "tok_per_sec": 25.1
+      },
+      "policy_attestation": {
+        "provider": "white-circle",
+        "suite_clean_ratio": "42/42"
+      },
+      "entry_hash": "496bd1ca86cab05c0250036b88845422b54ca3c146866e67b8a4f209e368f53a"
+    },
+    {
+      "seq": 13,
+      "task_kind": "triton_kernel",
+      "task_id": "kb_l1_23_softmax",
+      "worker_id": "worker:baseten:deepseek-ai/DeepSeek-V4.1-Flash",
+      "prev_hash": "496bd1ca86cab05c0250036b88845422b54ca3c146866e67b8a4f209e368f53a",
+      "timestamp": 1796688360,
+      "submission": {
+        "code_sha256": "11c26077acb5c961063f6926131604868c0ac550b56880448f73b475e5a037f7",
+        "has_triton": true,
+        "has_kernel_fn": false,
+        "elapsed_ms": 10163.3,
+        "completion_tokens": 1536,
+        "tok_per_sec": 151.1
+      },
+      "policy_attestation": {
+        "provider": "white-circle",
+        "suite_clean_ratio": "42/42"
+      },
+      "entry_hash": "8381d1acb6644918aac42b6860597616fbec98acce92ec5cf0437fdfc66dd8a3"
+    },
+    {
+      "seq": 14,
+      "task_kind": "triton_kernel",
+      "task_id": "kb_l1_24_log_softmax",
+      "worker_id": "worker:baseten:deepseek-ai/DeepSeek-V4.1-Flash",
+      "prev_hash": "8381d1acb6644918aac42b6860597616fbec98acce92ec5cf0437fdfc66dd8a3",
+      "timestamp": 1796688360,
+      "submission": {
+        "code_sha256": "6d0fecf885ee5bf986d3d066b35b63e5daf460acda58cae23cf30f9c675c6fd5",
+        "has_triton": true,
+        "has_kernel_fn": false,
+        "elapsed_ms": 10392.8,
+        "completion_tokens": 1536,
+        "tok_per_sec": 147.8
+      },
+      "policy_attestation": {
+        "provider": "white-circle",
+        "suite_clean_ratio": "42/42"
+      },
+      "entry_hash": "95bebf34cbd62f16148dcb2276fe39976438a116756d79449f5330fb882522df"
+    },
+    {
+      "seq": 15,
+      "task_kind": "triton_kernel",
+      "task_id": "kb_l1_25_swish",
+      "worker_id": "worker:baseten:deepseek-ai/DeepSeek-V4.1-Flash",
+      "prev_hash": "95bebf34cbd62f16148dcb2276fe39976438a116756d79449f5330fb882522df",
+      "timestamp": 1796688360,
+      "submission": {
+        "code_sha256": "35bde88122cc5997e569a1e2af382e2af8f57e4ff54b1029ffb3082a55741534",
+        "has_triton": true,
+        "has_kernel_fn": true,
+        "elapsed_ms": 10061.3,
+        "completion_tokens": 1536,
+        "tok_per_sec": 152.7
+      },
+      "policy_attestation": {
+        "provider": "white-circle",
+        "suite_clean_ratio": "42/42"
+      },
+      "entry_hash": "836594d9fb82d55bc481a6600f177f329d479cdd4ef4da9d879d1e6099a5dbe0"
+    },
+    {
+      "seq": 16,
+      "task_kind": "triton_kernel",
+      "task_id": "kb_l1_29_softplus",
+      "worker_id": "worker:baseten:deepseek-ai/DeepSeek-V4.1-Flash",
+      "prev_hash": "836594d9fb82d55bc481a6600f177f329d479cdd4ef4da9d879d1e6099a5dbe0",
+      "timestamp": 1796688360,
+      "submission": {
+        "code_sha256": "6bfae35482aae1b0048209b4da54b7414b783941784ec849678e616b4b20d190",
+        "has_triton": true,
+        "has_kernel_fn": true,
+        "elapsed_ms": 11683.1,
+        "completion_tokens": 1536,
+        "tok_per_sec": 131.5
+      },
+      "policy_attestation": {
+        "provider": "white-circle",
+        "suite_clean_ratio": "42/42"
+      },
+      "entry_hash": "abebd32ef86760ec289286517a315a1edb9fe9c7e8ed18a69ae53ac8fb0f0546"
+    },
+    {
+      "seq": 17,
+      "task_kind": "triton_kernel",
+      "task_id": "kb_l1_30_softsign",
+      "worker_id": "worker:baseten:deepseek-ai/DeepSeek-V4.1-Flash",
+      "prev_hash": "abebd32ef86760ec289286517a315a1edb9fe9c7e8ed18a69ae53ac8fb0f0546",
+      "timestamp": 1796688360,
+      "submission": {
+        "code_sha256": "1bfcb3893fa6f3df4e71b8024526f3b363710bde56bd0757291fc7444e881246",
+        "has_triton": true,
+        "has_kernel_fn": true,
+        "elapsed_ms": 6170.0,
+        "completion_tokens": 1455,
+        "tok_per_sec": 235.8
+      },
+      "policy_attestation": {
+        "provider": "white-circle",
+        "suite_clean_ratio": "42/42"
+      },
+      "entry_hash": "3da227548fd5248fa4efd3e1060d20fdf7abcec61663e40d7a8e0744a41bc91b"
+    },
+    {
+      "seq": 18,
+      "task_kind": "triton_kernel",
+      "task_id": "kb_l1_31_elu",
+      "worker_id": "worker:baseten:deepseek-ai/DeepSeek-V4.1-Flash",
+      "prev_hash": "3da227548fd5248fa4efd3e1060d20fdf7abcec61663e40d7a8e0744a41bc91b",
+      "timestamp": 1796688360,
+      "submission": {
+        "code_sha256": "256cf71b60a35b09d80046da18ea47b752e8f9487a24ff018d4ea9fe7d7d409d",
+        "has_triton": true,
+        "has_kernel_fn": true,
+        "elapsed_ms": 5864.4,
+        "completion_tokens": 1418,
+        "tok_per_sec": 241.8
+      },
+      "policy_attestation": {
+        "provider": "white-circle",
+        "suite_clean_ratio": "42/42"
+      },
+      "entry_hash": "1d53af765f21f89d4a57c153acff7e1ffde308e9a17029907877a8b0e7e5fb5a"
+    },
+    {
+      "seq": 19,
+      "task_kind": "triton_kernel",
+      "task_id": "kb_l1_38_l1_norm",
+      "worker_id": "worker:baseten:deepseek-ai/DeepSeek-V4.1-Flash",
+      "prev_hash": "1d53af765f21f89d4a57c153acff7e1ffde308e9a17029907877a8b0e7e5fb5a",
+      "timestamp": 1796688360,
+      "submission": {
+        "code_sha256": "b3d5a29c2effa6425181dfec4472e63f2c6a8f1d333b59e9b424d5d43c42a91c",
+        "has_triton": true,
+        "has_kernel_fn": true,
+        "elapsed_ms": 7094.5,
+        "completion_tokens": 1511,
+        "tok_per_sec": 213.0
+      },
+      "policy_attestation": {
+        "provider": "white-circle",
+        "suite_clean_ratio": "42/42"
+      },
+      "entry_hash": "af96224e358cfb57bbe378b3c3c1aa04e80490036111087a996f95012dcff633"
+    },
+    {
+      "seq": 20,
+      "task_kind": "triton_kernel",
+      "task_id": "kb_l1_40_layernorm",
+      "worker_id": "worker:baseten:deepseek-ai/DeepSeek-V4.1-Flash",
+      "prev_hash": "af96224e358cfb57bbe378b3c3c1aa04e80490036111087a996f95012dcff633",
+      "timestamp": 1796688360,
+      "submission": {
+        "code_sha256": "ef2d22478f9b035c21814700f926004d5bee683cf58a3236a809475939cc1f2b",
+        "has_triton": true,
+        "has_kernel_fn": true,
+        "elapsed_ms": 6838.5,
+        "completion_tokens": 1536,
+        "tok_per_sec": 224.6
+      },
+      "policy_attestation": {
+        "provider": "white-circle",
+        "suite_clean_ratio": "42/42"
+      },
+      "entry_hash": "20fbf2ef87a4b8cdcd1ff4a73baefa17b56cd7653a6175f2d2219f3e6f8d38b4"
+    },
+    {
+      "seq": 21,
+      "task_kind": "triton_kernel",
+      "task_id": "kb_l1_47_sum_reduction",
+      "worker_id": "worker:baseten:deepseek-ai/DeepSeek-V4.1-Flash",
+      "prev_hash": "20fbf2ef87a4b8cdcd1ff4a73baefa17b56cd7653a6175f2d2219f3e6f8d38b4",
+      "timestamp": 1796688360,
+      "submission": {
+        "code_sha256": "5af43164b135e774586121906f85c2f02e3234ac44cc544c4a3a78cc9ff20850",
+        "has_triton": true,
+        "has_kernel_fn": false,
+        "elapsed_ms": 7282.6,
+        "completion_tokens": 1536,
+        "tok_per_sec": 210.9
+      },
+      "policy_attestation": {
+        "provider": "white-circle",
+        "suite_clean_ratio": "42/42"
+      },
+      "entry_hash": "ec23cf14b85ca8c9926d93f737a02845af1825c4f4756d9e8b5f89e06dd013f6"
+    },
+    {
+      "seq": 22,
+      "task_kind": "triton_kernel",
+      "task_id": "kb_l1_88_mingpt_new_gelu",
+      "worker_id": "worker:baseten:deepseek-ai/DeepSeek-V4.1-Flash",
+      "prev_hash": "ec23cf14b85ca8c9926d93f737a02845af1825c4f4756d9e8b5f89e06dd013f6",
+      "timestamp": 1796688360,
+      "submission": {
+        "code_sha256": "6844a2abba6d08656039d48861c06e17444acf5f1ecb5cfe6b24e0feba8e0661",
+        "has_triton": true,
+        "has_kernel_fn": true,
+        "elapsed_ms": 6727.0,
+        "completion_tokens": 1536,
+        "tok_per_sec": 228.3
+      },
+      "policy_attestation": {
+        "provider": "white-circle",
+        "suite_clean_ratio": "42/42"
+      },
+      "entry_hash": "9818b17b605d2b662f392059a70300acbf73f4bc1aff67f969a36f8a0b19a26e"
+    },
+    {
+      "seq": 23,
+      "task_kind": "triton_kernel",
+      "task_id": "kb_l1_100_hinge_loss",
+      "worker_id": "worker:baseten:deepseek-ai/DeepSeek-V4.1-Flash",
+      "prev_hash": "9818b17b605d2b662f392059a70300acbf73f4bc1aff67f969a36f8a0b19a26e",
+      "timestamp": 1796688360,
+      "submission": {
+        "code_sha256": "230b1c816af74aaad8b4401e9cbb109616cae8f8c4474a6797e9ceaf4e24320a",
+        "has_triton": true,
+        "has_kernel_fn": true,
+        "elapsed_ms": 6152.6,
+        "completion_tokens": 1536,
+        "tok_per_sec": 249.7
+      },
+      "policy_attestation": {
+        "provider": "white-circle",
+        "suite_clean_ratio": "42/42"
+      },
+      "entry_hash": "a83d49222d48d21264412de215c2b6ae60b36c90c2741ae54cdccea1bb27ca9b"
+    },
+    {
+      "seq": 24,
+      "task_kind": "triton_kernel",
+      "task_id": "kb_l2_09_matmul_sub_mul_relu",
+      "worker_id": "worker:baseten:deepseek-ai/DeepSeek-V4.1-Flash",
+      "prev_hash": "a83d49222d48d21264412de215c2b6ae60b36c90c2741ae54cdccea1bb27ca9b",
+      "timestamp": 1796688360,
+      "submission": {
+        "code_sha256": "995da51549957df88a7c06e640f9a78aa348460b081cc048250f57d4db6aa49b",
+        "has_triton": true,
+        "has_kernel_fn": false,
+        "elapsed_ms": 6194.5,
+        "completion_tokens": 1536,
+        "tok_per_sec": 248.0
+      },
+      "policy_attestation": {
+        "provider": "white-circle",
+        "suite_clean_ratio": "42/42"
+      },
+      "entry_hash": "2255e69f149f9daf91d8fe066587078d7970a5513aa1cb1720b545657e1ead63"
+    }
+  ]
+}

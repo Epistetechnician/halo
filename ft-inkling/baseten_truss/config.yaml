@@ -1,0 +1,32 @@
+model_name: inkling2-nullspace-kernel-arena
+python_version: py311
+resources:
+  accelerator: L4
+  cpu: "4"
+  memory: 16Gi
+  use_gpu: true
+requirements:
+  - torch>=2.5.1
+  - triton>=3.1.0
+  - transformers>=4.49.0
+  - peft>=0.14.0
+  - accelerate>=1.2.0
+  - huggingface_hub>=0.27.0
+  - safetensors>=0.4.5
+  - sentencepiece>=0.2.0
+  - einops>=0.8.0
+  - httpx>=0.27.0
+environment_variables:
+  TOKENIZERS_PARALLELISM: "false"
+  PYTORCH_CUDA_ALLOC_CONF: "expandable_segments:True"
+  BASE_MODEL_ID: "thinkingmachines/Inkling-2-Mini"
+  ADAPTER_ID: "Episte/inkling2-mini-kernel-nullspace"
+runtime:
+  predict_concurrency: 1
+model_metadata:
+  track: ft-inkling
+  partner_tracks:
+    - baseten
+    - modal
+    - white-circle
+  description: "Multi-LoRA GPU Kernel Synthesis & Live Triton Verification Arena (4B Inkling-2-Mini + NullSpaceEchelon RLVR-v3)"
