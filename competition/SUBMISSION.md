@@ -6,7 +6,8 @@
 - Model: `thinkingmachines/Inkling-2-Mini`
 - Category (optimization tracks): n/a
 - Reference row (optimization tracks): n/a
-- Best-use tracks: `modal`, `white-circle`
+- Best-use tracks: `modal`, `baseten`, `lovable`, `white-circle`
+- Writeup & Live Arena: `https://nullspace-kernel-arena.lovable.app`
 - Team lead: `@Epistetechnician`
 - Branch of the public fork that holds the final code: `work`
 
