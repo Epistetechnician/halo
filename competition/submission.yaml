@@ -104,6 +104,11 @@ result:
     - {label: "3-stage sequential external KernelBench L1/L2 fast/12 after SQL+Python vs AdamW+KL(0.05) (s2026)", baseline: 0, value: 8}
     - {label: "120-layer orthogonality leakage ||dW Q||_F / ||dW||_F vs AdamW+KL(0.05) (s2026 Stage 3)", baseline: 0.5276, value: 0.0}
     - {label: "full-parameter Qwen3-8B peak allocated VRAM GB vs AdamW+KL with pi_ref (H200)", baseline: 91.6, value: 62.08}
+    - {label: "full official HumanEval pass@1 pct (all 164 problems, H200)", baseline: 16.46, value: 39.63}
+    - {label: "full official MBPP sanitized pass@1 pct (all 257 problems, H200)", baseline: 45.91, value: 74.71}
+    - {label: "full official GSM8K exact-match pct (all 1,319 problems, H200)", baseline: 75.44, value: 88.48}
+    - {label: "expanded verbatim KernelBench L1 correct/38 stateless ops (H200)", baseline: 3, value: 33}
+    - {label: "expanded verbatim KernelBench L1 fast >=1.05x/38 stateless ops (H200)", baseline: 1, value: 11}
     - {label: "AdamW control arena correct/12 (RTX 6000 PRO)", baseline: 0, value: 0}
     - {label: "AdamW control MBPP pass@1 pct (RTX 6000 PRO)", baseline: 50.0, value: 12.5}
 
@@ -183,6 +188,8 @@ writeup: "https://nullspace-kernel-arena.lovable.app"         # address of your 
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
 artifacts:
+  - "competition/artifacts/full_bench/full_general_retention_h200.json"
+  - "competition/artifacts/full_bench/kernelbench_50_h200.json"
   - "competition/artifacts/continual_breakthrough/breakthrough_summary.json"
   - "competition/artifacts/continual_breakthrough/fullparam_vram_proof.json"
   - "competition/artifacts/continual_breakthrough/seq3stage_seed2026_all.json"
@@ -207,7 +214,7 @@ agents:
   - {name: "Devin", model: "SWE-2.1 Max (Cognition)"}
   - {name: "Claude Code", model: "Claude CLI (clean-room kernel authoring & frontier baseline)"}
 notes: ""           # free form: anything else the judges should know
-limitations: "12-step GRPO rounds; kernel eval suites are 12+8 synthetic operators plus 12 KernelBench L1/L2 and 8 fused L2/L3 graphs; GSM8K/MBPP probes use 32/16 items in the reproduce command. Incremental-Q RLVR-v4b improves correctness across every suite (8/12 Arena, 6/8 Fresh, 11/12 KernelBench) with zero forgetting but lowers Arena fast >=1.05x rate (1/12 vs 6/12), so RLVR-v3 remains the canonical checkpoint per our no-regression gate. Cross-architecture Qwen3-8B transfer (enable_thinking=False, lora_A-only <think>-excluded basis, 3 seeds in competition/artifacts/frontier/qwen3_nothink_3seed.json) beats Tuned AdamW+KL+Replay on external KernelBench (4.67 +- 2.05 vs 2.67 +- 0.94) and MBPP (77.1% vs 70.8%), while showing that lora_B must not be bound to a full-rank basis."     # free form: where it does not help, what it costs, what you did not test
+limitations: "12-step GRPO rounds; the fast 30-min reproduce command uses 12+8 synthetic operators plus 32/16 GSM8K/MBPP probes, while full-split H200 audits in competition/artifacts/full_bench/ cover all 164 HumanEval, all 257 MBPP sanitized, all 1,319 GSM8K, and 38 verbatim KernelBench L1 stateless ops (plus 12 L1/L2 and 8 fused L2/L3 ops). Incremental-Q RLVR-v4b improves correctness across every suite (8/12 Arena, 6/8 Fresh, 11/12 KernelBench) with zero forgetting but lowers Arena fast >=1.05x rate (1/12 vs 6/12), so RLVR-v3 remains the canonical checkpoint per our no-regression gate. Cross-architecture Qwen3-8B transfer (enable_thinking=False, lora_A-only <think>-excluded basis, 3 seeds in competition/artifacts/frontier/qwen3_nothink_3seed.json) beats Tuned AdamW+KL+Replay on external KernelBench (4.67 +- 2.05 vs 2.67 +- 0.94) and MBPP (77.1% vs 70.8%), while showing that lora_B must not be bound to a full-rank basis."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

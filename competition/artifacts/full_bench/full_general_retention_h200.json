@@ -1,0 +1,54 @@
+{
+  "gpu": "NVIDIA H200",
+  "base_model": "thinkingmachines/Inkling-2-Mini",
+  "adapter": "Episte/inkling2-mini-kernel-nullspace",
+  "base": {
+    "label": "base_inkling2_mini",
+    "adapter_id": null,
+    "humaneval": {
+      "correct": 27,
+      "total": 164,
+      "pass_at_1": 0.1646,
+      "pct": 16.46
+    },
+    "mbpp_sanitized_full": {
+      "correct": 118,
+      "total": 257,
+      "pass_at_1": 0.4591,
+      "pct": 45.91
+    },
+    "gsm8k_full": {
+      "correct": 995,
+      "total": 1319,
+      "accuracy": 0.7544,
+      "pct": 75.44
+    }
+  },
+  "rlvr_v3": {
+    "label": "nullspace_rlvr_v3",
+    "adapter_id": "Episte/inkling2-mini-kernel-nullspace",
+    "humaneval": {
+      "correct": 65,
+      "total": 164,
+      "pass_at_1": 0.3963,
+      "pct": 39.63
+    },
+    "mbpp_sanitized_full": {
+      "correct": 192,
+      "total": 257,
+      "pass_at_1": 0.7471,
+      "pct": 74.71
+    },
+    "gsm8k_full": {
+      "correct": 1167,
+      "total": 1319,
+      "accuracy": 0.8848,
+      "pct": 88.48
+    }
+  },
+  "delta": {
+    "humaneval_pct": 23.17,
+    "mbpp_pct": 28.8,
+    "gsm8k_pct": 13.04
+  }
+}

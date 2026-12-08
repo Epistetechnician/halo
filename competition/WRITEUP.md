@@ -21,10 +21,24 @@ We post-trained `thinkingmachines/Inkling-2-Mini` for GPU kernel synthesis — a
 | Fresh unseen kernels correct+fast | **5/8** (mean **4.30×**) | **6/8** (2 fast, 2.49×) | 0/8 | 0/8 (8/8 truncated) |
 | External KernelBench L1/L2 (H200, verbatim) | **10/12** (8 fast, mean **4.26×**) | **11/12** (8 fast, 2.75×) | — | 0/12 (12/12 truncated) |
 | External KernelBench L2/L3 fused (8 ops) | **3/8** (2 fast, **2.06×**) | **3/8** (**3 fast**, 1.97×) | — | 0/8 |
-| MBPP pass@1 | **81.25%** (↑ from 56.25%) | **81.25%** (0 forgetting) | **12.5%** (destroyed) | 56.25% |
-| GSM8K exact-match | **84.38%** (↑ from 81.25%) | **84.38%** (0 forgetting) | — | 81.25% |
+| MBPP pass@1 (reproduce probe, 16) | **81.25%** (↑ from 56.25%) | **81.25%** (0 forgetting) | **12.5%** (destroyed) | 56.25% |
+| GSM8K exact-match (reproduce probe, 32) | **84.38%** (↑ from 81.25%) | **84.38%** (0 forgetting) | — | 81.25% |
 
 The plain AdamW arm did not merely learn less — it degenerated mid-training: kernel synthesis collapsed to zero and general coding ability fell to a quarter of the base model. NullSpaceEchelon, in the identical setup, improved every measured axis at once.
+
+### Full Official Test-Set Retention & Expanded Verbatim KernelBench Audit (1,778 External Problems, Modal H200)
+
+To remove any small-probe caveat (16/32-item probes or 12-op external kernels), we evaluated `Base Inkling-2-Mini (4B)` vs. `NullSpaceEchelon RLVR-v3 (4B, β_KL = 0)` on the **complete official test splits** of `openai/openai_humaneval` (all `164`), `google-research-datasets/mbpp` sanitized (all `257`), `openai/gsm8k` main (all `1,319`), and all `38` stateless GPU operators extracted verbatim from `ScalingIntelligence/KernelBench` Level-1 (`ft-inkling/modal_full_bench_eval.py`, artifacts in `competition/artifacts/full_bench/`):
+
+| Full Official External Benchmark (Modal H200, BF16 Greedy) | Base `Inkling-2-Mini` (4B) | **`NullSpaceEchelon RLVR-v3` (4B, `β_KL = 0`)** | **Delta** |
+|---|---:|---:|---:|
+| **HumanEval (`openai/openai_humaneval`, all `164`)** | `27 / 164` (`16.46%`) | **`65 / 164` (`39.63%`)** | **`+23.17 pts` (`2.41×`)** |
+| **MBPP Sanitized (`google-research-datasets/mbpp`, all `257`)** | `118 / 257` (`45.91%`) | **`192 / 257` (`74.71%`)** | **`+28.80 pts` (`1.63×`)** |
+| **GSM8K (`openai/gsm8k` main, all `1,319`)** | `995 / 1,319` (`75.44%`) | **`1,167 / 1,319` (`88.48%`)** | **`+13.04 pts`** |
+| **Verbatim KernelBench Level-1 (`38` stateless ops, correct)** | `3 / 38` (`7.89%`) | **`33 / 38` (`86.84%`)** | **`+78.95 pts` (`11.0×`)** |
+| **Verbatim KernelBench Level-1 (`fast >= 1.05×` / `>= 2.0×`)** | `1 / 38` / `1 / 38` | **`11 / 38` (`28.95%`) / `8 / 38` (`21.05%`)** | **`11.0×` / `8.0×`** (mean `3.48×`, peak **`49.11×`**) |
+
+Across all `1,740` official HumanEval, MBPP, and GSM8K test problems, `NullSpaceEchelon (β_KL = 0)` exhibits **zero catastrophic forgetting** — and instead delivers **`+13.04` to `+28.80` percentage-point gains** on every single official benchmark while jumping **`7.89% → 86.84%`** (`3/38 → 33/38`) on verbatim KernelBench Level-1 (`49.11×` on `Matmul_with_diagonal_matrices`, `18.91×` on `MinGPTNewGelu`, `9.54×` on `Square_matmul`).
 
 ### 3-Seed Comparison vs. Tuned Continual-RL Baseline (`AdamW + KL(0.05) + Replay`)
 
