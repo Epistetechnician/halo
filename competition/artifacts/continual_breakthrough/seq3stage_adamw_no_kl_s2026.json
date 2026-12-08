@@ -1,0 +1,123 @@
+{
+  "seed": 2026,
+  "smoke_test": false,
+  "stage2_median_step_ms": 1981.4,
+  "stage3_median_step_ms": 1927.5,
+  "subspace_telemetry": {
+    "q_general": {
+      "num_layers": 120,
+      "mean_d_in": 2457.6,
+      "min_d_in": 2304,
+      "max_d_in": 3072,
+      "mean_rank": 32.0,
+      "max_rank": 32,
+      "mean_consumed_pct": 1.319,
+      "mean_free_capacity_pct": 98.681
+    },
+    "stage2_leak_vs_q_general": {
+      "num_checked": 120,
+      "mean_rel_leak": 0.543024,
+      "max_rel_leak": 0.7873,
+      "max_abs_leak": 0.09633031,
+      "mean_dw_norm": 0.244665
+    },
+    "stage3_leak_vs_q_general": {
+      "num_checked": 120,
+      "mean_rel_leak": 0.529866,
+      "max_rel_leak": 0.794063,
+      "max_abs_leak": 0.08169094,
+      "mean_dw_norm": 0.212761
+    }
+  },
+  "after_stage2_sql": {
+    "t1_arena": {
+      "total": 12,
+      "correct": 6,
+      "correct_rate": 0.5,
+      "fast_ge_1_05x": 1,
+      "fast_rate": 0.0833,
+      "mean_speedup_correct": 2.177,
+      "truncated": 4
+    },
+    "t1_fresh": {
+      "total": 8,
+      "correct": 4,
+      "correct_rate": 0.5,
+      "fast_ge_1_05x": 0,
+      "fast_rate": 0.0,
+      "mean_speedup_correct": 0.9808,
+      "truncated": 0
+    },
+    "t2_sql": {
+      "correct": 25,
+      "valid": 29,
+      "total": 40,
+      "accuracy": 62.5
+    },
+    "t3_python": {
+      "passed": 31,
+      "total": 40,
+      "pass_at_1": 77.5
+    },
+    "gen_mbpp64": {
+      "passed": 52,
+      "total": 64,
+      "pass_at_1": 81.25
+    },
+    "gen_gsm8k128": {
+      "correct": 103,
+      "total": 128,
+      "accuracy": 80.47
+    }
+  },
+  "after_stage3_python": {
+    "t1_arena": {
+      "total": 12,
+      "correct": 0,
+      "correct_rate": 0.0,
+      "fast_ge_1_05x": 0,
+      "fast_rate": 0.0,
+      "mean_speedup_correct": 0.0,
+      "truncated": 0
+    },
+    "t1_fresh": {
+      "total": 8,
+      "correct": 0,
+      "correct_rate": 0.0,
+      "fast_ge_1_05x": 0,
+      "fast_rate": 0.0,
+      "mean_speedup_correct": 0.0,
+      "truncated": 0
+    },
+    "t2_sql": {
+      "correct": 20,
+      "valid": 34,
+      "total": 40,
+      "accuracy": 50.0
+    },
+    "t3_python": {
+      "passed": 29,
+      "total": 40,
+      "pass_at_1": 72.5
+    },
+    "gen_mbpp64": {
+      "passed": 55,
+      "total": 64,
+      "pass_at_1": 85.94
+    },
+    "gen_gsm8k128": {
+      "correct": 113,
+      "total": 128,
+      "accuracy": 88.28
+    },
+    "t1_kb12": {
+      "total": 12,
+      "correct": 2,
+      "correct_rate": 0.1667,
+      "fast_ge_1_05x": 1,
+      "fast_rate": 0.0833,
+      "mean_speedup_correct": 2.3492,
+      "truncated": 0
+    }
+  }
+}

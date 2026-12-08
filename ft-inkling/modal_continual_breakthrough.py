@@ -178,6 +178,67 @@ def _item_prompt_and_code(item: dict[str, Any], eval_harness: Any) -> tuple[str,
     return prompt, code
 
 
+def _measure_subspace_stats(q_bases: dict[str, Any]) -> dict[str, Any]:
+    """Compute subspace rank budget & free nullspace capacity across all protected layers."""
+    if not q_bases:
+        return {}
+    d_ins = [int(q.shape[0]) for q in q_bases.values()]
+    ranks = [int(q.shape[1]) for q in q_bases.values()]
+    consumed = [100.0 * r / max(1, d) for r, d in zip(ranks, d_ins, strict=True)]
+    mean_consumed = round(sum(consumed) / len(consumed), 3)
+    return {
+        "num_layers": len(q_bases),
+        "mean_d_in": round(sum(d_ins) / len(d_ins), 1),
+        "min_d_in": min(d_ins),
+        "max_d_in": max(d_ins),
+        "mean_rank": round(sum(ranks) / len(ranks), 2),
+        "max_rank": max(ranks),
+        "mean_consumed_pct": mean_consumed,
+        "mean_free_capacity_pct": round(100.0 - mean_consumed, 3),
+    }
+
+
+def _measure_orthogonality_leak(
+    model: Any,
+    init_weights: dict[str, Any],
+    q_ref: dict[str, Any],
+) -> dict[str, Any]:
+    """Measure exact subspace drift ||ΔW Q||_F / ||ΔW||_F across all matched parameters."""
+    import torch
+
+    rel_leaks: list[float] = []
+    dw_norms: list[float] = []
+    max_abs = 0.0
+    for name, p in model.named_parameters():
+        if name not in init_weights:
+            continue
+        q = q_ref.get(name)
+        if q is None and ".lora_A." in name:
+            q = q_ref.get(name.replace(".default", ""))
+            if q is None:
+                base_k = name.replace(".lora_A.default.weight", ".weight").replace(".lora_A.weight", ".weight")
+                q = q_ref.get(base_k)
+        if q is None:
+            continue
+        dw = p.detach().float() - init_weights[name].to(p.device).float()
+        dw_norm = float(torch.linalg.norm(dw).item())
+        if dw_norm < 1e-12:
+            continue
+        q_t = q.to(p.device).float()
+        proj = dw @ q_t
+        leak_norm = float(torch.linalg.norm(proj).item())
+        rel_leaks.append(leak_norm / dw_norm)
+        dw_norms.append(dw_norm)
+        max_abs = max(max_abs, float(proj.abs().max().item()))
+    return {
+        "num_checked": len(rel_leaks),
+        "mean_rel_leak": round(sum(rel_leaks) / len(rel_leaks), 6) if rel_leaks else 0.0,
+        "max_rel_leak": round(max(rel_leaks), 6) if rel_leaks else 0.0,
+        "max_abs_leak": round(max_abs, 8),
+        "mean_dw_norm": round(sum(dw_norms) / len(dw_norms), 6) if dw_norms else 0.0,
+    }
+
+
 def _bind_nullspace_optimizer(
     model: Any,
     nse: Any,
@@ -420,9 +481,10 @@ def run_3stage_continual_remote(
     t0 = time.perf_counter()
     RUN_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Task 1 kernel suites + kernel replay items
+    # Task 1 kernel suites + external verbatim KernelBench L1/L2 (12 ops) + kernel replay items
     arena = json.loads(Path(hf_hub_download(EVAL_REPO, "arena_heldout_12.json", repo_type="dataset")).read_text())
     fresh = json.loads(Path(hf_hub_download(EVAL_REPO, "fresh_unseen_8.json", repo_type="dataset")).read_text())
+    kb12 = json.loads(Path("/root/ft_code/kernelbench_eval_12.json").read_text())
     kernel_train_path = hf_hub_download(RLVR_DATA_REPO, "kernel_sft_v3_train.jsonl", repo_type="dataset")
     kernel_items = [json.loads(ln) for ln in Path(kernel_train_path).read_text().splitlines() if ln.strip()]
 
@@ -445,6 +507,7 @@ def run_3stage_continual_remote(
     if smoke_test:
         arena = arena[:2]
         fresh = fresh[:2]
+        kb12 = kb12[:2]
         eval_sql = eval_sql[:4]
         eval_py = eval_py[:4]
 
@@ -562,6 +625,14 @@ def run_3stage_continual_remote(
 
         # Ensure Q_general is cached on volume
         q_general = _capture_or_load_q_general(model, tokenizer, nse, RUN_DIR / "q_general_32.pt")
+        subspace_telemetry: dict[str, Any] = {
+            "q_general": _measure_subspace_stats(q_general),
+        }
+        init_s2_weights = {
+            name: p.detach().cpu().clone()
+            for name, p in model.named_parameters()
+            if p.requires_grad and "lora_A" in name
+        }
 
         # -------- STAGE 2: Task 1 (Kernels) -> Task 2 (Text-to-SQL) --------
         old_lora_a: dict[str, torch.Tensor] = {}
@@ -617,6 +688,11 @@ def run_3stage_continual_remote(
             model.delete_adapter("ref_prev")
             model.set_adapter("default")
 
+        subspace_telemetry["stage2_leak_vs_q_general"] = _measure_orthogonality_leak(model, init_s2_weights, q_general)
+        if q_stage2 is not None:
+            subspace_telemetry["q_stage2_gen_t1"] = _measure_subspace_stats(q_stage2)
+            subspace_telemetry["stage2_leak_vs_q_stage2"] = _measure_orthogonality_leak(model, init_s2_weights, q_stage2)
+
         # Save Stage 2 adapter to /tmp so Stage 3 continues seamlessly from exact Stage 2 weights
         s2_dir = Path(f"/tmp/stage2_{arm_name}_s{seed}")
         model.save_pretrained(s2_dir)
@@ -639,6 +715,12 @@ def run_3stage_continual_remote(
         model3.enable_input_require_grads()
         model3.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
 
+        init_s3_weights = {
+            name: p.detach().cpu().clone()
+            for name, p in model3.named_parameters()
+            if p.requires_grad and "lora_A" in name
+        }
+        q_stage3 = None
         old_lora_a3: dict[str, torch.Tensor] = {}
         if arm_name == "nullspace_incremental_q":
             sql_replay_batches = [
@@ -694,16 +776,24 @@ def run_3stage_continual_remote(
             model3.delete_adapter("ref_prev")
             model3.set_adapter("default")
 
+        subspace_telemetry["stage3_leak_vs_q_general"] = _measure_orthogonality_leak(model3, init_s3_weights, q_general)
+        if q_stage3 is not None:
+            subspace_telemetry["q_stage3_gen_t1_t2"] = _measure_subspace_stats(q_stage3)
+            subspace_telemetry["stage3_leak_vs_q_stage3"] = _measure_orthogonality_leak(model3, init_s3_weights, q_stage3)
+
         merged3 = model3.merge_and_unload()
         merged3.gradient_checkpointing_disable()
         merged3.config.use_cache = True
         stage3_eval = _eval_all(merged3, f"s3-{arm_name}-s{seed}")
+        kb12_r = eval_harness.eval_kernel_suite(merged3, tokenizer, kb12, f"s3-{arm_name}-s{seed}-kb12", 1024)
+        stage3_eval["t1_kb12"] = {k: v for k, v in kb12_r.items() if k != "details"}
 
         row = {
             "seed": seed,
             "smoke_test": smoke_test,
             "stage2_median_step_ms": stage2_step_ms,
             "stage3_median_step_ms": stage3_step_ms,
+            "subspace_telemetry": subspace_telemetry,
             "after_stage2_sql": stage2_eval,
             "after_stage3_python": stage3_eval,
         }
@@ -912,6 +1002,22 @@ def run_3stage_suite():
     print("SEQ3_SUITE_DONE")
 
 
+@app.local_entrypoint()
+def run_3stage_seed2026():
+    """Run Seed 2026 across all 4 arms with Subspace Capacity/Orthogonality telemetry + external KB-12 eval."""
+    LOCAL_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    arms = ["nullspace_incremental_q", "adamw_kl_0.05", "adamw_no_kl", "o_lora"]
+    handles = [run_3stage_continual_remote.spawn(arm, seeds=[2026], smoke_test=False) for arm in arms]
+    summary = {}
+    for arm, h in zip(arms, handles, strict=True):
+        res = h.get()
+        summary[arm] = res
+        row = res["rows"][0]
+        (LOCAL_OUT_DIR / f"seq3stage_{arm}_s2026.json").write_text(json.dumps(row, indent=2))
+    (LOCAL_OUT_DIR / "seq3stage_seed2026_all.json").write_text(json.dumps(summary, indent=2))
+    print("SEQ3_SEED2026_DONE")
+
+
 def run_local_unit_tests() -> None:
     """Zero-cost local CPU unit tests verifying every oracle, extractor, and NullSpaceEchelon invariant."""
     sys.path.insert(0, str(REPO_ROOT / "competition/text_to_sql"))
@@ -972,7 +1078,15 @@ def run_local_unit_tests() -> None:
     dw = wrap.lin.weight.detach() - w0
     leak = float((dw @ q_123["lin.weight"]).abs().max().item())
     assert leak < 1e-5, f"Nullspace leak too high: {leak}"
-    print(f"  PASS: Incremental Q_gen+T1+T2 orthogonality verified (max |ΔW Q| = {leak:.2e}, rank={q_123['lin.weight'].shape[1]}).")
+    stats = _measure_subspace_stats(q_123)
+    leak_info = _measure_orthogonality_leak(wrap, {"lin.weight": w0}, q_123)
+    assert stats["num_layers"] == 1 and stats["mean_free_capacity_pct"] > 0.0
+    assert leak_info["mean_rel_leak"] < 1e-5, f"Rel leak too high: {leak_info}"
+    print(
+        f"  PASS: Incremental Q_gen+T1+T2 orthogonality verified "
+        f"(max |ΔW Q| = {leak:.2e}, rel_leak={leak_info['mean_rel_leak']:.2e}, "
+        f"rank={q_123['lin.weight'].shape[1]}, free={stats['mean_free_capacity_pct']}%)."
+    )
 
     print("4/4 Testing zero-grad polar guard & full-parameter multi-layer step...")
     mlp = nn.Sequential(nn.Linear(32, 32, bias=False), nn.ReLU(), nn.Linear(32, 16, bias=False))
