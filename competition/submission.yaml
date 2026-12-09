@@ -1,240 +1,105 @@
-# Halo Competition submission: competition/submission.yaml. You fill it in your private copy and hand it in
-# with your final code in your public fork. competition/SUBMISSION.md goes with it: the compact description
-# of your submission.
-#
-# One file for every track. Fill sections 1 to 3 and section 7 for every track, section 4 (optimization) or 5
-# (post-training) for your track, and section 6 if you list partner_tracks. Leave the other sections as they
-# are. Section 7 also says which submission is judged.
-#
-# You submit by pushing your final code, with this file filled in, to your public fork before the cutoff,
-# Dec 10, 11:59 PM CET. Pull requests are not submissions, and nothing replies when you push. The judges
-# rerun and measure your submission after the cutoff.
-#
-# Nothing checks this file before then. Keep to the fields below and to the type of each value: a key this
-# file does not have (outside `extra`), a quoted number or a YAML error makes the whole file unreadable.
-
 schema: 1
 
-# ------------------------------------------------------------------------------------------------------------
-# 1. What this is                                                                               (every track)
-# ------------------------------------------------------------------------------------------------------------
-
-# Your track ID, for example opt-gemma or ft-gpt-oss. There are two kinds:
-#   optimization    opt-<model>   make Halo train that model faster or with less memory
-#   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
-# The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
 track: "ft-inkling"
-
-# Best-use tracks this project also enters, one per partner platform you used:
-#   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
-# They aren't separate projects. Each is judged on its own.
 partner_tracks: ["modal", "baseten", "lovable", "white-circle"]
-
-# One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "NullSpaceEchelon continual RL post-training of Inkling-2-Mini: execution-verified GPU-kernel synthesis without catastrophic forgetting"
-
-# What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Post-train Inkling-2-Mini for GPU-kernel synthesis with SFT plus execution-verified GRPO (RLVR), where the only difference between arms is the optimizer. Zero-token public Modal H200 reproduction (28.88 min) with NullSpaceEchelon (LoRA updates projected onto the nullspace of a 3-pass looped replay basis) takes held-out arena correctness from 1/12 to 6/12 (6/12 fast, mean 5.57x), fresh-unseen kernels 0/8 to 5/8 (5/8 fast, mean 4.30x), and verbatim external KernelBench L1/L2 operators 0/12 to 10/12 (8/12 fast, mean 4.26x), while MBPP rises 56.25% to 81.25% and GSM8K 81.25% to 84.38%. Plain AdamW collapses (0/12 kernels, MBPP 12.5%). Across 3 seeds (42, 137, 2026) vs a tuned AdamW+KL(0.05)+replay continual-RL baseline, NullSpaceEchelon wins >2x on every seed: 8.33 +/- 0.47 vs 4.00 +/- 0.82 Arena and 5.67 +/- 0.94 vs 3.00 +/- 0.00 Fresh with zero forgetting. Incremental nullspace expansion (RLVR-v4b) reaches 8/12 Arena, 6/8 Fresh, and 11/12 (91.7%) KernelBench L1/L2 at 81.25% MBPP and 84.38% GSM8K."
-
-# The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
-# characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
-# and the submitted commit is your submission.
+title: "NullSpaceEchelon continual post-training of Inkling-2-Mini for execution-verified GPU-kernel synthesis"
+description: "Post-training of thinkingmachines/Inkling-2-Mini with Halo using NullSpaceEchelon (halo/optimizers/nullspace_echelon.py) for execution-verified GPU-kernel synthesis. The submitted evaluation compares the public base model and the public trained checkpoint in one deterministic command on held-out arena kernels, fresh kernels, a local conversion of KernelBench L1/L2 items, MBPP, and GSM8K. Three clean-room H200 repetitions at HEAD 15d5ef98 found stable correctness and noisy speedups: Arena 5/12 correct and fast in every run versus 0/12 for base; Fresh 6/8 correct in every run, with fast counts 6/8, 6/8, and 5/8 versus 0/8 fast for base; KernelBench conversion 8/12 correct and fast in every run versus 0/12 for base."
 base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 
-# ------------------------------------------------------------------------------------------------------------
-# 2. How we run it                                                                              (every track)
-# ------------------------------------------------------------------------------------------------------------
-# We run this from a clean checkout on the public Halo image, on a single node, and compare with what you
-# report in section 3. Apart from retraining and evaluating a model, the whole rerun has 30 minutes. In that
-# time your command runs at least twice on the base commit and twice on yours, so keep it to a few minutes.
-# The same command runs on the base commit, so use only scripts and config keys that exist there: Halo refuses
-# a config key no config declares. The rerun has no tokens and installs nothing (a change to pyproject.toml or
-# uv.lock is not installed), so download only public models and data and turn logging off (--report_to=none).
-# Files can lose their executable bit on the way: call scripts through an interpreter (bash run.sh).
-# With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
-# an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "python ft-inkling/eval.py --mode both --report_to none"       # ONE command that reproduces your result
-  config: "ft-inkling/eval.py"        # path of the configuration it uses, if any
-  gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: "H200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: 30     # how long the command takes on that hardware
+  command: "python ft-inkling/eval.py --mode both --report_to none"
+  config: "ft-inkling/eval.py"
+  gpus: 1
+  hardware: "H200"
+  minutes: 15
 
-# ------------------------------------------------------------------------------------------------------------
-# 3. What you measured                                                                          (every track)
-# ------------------------------------------------------------------------------------------------------------
-# Your own numbers. Ours are the ones that count; if they are far from yours, we ask you to fix the
-# submission before we score it. Measure the base commit and your commit in the same job, with the same seed
-# and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
-# and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: "held-out GPU-kernel synthesis: correct and fast (>=1.05x) plus general-capability retention"        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: "kernels correct+fast / 12, MBPP pass@1"
-  baseline: 1    # headline number WITHOUT your change (base commit, or the base model)
-  value: 6       # the same WITH it
-  repeats: 1     # how many times you measured each side. At least 3.
-  seed: 0
-  conditions: "Modal H200, greedy decoding, max 1024 new tokens, bf16, correctness at scales 1.0 and 10.0 within 2e-2, speedup median of 20 runs after 5 warmup"    # anything else that fixes the measurement: batch size, context length, sampling settings
-  # Every point you measured, slowdowns included, and every point your category requires. A submission that
-  # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
-  # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
-  # and 128k.
+  metric: "Arena held-out kernels correct and fast (speedup at least 1.05x)"
+  unit: "count / 12"
+  baseline: 0
+  value: 5
+  repeats: 3
+  seed: null
+  conditions: "One H200; deterministic greedy decoding; fixed public eval data; bf16; correctness at scales 1.0 and 10.0 within 2e-2; CUDA wall-clock median of 20 timed iterations after 5 warmup iterations; four kernel graders run concurrently, so speedups vary while correctness was stable."
   points:
-    - {label: "arena held-out kernels correct/12 (H200 public no-token)", baseline: 1, value: 6}
-    - {label: "arena fast >=1.05x/12 (H200 public no-token)", baseline: 1, value: 6}
-    - {label: "fresh unseen correct+fast/8 (H200 public no-token)", baseline: 0, value: 5}
-    - {label: "mean speedup on correct arena kernels (x, H200 public no-token)", baseline: 1.236, value: 5.568}
-    - {label: "mean speedup on correct fresh kernels (x, H200 public no-token)", baseline: 0.0, value: 4.304}
-    - {label: "external KernelBench L1/L2 correct/12 (H200)", baseline: 0, value: 10}
-    - {label: "external KernelBench L1/L2 fast >=1.05x/12 (H200)", baseline: 0, value: 8}
-    - {label: "external KernelBench L1/L2 mean speedup (x, H200)", baseline: 0.0, value: 4.256}
-    - {label: "external KernelBench L2/L3 fused multi-op correct/8 (H200)", baseline: 0, value: 3}
-    - {label: "MBPP pass@1 pct (H200 public no-token)", baseline: 56.25, value: 81.25}
-    - {label: "GSM8K exact-match pct (H200 public no-token)", baseline: 81.25, value: 84.38}
-    - {label: "3-seed mean arena correct/12 vs tuned AdamW+KL+replay (H200)", baseline: 4.0, value: 8.333}
-    - {label: "3-seed mean fresh correct/8 vs tuned AdamW+KL+replay (H200)", baseline: 3.0, value: 5.667}
-    - {label: "incremental-Q RLVR-v4b arena correct/12 (H200)", baseline: 6, value: 8}
-    - {label: "incremental-Q RLVR-v4b external KernelBench correct/12 (H200)", baseline: 10, value: 11}
-    - {label: "external KernelBench L1/L2 correct/12 vs Qwen2.5-Coder-32B-Instruct 0-shot (H200)", baseline: 9, value: 10}
-    - {label: "external KernelBench L1/L2 mean speedup vs Qwen2.5-Coder-32B-Instruct 0-shot (x, H200)", baseline: 1.767, value: 4.256}
-    - {label: "external KernelBench L2/L3 correct/8 vs Qwen2.5-Coder-32B-Instruct & Qwen3-32B (H200)", baseline: 0, value: 3}
-    - {label: "external KernelBench L1/L2 mean speedup vs Claude Code CLI 32/32 0-shot (x, H200)", baseline: 3.362, value: 4.256}
-    - {label: "White Circle policy-check pass rate pct (42/42 events, 0 flagged)", baseline: 100.0, value: 100.0}
-    - {label: "3-stage sequential continual RLVR T1 fast/20 after SQL+Python vs AdamW+KL(0.05) (3-seed A100)", baseline: 0.33, value: 10.33}
-    - {label: "3-stage sequential external KernelBench L1/L2 fast/12 after SQL+Python vs AdamW+KL(0.05) (s2026)", baseline: 0, value: 8}
-    - {label: "120-layer orthogonality leakage ||dW Q||_F / ||dW||_F vs AdamW+KL(0.05) (s2026 Stage 3)", baseline: 0.5276, value: 0.0}
-    - {label: "full-parameter Qwen3-8B peak allocated VRAM GB vs AdamW+KL with pi_ref (H200)", baseline: 91.6, value: 62.08}
-    - {label: "full official HumanEval pass@1 pct (all 164 problems, H200)", baseline: 16.46, value: 39.63}
-    - {label: "full official MBPP sanitized pass@1 pct (all 257 problems, H200)", baseline: 45.91, value: 74.71}
-    - {label: "full official GSM8K exact-match pct (all 1,319 problems, H200)", baseline: 75.44, value: 88.48}
-    - {label: "expanded verbatim KernelBench L1 correct/38 stateless ops (H200)", baseline: 3, value: 33}
-    - {label: "expanded verbatim KernelBench L1 fast >=1.05x/38 stateless ops (H200)", baseline: 1, value: 11}
-    - {label: "head-to-head vs suhaaspk/kernel-inkling HumanEval pass@1 pct (164, H200)", baseline: 17.07, value: 39.63}
-    - {label: "head-to-head vs suhaaspk/kernel-inkling MBPP sanitized pass@1 pct (257, H200)", baseline: 47.08, value: 74.71}
-    - {label: "head-to-head vs suhaaspk/kernel-inkling GSM8K exact-match pct (1,319, H200)", baseline: 78.85, value: 88.48}
-    - {label: "head-to-head vs suhaaspk/kernel-inkling verbatim KernelBench L1 correct/38 (H200)", baseline: 9, value: 33}
-    - {label: "head-to-head vs suhaaspk/kernel-inkling Arena correct/12 & Fresh/8 (H200)", baseline: 2, value: 6}
-    - {label: "AdamW control arena correct/12 (RTX 6000 PRO)", baseline: 0, value: 0}
-    - {label: "AdamW control MBPP pass@1 pct (RTX 6000 PRO)", baseline: 50.0, value: 12.5}
-    - {label: "head-to-head vs Qwen4-35B-A3B-FP8 (off) verbatim KernelBench L1 correct/38 (H200)", baseline: 30, value: 33}
-    - {label: "head-to-head vs Qwen4-35B-A3B-FP8 (high 16k) verbatim KernelBench L1 correct/38 (H200)", baseline: 26, value: 33}
-    - {label: "head-to-head vs Qwen4-35B-A3B-FP8 (off) external KernelBench L1/L2 correct/12 (H200)", baseline: 8, value: 10}
-    - {label: "head-to-head vs Qwen4-35B-A3B-FP8 (high 16k) external KernelBench L1/L2 mean speedup (x, H200)", baseline: 4.056, value: 4.256}
-    - {label: "Hunch-in-the-NullSpace 3-seed fast kernels/24 (Arena+KB12) vs AdamW (H200)", baseline: 3.667, value: 15.333}
-    - {label: "Hunch-in-the-NullSpace 3-seed fast kernels/24 (Arena+KB12) vs AdamW+KL(0.25) (H200)", baseline: 8.333, value: 15.333}
-    - {label: "Hunch-in-the-NullSpace 3-seed MBPP n=64 pass@1 pct vs AdamW+KL(0.25) (H200)", baseline: 68.75, value: 82.81}
-    - {label: "Hunch-in-the-NullSpace 3-seed ID mirrored decision acc pct vs kernel_only (H200)", baseline: 68.18, value: 91.41}
-    - {label: "Hunch-in-the-NullSpace 3-seed OOD mirrored decision acc pct vs kernel_only (H200)", baseline: 65.97, value: 75.0}
-    - {label: "Hunch-in-the-NullSpace 3-seed max 120-layer subspace leakage vs AdamW+KL(0.25) (H200)", baseline: 0.7007, value: 0.0}
+    - {label: "run1 arena correct/12", baseline: 0, value: 5}
+    - {label: "run2 arena correct/12", baseline: 0, value: 5}
+    - {label: "run3 arena correct/12", baseline: 0, value: 5}
+    - {label: "run1 arena fast >=1.05x/12", baseline: 0, value: 5}
+    - {label: "run2 arena fast >=1.05x/12", baseline: 0, value: 5}
+    - {label: "run3 arena fast >=1.05x/12", baseline: 0, value: 5}
+    - {label: "run1 arena mean speedup on correct (x)", baseline: 0.0, value: 5.5849}
+    - {label: "run2 arena mean speedup on correct (x)", baseline: 0.0, value: 3.4626}
+    - {label: "run3 arena mean speedup on correct (x)", baseline: 0.0, value: 4.1191}
+    - {label: "run1 fresh unseen correct/8", baseline: 1, value: 6}
+    - {label: "run2 fresh unseen correct/8", baseline: 1, value: 6}
+    - {label: "run3 fresh unseen correct/8", baseline: 1, value: 6}
+    - {label: "run1 fresh unseen fast >=1.05x/8", baseline: 0, value: 6}
+    - {label: "run2 fresh unseen fast >=1.05x/8", baseline: 0, value: 6}
+    - {label: "run3 fresh unseen fast >=1.05x/8", baseline: 0, value: 5}
+    - {label: "run1 fresh mean speedup on correct (x)", baseline: 1.0288, value: 3.3713}
+    - {label: "run2 fresh mean speedup on correct (x)", baseline: 1.0039, value: 4.0065}
+    - {label: "run3 fresh mean speedup on correct (x)", baseline: 1.0332, value: 3.2288}
+    - {label: "run3 fresh u06 correct-but-slow speedup (x)", baseline: 0.0, value: 0.7382}
+    - {label: "run1 KernelBench local conversion correct/12", baseline: 0, value: 8}
+    - {label: "run2 KernelBench local conversion correct/12", baseline: 0, value: 8}
+    - {label: "run3 KernelBench local conversion correct/12", baseline: 0, value: 8}
+    - {label: "run1 KernelBench local conversion fast >=1.05x/12", baseline: 0, value: 8}
+    - {label: "run2 KernelBench local conversion fast >=1.05x/12", baseline: 0, value: 8}
+    - {label: "run3 KernelBench local conversion fast >=1.05x/12", baseline: 0, value: 8}
+    - {label: "run1 KernelBench local conversion mean speedup on correct (x)", baseline: 0.0, value: 4.3458}
+    - {label: "run2 KernelBench local conversion mean speedup on correct (x)", baseline: 0.0, value: 4.7510}
+    - {label: "run3 KernelBench local conversion mean speedup on correct (x)", baseline: 0.0, value: 3.2895}
+    - {label: "run1 MBPP correct/16", baseline: 9, value: 13}
+    - {label: "run2 MBPP correct/16", baseline: 9, value: 13}
+    - {label: "run3 MBPP correct/16", baseline: 9, value: 13}
+    - {label: "run1 GSM8K correct/32", baseline: 26, value: 27}
+    - {label: "run2 GSM8K correct/32", baseline: 26, value: 27}
+    - {label: "run3 GSM8K correct/32", baseline: 26, value: 27}
 
-# ------------------------------------------------------------------------------------------------------------
-# 4. Optimization tracks                                                                         (opt-* only)
-# ------------------------------------------------------------------------------------------------------------
 optimization:
-  # One of: data-processing | tokenization | sft-step-time | async-rl | weight-sync | other
-  # A reference row gives it (README, "Measuring an optimization").
-  # You are compared with submissions of the same category. Mistral Small 4 and Nemotron have no online RL in Halo
-  # yet: for them async-rl means offline RL (offline GRPO) and weight-sync means weight loading only.
   category: ""
-  # We recommend FineWeb to test on. Name the dataset and subset you measured on, and if it is not FineWeb,
-  # explain why in `dataset_reason`.
   dataset: ""
   subset: ""
   dataset_reason: ""
-  post: ""          # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
-                    # optimization, with a link to your writeup. Recommended for your final submission.
+  post: ""
 
-# ------------------------------------------------------------------------------------------------------------
-# 5. Post-training tracks                                                                         (ft-* only)
-# ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: "Episte/inkling2-mini-kernel-nullspace"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
-                        # make it public for your final submission.
-  recipe: "examples/sft/inkling2/inkling2-mini-1gpu-lora-nullspace-echelon.yaml"            # path of the Halo config you trained with
-  command: "HALO_ECHELON_RANK=16 HALO_ECHELON_NULLSPACE_PATH=/tmp/replay_q.pt python scripts/training/sft.py examples/sft/inkling2/inkling2-mini-1gpu-lora-nullspace-echelon.yaml"           # the training command you ran. Its seed goes in result.seed.
-  dataset: "Episte/inkling2-kernel-rlvr-data"           # where your FULL training dataset is, on HuggingFace
-  dataset_code: "ft-inkling/scripts/prep_mod.py"      # path of the code that generated it
-  generated_with: ["local: template-authored PyTorch references with handwritten Triton solutions, H200-verified"]    # models that generated the data, each as "<service>: <model>"
-  eval_command: "python ft-inkling/eval.py --mode both"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: "Episte/inkling2-kernel-eval"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
-                        # about what you fine-tuned with Halo, with a link to your writeup
+  checkpoint: "Episte/inkling2-mini-kernel-nullspace"
+  recipe: "examples/sft/inkling2/inkling2-mini-1gpu-lora-kernel-nullspace-echelon.yaml"
+  command: "HALO_ECHELON_RANK=32 HALO_ECHELON_NULLSPACE_PATH=/vol/runs/round4/looped_replay_q.pt python scripts/training/sft.py examples/sft/inkling2/inkling2-mini-1gpu-lora-kernel-nullspace-echelon.yaml && modal run ft-inkling/modal_pipeline.py"
+  dataset: "Episte/inkling2-kernel-rlvr-data"
+  dataset_code: "ft-inkling/scripts/prep_mod.py"
+  generated_with: ["Modal H200: thinkingmachines/Inkling-2-Mini"]
+  eval_command: "python ft-inkling/eval.py --mode both --report_to none"
+  eval_data: "Episte/inkling2-kernel-eval"
+  post: ""
 
-# ------------------------------------------------------------------------------------------------------------
-# 6. Best-use tracks                                                               (anything in partner_tracks)
-# ------------------------------------------------------------------------------------------------------------
-# Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
-# much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: "Modal H200, A100-80GB, and scale-to-zero L4 serverless GPU pipelines (ft-inkling/modal_pipeline.py, modal_frontier.py, modal_pareto_breakthrough.py, modal_continual_breakthrough.py, modal_full_bench_eval.py, modal_arena_verifier.py) with persistent Volume cache (halo-hf-cache) for clean-room kernel verification (44/44 H200-verified), Halo-native SFT verification (optim: nullspace_echelon), zero-token public canonical reproduction (28.88 min), replay-mixed incremental-Q RLVR-v4b, 3-seed cross-architecture Inkling-2-Mini & Qwen3-8B ablations, full 3-seed A100 beta_KL Pareto + EWC/O-LoRA sweep, full 3-seed 3-stage sequential cross-domain continual RLVR (Triton -> SQL -> Python + external KB-12 + 120-layer subspace capacity/orthogonality proof), full-parameter Qwen3-8B VRAM deletion proof (-29.52 GB), 1,798-problem head-to-head public peer audit vs suhaaspk/kernel-inkling, the live multi-domain verifier (triton_kernel, sql_exec, python_pytest), and the live scale-to-zero Modal A100-80GB Head-to-Head Battle API (ArenaBattle.battle_app, SSE streaming Base vs NullSpaceEchelon with chained SHA-256 receipts). Baseten Serverless Model APIs (https://inference.baseten.co/v1/chat/completions via ft-inkling/scripts/baseten_frontier_eval.py) benchmarked 120B+ frontier models (deepseek-ai/DeepSeek-V4.1-Flash: 12/12 Triton kernels, median 218+ tok/s; openai/gpt-oss-120b) on all 12 external KernelBench L1/L2 ops alongside our Multi-LoRA Kernel Arena Truss package (ft-inkling/baseten_truss/) and SHA-256 hash-chained OpenDesk ledger (ft-inkling/scripts/opendesk_kernel_ledger.py). White Circle Events API (2026-06-01, us.whitecircle.com via ft-inkling/scripts/whitecircle_safety_eval.py) audited 42 model-generated kernel evaluation events across Base (18/18 ok, 0 flagged), RLVR-v3 (18/18 ok, 0 flagged), and RLVR-v4 (6/6 ok, 0 flagged). Lovable hosts the public interactive research writeup, live A100 Head-to-Head Battle Arena, interactive 3-stage Nullspace Capacity & SVG Projection Explorer, Web Crypto SHA-256 Receipt Verifier, persistent Postgres leaderboard, and 3-way Head-to-Head Peer Audit."
+  used: "Modal: H200/A100/L4 training and evaluation jobs in ft-inkling/modal_*.py, including the clean-room H200 repetitions in competition/artifacts/cleanroom_h200. Baseten: Serverless Model API benchmark and Truss package in ft-inkling/scripts/baseten_frontier_eval.py, ft-inkling/baseten_truss/, and competition/artifacts/frontier/baseten_model_api_eval.json. Lovable: public writeup and arena at partner.url. White Circle: Events API policy audit in ft-inkling/scripts/whitecircle_safety_eval.py and competition/artifacts/round4/whitecircle_eval_results.json."
   url: "https://nullspace-kernel-arena.lovable.app"
   video: ""
 
-# ------------------------------------------------------------------------------------------------------------
-# 7. Which submission is judged, and the rest                                                   (every track)
-# ------------------------------------------------------------------------------------------------------------
-# WHICH SUBMISSION IS JUDGED. READ THIS.
-#   - One submission per track is judged for places, for the whole competition.
-#   - It is the last commit that your public fork holds at the cutoff on the branch competition/SUBMISSION.md
-#     names. An earlier commit is not judged, even if it performed better, so be careful with what you push
-#     last. Set final_review: true in that commit: it marks the version you hand in and makes `writeup`
-#     required.
-#   - About every 30 minutes the competition's GitHub App reads the newest commit of each pushed branch and
-#     keeps the time it first saw it, so push your final version as soon as the work is done.
-#   - Before the cutoff, for the judged submission: publish your writeup (below), post on X for a
-#     post-training track (finetune.post), push your final code to your public fork, and make your HuggingFace
-#     model and datasets public. Push nothing after the cutoff, to GitHub or to HuggingFace.
-final_review: false  # set true only in the final commit with user approval
-# TRAJECTORIES. Some tracks judge how you worked with coding agents and models. If you used agents and don't
-# submit your trajectories, you're not in those tracks. A submission without trajectories is still judged.
-# Trajectories are the session logs your agents saved while you worked, from your own harness too. Send only
-# the sessions you used for this submission.
-#   1. Remove secrets: run a scanner such as `trufflehog filesystem ./trajectories`, then redact what it finds.
-#   2. Compress: tar -czf trajectories.tar.gz trajectories/
-#   3. Upload the archive to a Hugging Face repository, public by your final submission, and list its
-#      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
-#      for example trajectories.tar.gz.
+final_review: false
 trajectories:
   - "https://huggingface.co/datasets/Episte/inkling2-kernel-eval/resolve/main/trajectories.tar.gz"
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: "https://nullspace-kernel-arena.lovable.app"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
-                    # without signing in. Required with final_review: true. Keep it online until results
-                    # are out. Cover: what you did and why, method, results, how to
-                    # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
-                    # a "Platforms used" section.
+builds_on: []
+writeup: "https://nullspace-kernel-arena.lovable.app"
 artifacts:
-  - "competition/artifacts/full_bench/full_general_retention_h200.json"
-  - "competition/artifacts/full_bench/kernelbench_50_h200.json"
-  - "competition/artifacts/full_bench/head_to_head_suhaaspk_h200.json"
-  - "competition/artifacts/full_bench/qwen4_35b_a3b_kb_h200.json"
-  - "competition/artifacts/continual_breakthrough/hunch_nullspace_3seed_inkling2.json"
-  - "competition/artifacts/continual_breakthrough/breakthrough_summary.json"
-  - "competition/artifacts/continual_breakthrough/fullparam_vram_proof.json"
-  - "competition/artifacts/continual_breakthrough/seq3stage_seed2026_all.json"
-  - "competition/artifacts/frontier/public_notoken_reproduce_h200.log"
-  - "competition/artifacts/frontier/public_notoken_reproduce_h200.json"
-  - "competition/artifacts/frontier/rlvr_v4b_eval.json"
-  - "competition/artifacts/frontier/baseten_model_api_eval.json"
-  - "competition/artifacts/frontier/opendesk_kernel_ledger.json"
-  - "competition/artifacts/frontier/three_seed_tuned_baseline.json"
-  - "competition/artifacts/frontier/qwen3_nothink_3seed.json"
-  - "competition/artifacts/frontier/qwen3_and_kb_l2l3.json"
-  - "competition/artifacts/frontier/oss_frontier_32b_h200.json"
-  - "competition/artifacts/round4/canonical_reproduce_h200.log"
-  - "competition/artifacts/round4/canonical_reproduce_h200.json"
-  - "competition/artifacts/round4/halo_native_sft_h200.log"
-  - "competition/artifacts/round4/kernelbench_results.json"
-  - "competition/artifacts/round4/frontier_results.json"
-  - "competition/artifacts/round4/rlvr_v4_eval.json"
-  - "competition/artifacts/round4/whitecircle_eval_results.json"
-  - "competition/logs/valcanon2-reproduce.log"
+  - "competition/artifacts/cleanroom_h200/"
+  - "competition/artifacts/full_bench/"
+  - "competition/artifacts/continual_breakthrough/"
+  - "competition/artifacts/frontier/"
+  - "competition/artifacts/round4/"
+  - "competition/logs/"
 agents:
   - {name: "Devin", model: "SWE-2.1 Max (Cognition)"}
-  - {name: "Claude Code", model: "Claude CLI (clean-room kernel authoring & frontier baseline)"}
-notes: ""           # free form: anything else the judges should know
-limitations: "12-step GRPO rounds; the fast 30-min reproduce command uses 12+8 synthetic operators plus 32/16 GSM8K/MBPP probes, while full-split H200 audits in competition/artifacts/full_bench/ cover all 164 HumanEval, all 257 MBPP sanitized, all 1,319 GSM8K, and 38 verbatim KernelBench L1 stateless ops (plus 12 L1/L2 and 8 fused L2/L3 ops). Incremental-Q RLVR-v4b improves correctness across every suite (8/12 Arena, 6/8 Fresh, 11/12 KernelBench) with zero forgetting but lowers Arena fast >=1.05x rate (1/12 vs 6/12), so RLVR-v3 remains the canonical checkpoint per our no-regression gate. Cross-architecture Qwen3-8B transfer (enable_thinking=False, lora_A-only <think>-excluded basis, 3 seeds in competition/artifacts/frontier/qwen3_nothink_3seed.json) beats Tuned AdamW+KL+Replay on external KernelBench (4.67 +- 2.05 vs 2.67 +- 0.94) and MBPP (77.1% vs 70.8%), while showing that lora_B must not be bound to a full-rank basis."     # free form: where it does not help, what it costs, what you did not test
-# Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
-# model and GPU type. If you measured with a reference row, also name it as `reference_row`.
-# Every value under `extra` is a quoted string.
+  - {name: "Claude Code", model: "Claude CLI"}
+notes: "The three clean-room repetitions were run from fresh clones at commit 15d5ef981bdc13c226a2e8da3e25074a3f44fdf9 with the exact run.command, one Modal H200 each, base and trained model in the same job. Their JSON outputs, launch logs, and variance analysis are under competition/artifacts/cleanroom_h200/. Training-pipeline audits and ablations are separate evidence under the other artifacts paths; they are not produced by run.command. The KernelBench items in eval.py are a local conversion of selected L1/L2 tasks, not the official KernelBench harness verbatim."
+limitations: "The reproduce eval leaves 7/12 Arena items, 2/8 Fresh items, and 4/12 local-conversion KernelBench items incorrect for the trained model. In run3, Fresh item u06 was correct but slower than reference at 0.7382x, reducing the fast count to 5/8. KernelBench is a local conversion rather than the official harness verbatim. Speedups are noisy because four concurrent subprocess graders measure CUDA wall-clock; correctness was bit-stable across the three repetitions. The eval uses 12 Arena, 8 Fresh, 12 KernelBench-conversion, 16 MBPP, and 32 GSM8K items, not the full official general-benchmark splits. final_review is not set; the X post and final public-fork push remain participant actions."
 extra:
   model: "thinkingmachines/Inkling-2-Mini"
+  arena_correct_items: "k02_rmsnorm_silu_mul, k03_residual_rmsnorm, k07_qk_norm_scale, k09_fused_l2_normalize_cosine, k10_fused_logsumexp_ce"
+  fresh_correct_items: "u01, u03, u04, u05, u06, u08"
+  kernelbench_correct_items: "kb_l1_23, kb_l1_24, kb_l1_29, kb_l1_30, kb_l1_31, kb_l1_38, kb_l1_88, kb_l1_100"
+  cleanroom_command_wall_seconds: "849.15, 790.16, 884.82"

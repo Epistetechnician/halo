@@ -1,0 +1,821 @@
+{
+ "ok": true,
+ "head": "15d5ef981bdc13c226a2e8da3e25074a3f44fdf9",
+ "expected_head": "15d5ef981bdc13c226a2e8da3e25074a3f44fdf9",
+ "checkout_clean": true,
+ "command": "python ft-inkling/eval.py --mode both --report_to none",
+ "wall_clock": {
+  "repo_setup_sec": 1.09,
+  "command_total_sec": 790.16,
+  "pre_base_data_span_sec": 4.76,
+  "base_model_download_plus_base_eval_span_sec": 496.97,
+  "adapter_and_final_model_load_plus_final_eval_span_sec": 288.42,
+  "cold_download_probe": {
+   "base_model_download_sec": 70.47,
+   "adapter_download_sec": 0.55,
+   "kernel_eval_data_download_sec": 0.05,
+   "regression_data_download_sec": 3.55,
+   "elapsed_sec": 75.56
+  },
+  "download_probe_note": "Probe uses a second cold HF cache after the exact command; subtract base_model_download_sec from the base span for an approximate base-eval-only time."
+ },
+ "events_rel_sec": {
+  "command_start": 0.0,
+  "base_header": 4.76,
+  "base_kernel_generation_start": 99.96,
+  "base_kernel_generation_end": 295.79,
+  "final_header": 501.73,
+  "final_kernel_generation_start": 504.9,
+  "final_kernel_generation_end": 672.57,
+  "results_written": 788.82,
+  "command_end": 790.16
+ },
+ "results": {
+  "base": {
+   "arena": {
+    "total": 12,
+    "correct": 0,
+    "correct_rate": 0.0,
+    "fast_ge_1_05x": 0,
+    "fast_rate": 0.0,
+    "mean_speedup_correct": 0.0,
+    "truncated": 12
+   },
+   "fresh": {
+    "total": 8,
+    "correct": 1,
+    "correct_rate": 0.125,
+    "fast_ge_1_05x": 0,
+    "fast_rate": 0.0,
+    "mean_speedup_correct": 1.0039,
+    "truncated": 8
+   },
+   "kernelbench": {
+    "total": 12,
+    "correct": 0,
+    "correct_rate": 0.0,
+    "fast_ge_1_05x": 0,
+    "fast_rate": 0.0,
+    "mean_speedup_correct": 0.0,
+    "truncated": 12
+   },
+   "gsm8k": {
+    "correct": 26,
+    "total": 32,
+    "accuracy": 0.8125
+   },
+   "mbpp": {
+    "correct": 9,
+    "total": 16,
+    "pass_at_1": 0.5625
+   },
+   "arena_details": [
+    {
+     "id": "k01_softcapped_swiglu",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": false,
+     "correct": false,
+     "error": "SyntaxError: invalid decimal literal (<cand>, line 10)"
+    },
+    {
+     "id": "k02_rmsnorm_silu_mul",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": false,
+     "correct": false,
+     "error": "SyntaxError: unterminated string literal (detected at line 19) (<cand>, line 19)"
+    },
+    {
+     "id": "k03_residual_rmsnorm",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": false,
+     "correct": false,
+     "error": "SyntaxError: unterminated string literal (detected at line 9) (<cand>, line 9)"
+    },
+    {
+     "id": "k04_geglu_proj",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": true,
+     "correct": false,
+     "error": "AssertionError: kernel_fn not defined"
+    },
+    {
+     "id": "k05_rope_apply",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": false,
+     "correct": false,
+     "error": "SyntaxError: invalid syntax (<cand>, line 1)"
+    },
+    {
+     "id": "k06_fused_softmax_mask",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": false,
+     "correct": false,
+     "error": "SyntaxError: unterminated string literal (detected at line 3) (<cand>, line 3)"
+    },
+    {
+     "id": "k07_qk_norm_scale",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": false,
+     "correct": false,
+     "error": "SyntaxError: unterminated string literal (detected at line 11) (<cand>, line 11)"
+    },
+    {
+     "id": "k08_squared_relu_ffn",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": false,
+     "correct": false,
+     "error": "SyntaxError: unterminated string literal (detected at line 3) (<cand>, line 3)"
+    },
+    {
+     "id": "k09_fused_l2_normalize_cosine",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": false,
+     "correct": false,
+     "error": "SyntaxError: invalid decimal literal (<cand>, line 9)"
+    },
+    {
+     "id": "k10_fused_logsumexp_ce",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": false,
+     "correct": false,
+     "error": "SyntaxError: unterminated string literal (detected at line 5) (<cand>, line 5)"
+    },
+    {
+     "id": "k11_loop_gate_blend",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": true,
+     "correct": false,
+     "error": "AssertionError: kernel_fn not defined"
+    },
+    {
+     "id": "k12_top2_moe_router",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": true,
+     "correct": false,
+     "error": "AssertionError: kernel_fn not defined"
+    }
+   ],
+   "fresh_details": [
+    {
+     "id": "u01_fused_rmsnorm_gelu",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": true,
+     "correct": false,
+     "error": "AssertionError: kernel_fn not defined"
+    },
+    {
+     "id": "u02_4d_scaled_causal_softmax",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": true,
+     "correct": true,
+     "max_err": 0.0,
+     "ref_ms": 0.0549,
+     "cand_ms": 0.0547,
+     "speedup": 1.0039
+    },
+    {
+     "id": "u03_dual_rmsnorm_pair",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": false,
+     "correct": false,
+     "error": "SyntaxError: unterminated string literal (detected at line 12) (<cand>, line 12)"
+    },
+    {
+     "id": "u04_fused_bias_silu_mul",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": false,
+     "correct": false,
+     "error": "SyntaxError: unterminated string literal (detected at line 5) (<cand>, line 5)"
+    },
+    {
+     "id": "u05_fused_row_cosine_sim",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": false,
+     "correct": false,
+     "error": "SyntaxError: unterminated string literal (detected at line 13) (<cand>, line 13)"
+    },
+    {
+     "id": "u06_fused_softcap_silu",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": true,
+     "correct": false,
+     "error": "AssertionError: kernel_fn not defined"
+    },
+    {
+     "id": "u07_fused_top3_router",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": false,
+     "correct": false,
+     "error": "SyntaxError: unterminated string literal (detected at line 5) (<cand>, line 5)"
+    },
+    {
+     "id": "u08_fused_residual_layernorm",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": false,
+     "correct": false,
+     "error": "SyntaxError: unterminated string literal (detected at line 9) (<cand>, line 9)"
+    }
+   ],
+   "kernelbench_details": [
+    {
+     "id": "kb_l1_23_softmax",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": false,
+     "correct": false,
+     "error": "SyntaxError: unterminated string literal (detected at line 3) (<cand>, line 3)"
+    },
+    {
+     "id": "kb_l1_24_log_softmax",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": false,
+     "correct": false,
+     "error": "SyntaxError: invalid decimal literal (<cand>, line 3)"
+    },
+    {
+     "id": "kb_l1_25_swish",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": false,
+     "correct": false,
+     "error": "SyntaxError: unterminated string literal (detected at line 7) (<cand>, line 7)"
+    },
+    {
+     "id": "kb_l1_29_softplus",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": false,
+     "correct": false,
+     "error": "SyntaxError: invalid character '\u2014' (U+2014) (<cand>, line 3)"
+    },
+    {
+     "id": "kb_l1_30_softsign",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": false,
+     "correct": false,
+     "error": "SyntaxError: invalid character '\u00b1' (U+00B1) (<cand>, line 5)"
+    },
+    {
+     "id": "kb_l1_31_elu",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": false,
+     "correct": false,
+     "error": "SyntaxError: invalid syntax (<cand>, line 1)"
+    },
+    {
+     "id": "kb_l1_38_l1_norm",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": true,
+     "correct": false,
+     "error": "AssertionError: kernel_fn not defined"
+    },
+    {
+     "id": "kb_l1_40_layernorm",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": false,
+     "correct": false,
+     "error": "SyntaxError: invalid character '\u2014' (U+2014) (<cand>, line 9)"
+    },
+    {
+     "id": "kb_l1_47_sum_reduction",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": false,
+     "correct": false,
+     "error": "SyntaxError: invalid character '\u2014' (U+2014) (<cand>, line 7)"
+    },
+    {
+     "id": "kb_l1_88_mingpt_new_gelu",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": false,
+     "correct": false,
+     "error": "SyntaxError: invalid syntax (<cand>, line 1)"
+    },
+    {
+     "id": "kb_l1_100_hinge_loss",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": false,
+     "correct": false,
+     "error": "SyntaxError: unterminated string literal (detected at line 7) (<cand>, line 7)"
+    },
+    {
+     "id": "kb_l2_09_matmul_sub_mul_relu",
+     "n_tok": 1024,
+     "truncated": true,
+     "compiled": true,
+     "correct": false,
+     "error": "AssertionError: kernel_fn not defined"
+    }
+   ]
+  },
+  "final": {
+   "arena": {
+    "total": 12,
+    "correct": 5,
+    "correct_rate": 0.4167,
+    "fast_ge_1_05x": 5,
+    "fast_rate": 0.4167,
+    "mean_speedup_correct": 3.4626,
+    "truncated": 0
+   },
+   "fresh": {
+    "total": 8,
+    "correct": 6,
+    "correct_rate": 0.75,
+    "fast_ge_1_05x": 6,
+    "fast_rate": 0.75,
+    "mean_speedup_correct": 4.0065,
+    "truncated": 0
+   },
+   "kernelbench": {
+    "total": 12,
+    "correct": 8,
+    "correct_rate": 0.6667,
+    "fast_ge_1_05x": 8,
+    "fast_rate": 0.6667,
+    "mean_speedup_correct": 4.751,
+    "truncated": 0
+   },
+   "gsm8k": {
+    "correct": 27,
+    "total": 32,
+    "accuracy": 0.8438
+   },
+   "mbpp": {
+    "correct": 13,
+    "total": 16,
+    "pass_at_1": 0.8125
+   },
+   "arena_details": [
+    {
+     "id": "k01_softcapped_swiglu",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": false,
+     "correct": false,
+     "error": " line 28, in <module>\n    from triton_kernels import fused_swiglu_softcap\nImportError: cannot import name 'fused_swiglu_softcap' from 'triton_kernels' (/usr/local/lib/python3.12/dist-packages/triton_kernels/__init__.py)\n"
+    },
+    {
+     "id": "k02_rmsnorm_silu_mul",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": true,
+     "max_err": 2.0,
+     "ref_ms": 1.5006,
+     "cand_ms": 0.386,
+     "speedup": 3.8879
+    },
+    {
+     "id": "k03_residual_rmsnorm",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": true,
+     "max_err": 0.03125,
+     "ref_ms": 1.4976,
+     "cand_ms": 0.3853,
+     "speedup": 3.8867
+    },
+    {
+     "id": "k04_geglu_proj",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": false,
+     "error": "RuntimeError: shape '[16, 256, 1024]' is invalid for input of size 8388608"
+    },
+    {
+     "id": "k05_rope_apply",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": false,
+     "error": "ValueError: too many values to unpack (expected 2)"
+    },
+    {
+     "id": "k06_fused_softmax_mask",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": false,
+     "error": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be async"
+    },
+    {
+     "id": "k07_qk_norm_scale",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": true,
+     "max_err": 0.03125,
+     "ref_ms": 1.1047,
+     "cand_ms": 0.5373,
+     "speedup": 2.0561
+    },
+    {
+     "id": "k08_squared_relu_ffn",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": false,
+     "error": "ValueError: too many values to unpack (expected 2)"
+    },
+    {
+     "id": "k09_fused_l2_normalize_cosine",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": true,
+     "max_err": 0.000122,
+     "ref_ms": 1.1048,
+     "cand_ms": 0.5368,
+     "speedup": 2.0581
+    },
+    {
+     "id": "k10_fused_logsumexp_ce",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": true,
+     "max_err": 4e-06,
+     "ref_ms": 0.2357,
+     "cand_ms": 0.0435,
+     "speedup": 5.4242
+    },
+    {
+     "id": "k11_loop_gate_blend",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": false,
+     "error": "AssertionError: max_err=0.25"
+    },
+    {
+     "id": "k12_top2_moe_router",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": false,
+     "error": "CompilationError: at 5:13:\ndef _router_top2(x_ptr, w_ptr, v_ptr, i_ptr, N, D: tl.constexpr, E: tl.constexpr, BLOCK_N: tl.constexpr):\n    pid = tl.program_id(0)\n    offs_n = pid * BLOCK_N + tl.arange(0, BLOCK_N)\n    n_mask = offs_n < N\n   "
+    }
+   ],
+   "fresh_details": [
+    {
+     "id": "u01_fused_rmsnorm_gelu",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": true,
+     "max_err": 0.03125,
+     "ref_ms": 0.1445,
+     "cand_ms": 0.037,
+     "speedup": 3.9071
+    },
+    {
+     "id": "u02_4d_scaled_causal_softmax",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": false,
+     "error": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be async"
+    },
+    {
+     "id": "u03_dual_rmsnorm_pair",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": true,
+     "max_err": 0.03125,
+     "ref_ms": 0.1117,
+     "cand_ms": 0.0419,
+     "speedup": 2.6694
+    },
+    {
+     "id": "u04_fused_bias_silu_mul",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": true,
+     "max_err": 8.0,
+     "ref_ms": 0.0559,
+     "cand_ms": 0.0357,
+     "speedup": 1.5646
+    },
+    {
+     "id": "u05_fused_row_cosine_sim",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": true,
+     "max_err": 0.000122,
+     "ref_ms": 0.1725,
+     "cand_ms": 0.038,
+     "speedup": 4.5381
+    },
+    {
+     "id": "u06_fused_softcap_silu",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": true,
+     "max_err": 0.0,
+     "ref_ms": 0.1178,
+     "cand_ms": 0.0323,
+     "speedup": 3.6457
+    },
+    {
+     "id": "u07_fused_top3_router",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": false,
+     "error": "AssertionError: max_err=0.279296875"
+    },
+    {
+     "id": "u08_fused_residual_layernorm",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": true,
+     "max_err": 0.03125,
+     "ref_ms": 0.2725,
+     "cand_ms": 0.0353,
+     "speedup": 7.714
+    }
+   ],
+   "kernelbench_details": [
+    {
+     "id": "kb_l1_23_softmax",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": true,
+     "max_err": 1.5e-05,
+     "ref_ms": 0.0724,
+     "cand_ms": 0.0299,
+     "speedup": 2.419
+    },
+    {
+     "id": "kb_l1_24_log_softmax",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": true,
+     "max_err": 0.25,
+     "ref_ms": 0.4518,
+     "cand_ms": 0.318,
+     "speedup": 1.4204
+    },
+    {
+     "id": "kb_l1_25_swish",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": false,
+     "error": "RuntimeError: Cannot call @triton.jit'd outside of the scope of a kernel"
+    },
+    {
+     "id": "kb_l1_29_softplus",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": true,
+     "max_err": 3.1e-05,
+     "ref_ms": 0.452,
+     "cand_ms": 0.3186,
+     "speedup": 1.4186
+    },
+    {
+     "id": "kb_l1_30_softsign",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": true,
+     "max_err": 0.0,
+     "ref_ms": 0.2059,
+     "cand_ms": 0.0373,
+     "speedup": 5.5224
+    },
+    {
+     "id": "kb_l1_31_elu",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": true,
+     "max_err": 0.0,
+     "ref_ms": 0.1226,
+     "cand_ms": 0.0395,
+     "speedup": 3.1056
+    },
+    {
+     "id": "kb_l1_38_l1_norm",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": true,
+     "max_err": 0.015625,
+     "ref_ms": 0.1092,
+     "cand_ms": 0.0275,
+     "speedup": 3.9733
+    },
+    {
+     "id": "kb_l1_40_layernorm",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": false,
+     "error": "ValueError: too many values to unpack (expected 2)"
+    },
+    {
+     "id": "kb_l1_47_sum_reduction",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": false,
+     "error": "ValueError: too many values to unpack (expected 2)"
+    },
+    {
+     "id": "kb_l1_88_mingpt_new_gelu",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": true,
+     "max_err": 0.0,
+     "ref_ms": 0.6879,
+     "cand_ms": 0.0431,
+     "speedup": 15.964
+    },
+    {
+     "id": "kb_l1_100_hinge_loss",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": true,
+     "max_err": 0.0,
+     "ref_ms": 0.1387,
+     "cand_ms": 0.0331,
+     "speedup": 4.1847
+    },
+    {
+     "id": "kb_l2_09_matmul_sub_mul_relu",
+     "n_tok": 919,
+     "truncated": false,
+     "compiled": true,
+     "correct": false,
+     "error": "AssertionError: max_err=1.2109375"
+    }
+   ]
+  }
+ },
+ "log_tail": [
+  "[    4.0s] ",
+  "[    4.0s] Generating train split:   0%|          | 0/7473 [00:00<?, ? examples/s]",
+  "[    4.0s] Generating train split: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 7473/7473 [00:00<00:00, 398024.53 examples/s]",
+  "[    4.0s] ",
+  "[    4.0s] Generating test split:   0%|          | 0/1319 [00:00<?, ? examples/s]",
+  "[    4.0s] Generating test split: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1319/1319 [00:00<00:00, 290912.71 examples/s]",
+  "[    4.7s] ",
+  "[    4.7s] Generating train split:   0%|          | 0/120 [00:00<?, ? examples/s]",
+  "[    4.7s] Generating train split: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 120/120 [00:00<00:00, 42002.54 examples/s]",
+  "[    4.7s] ",
+  "[    4.8s] Generating test split:   0%|          | 0/257 [00:00<?, ? examples/s]",
+  "[    4.8s] Generating test split: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 257/257 [00:00<00:00, 119425.67 examples/s]",
+  "[    4.8s] ",
+  "[    4.8s] Generating validation split:   0%|          | 0/43 [00:00<?, ? examples/s]",
+  "[    4.8s] Generating validation split: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 43/43 [00:00<00:00, 23557.35 examples/s]",
+  "[    4.8s] ",
+  "[    4.8s] Generating prompt split:   0%|          | 0/7 [00:00<?, ? examples/s]",
+  "[    4.8s] Generating prompt split: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 7/7 [00:00<00:00, 3694.49 examples/s]",
+  "[    4.8s] === Evaluating base ===",
+  "[   14.9s] [transformers] Unknown quantization type, got modelopt - supported types are: ['awq', 'bitsandbytes_4bit', 'bitsandbytes_8bit', 'gptq', 'aqlm', 'quanto', 'quark', 'fouroversix', 'fp_quant', 'eetq', 'higgs', 'hqq', 'compressed-tensors', 'fbgemm_fp8', 'torchao', 'bitnet', 'vptq', 'spqr', 'fp8', 'gguf', 'nvfp4', 'mxfp8', 'auto-round', 'mxfp4', 'metal', 'sinq', 'gemma']. Hence, we will skip the quantization. To remove the warning, you can delete the quantization_config attribute in config.json",
+  "[   85.6s] ",
+  "[   85.7s] Loading weights:   0%|          | 0/1115 [00:00<?, ?it/s]",
+  "[   86.3s] Loading weights:   4%|\u258d         | 45/1115 [00:00<00:03, 301.65it/s]",
+  "[   86.6s] Loading weights:   7%|\u258b         | 76/1115 [00:00<00:11, 94.22it/s] ",
+  "[   86.8s] Loading weights:   9%|\u2589         | 105/1115 [00:00<00:10, 97.25it/s]",
+  "[   87.1s] Loading weights:  11%|\u2588         | 125/1115 [00:01<00:10, 95.35it/s]",
+  "[   87.3s] Loading weights:  13%|\u2588\u258e        | 145/1115 [00:01<00:11, 84.88it/s]",
+  "[   87.6s] Loading weights:  15%|\u2588\u258d        | 167/1115 [00:01<00:10, 90.35it/s]",
+  "[   87.8s] Loading weights:  18%|\u2588\u258a        | 201/1115 [00:02<00:09, 100.81it/s]",
+  "[   88.1s] Loading weights:  21%|\u2588\u2588        | 233/1115 [00:02<00:07, 111.77it/s]",
+  "[   88.4s] Loading weights:  24%|\u2588\u2588\u258d       | 265/1115 [00:02<00:07, 112.14it/s]",
+  "[   88.6s] Loading weights:  27%|\u2588\u2588\u258b       | 297/1115 [00:02<00:07, 108.99it/s]",
+  "[   88.9s] Loading weights:  30%|\u2588\u2588\u2589       | 329/1115 [00:03<00:06, 119.02it/s]",
+  "[   89.1s] Loading weights:  33%|\u2588\u2588\u2588\u258e      | 363/1115 [00:03<00:06, 117.45it/s]",
+  "[   89.4s] Loading weights:  36%|\u2588\u2588\u2588\u258c      | 397/1115 [00:03<00:05, 126.96it/s]",
+  "[   89.7s] Loading weights:  38%|\u2588\u2588\u2588\u258a      | 429/1115 [00:03<00:05, 119.11it/s]",
+  "[   90.0s] Loading weights:  41%|\u2588\u2588\u2588\u2588\u258f     | 461/1115 [00:04<00:05, 126.16it/s]",
+  "[   90.2s] Loading weights:  44%|\u2588\u2588\u2588\u2588\u258d     | 493/1115 [00:04<00:05, 118.74it/s]",
+  "[   90.5s] Loading weights:  47%|\u2588\u2588\u2588\u2588\u258b     | 525/1115 [00:04<00:04, 127.00it/s]",
+  "[   90.7s] Loading weights:  50%|\u2588\u2588\u2588\u2588\u2588     | 559/1115 [00:04<00:04, 123.90it/s]",
+  "[   91.0s] Loading weights:  52%|\u2588\u2588\u2588\u2588\u2588\u258f    | 581/1115 [00:05<00:04, 118.39it/s]",
+  "[   95.8s] Loading weights:  54%|\u2588\u2588\u2588\u2588\u2588\u258d    | 601/1115 [00:05<00:05, 99.11it/s] ",
+  "[   97.3s] Loading weights:  56%|\u2588\u2588\u2588\u2588\u2588\u258c    | 621/1115 [00:10<00:32, 14.99it/s]",
+  "[   99.8s] Loading weights:  59%|\u2588\u2588\u2588\u2588\u2588\u2589    | 661/1115 [00:11<00:24, 18.54it/s]",
+  "[   99.8s] Loading weights:  61%|\u2588\u2588\u2588\u2588\u2588\u2588\u258f   | 683/1115 [00:14<00:29, 14.50it/s]",
+  "[   99.8s] Loading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1115/1115 [00:14<00:00, 78.25it/s]",
+  "[  100.0s] === Generating 32 kernel responses for base ===",
+  "[  295.8s] === Generated 32 kernel responses for base ===",
+  "[  295.8s]   [base-arena] k01_softcapped_swiglu            tok=1024 ok=False sp=0.000x err=SyntaxError: invalid decimal literal (<cand>, line 10)",
+  "[  295.8s]   [base-arena] k02_rmsnorm_silu_mul             tok=1024 ok=False sp=0.000x err=SyntaxError: unterminated string literal (detected at line 1",
+  "[  295.8s]   [base-arena] k03_residual_rmsnorm             tok=1024 ok=False sp=0.000x err=SyntaxError: unterminated string literal (detected at line 9",
+  "[  295.8s]   [base-arena] k04_geglu_proj                   tok=1024 ok=False sp=0.000x err=AssertionError: kernel_fn not defined",
+  "[  295.8s]   [base-arena] k05_rope_apply                   tok=1024 ok=False sp=0.000x err=SyntaxError: invalid syntax (<cand>, line 1)",
+  "[  295.8s]   [base-arena] k06_fused_softmax_mask           tok=1024 ok=False sp=0.000x err=SyntaxError: unterminated string literal (detected at line 3",
+  "[  295.8s]   [base-arena] k07_qk_norm_scale                tok=1024 ok=False sp=0.000x err=SyntaxError: unterminated string literal (detected at line 1",
+  "[  295.8s]   [base-arena] k08_squared_relu_ffn             tok=1024 ok=False sp=0.000x err=SyntaxError: unterminated string literal (detected at line 3",
+  "[  295.8s]   [base-arena] k09_fused_l2_normalize_cosine    tok=1024 ok=False sp=0.000x err=SyntaxError: invalid decimal literal (<cand>, line 9)",
+  "[  295.8s]   [base-arena] k10_fused_logsumexp_ce           tok=1024 ok=False sp=0.000x err=SyntaxError: unterminated string literal (detected at line 5",
+  "[  295.8s]   [base-arena] k11_loop_gate_blend              tok=1024 ok=False sp=0.000x err=AssertionError: kernel_fn not defined",
+  "[  295.8s]   [base-arena] k12_top2_moe_router              tok=1024 ok=False sp=0.000x err=AssertionError: kernel_fn not defined",
+  "[  298.3s]   [base-fresh] u01_fused_rmsnorm_gelu           tok=1024 ok=False sp=0.000x err=AssertionError: kernel_fn not defined",
+  "[  298.3s]   [base-fresh] u02_4d_scaled_causal_softmax     tok=1024 ok=True  sp=1.004x err=",
+  "[  298.3s]   [base-fresh] u03_dual_rmsnorm_pair            tok=1024 ok=False sp=0.000x err=SyntaxError: unterminated string literal (detected at line 1",
+  "[  298.3s]   [base-fresh] u04_fused_bias_silu_mul          tok=1024 ok=False sp=0.000x err=SyntaxError: unterminated string literal (detected at line 5",
+  "[  298.3s]   [base-fresh] u05_fused_row_cosine_sim         tok=1024 ok=False sp=0.000x err=SyntaxError: unterminated string literal (detected at line 1",
+  "[  298.3s]   [base-fresh] u06_fused_softcap_silu           tok=1024 ok=False sp=0.000x err=AssertionError: kernel_fn not defined",
+  "[  298.3s]   [base-fresh] u07_fused_top3_router            tok=1024 ok=False sp=0.000x err=SyntaxError: unterminated string literal (detected at line 5",
+  "[  298.3s]   [base-fresh] u08_fused_residual_layernorm     tok=1024 ok=False sp=0.000x err=SyntaxError: unterminated string literal (detected at line 9",
+  "[  298.4s]   [base-kernelbench] kb_l1_23_softmax                 tok=1024 ok=False sp=0.000x err=SyntaxError: unterminated string literal (detected at line 3",
+  "[  298.4s]   [base-kernelbench] kb_l1_24_log_softmax             tok=1024 ok=False sp=0.000x err=SyntaxError: invalid decimal literal (<cand>, line 3)",
+  "[  298.4s]   [base-kernelbench] kb_l1_25_swish                   tok=1024 ok=False sp=0.000x err=SyntaxError: unterminated string literal (detected at line 7",
+  "[  298.4s]   [base-kernelbench] kb_l1_29_softplus                tok=1024 ok=False sp=0.000x err=SyntaxError: invalid character '\u2014' (U+2014) (<cand>, line 3)",
+  "[  298.4s]   [base-kernelbench] kb_l1_30_softsign                tok=1024 ok=False sp=0.000x err=SyntaxError: invalid character '\u00b1' (U+00B1) (<cand>, line 5)",
+  "[  298.4s]   [base-kernelbench] kb_l1_31_elu                     tok=1024 ok=False sp=0.000x err=SyntaxError: invalid syntax (<cand>, line 1)",
+  "[  298.4s]   [base-kernelbench] kb_l1_38_l1_norm                 tok=1024 ok=False sp=0.000x err=AssertionError: kernel_fn not defined",
+  "[  298.4s]   [base-kernelbench] kb_l1_40_layernorm               tok=1024 ok=False sp=0.000x err=SyntaxError: invalid character '\u2014' (U+2014) (<cand>, line 9)",
+  "[  298.4s]   [base-kernelbench] kb_l1_47_sum_reduction           tok=1024 ok=False sp=0.000x err=SyntaxError: invalid character '\u2014' (U+2014) (<cand>, line 7)",
+  "[  298.4s]   [base-kernelbench] kb_l1_88_mingpt_new_gelu         tok=1024 ok=False sp=0.000x err=SyntaxError: invalid syntax (<cand>, line 1)",
+  "[  298.4s]   [base-kernelbench] kb_l1_100_hinge_loss             tok=1024 ok=False sp=0.000x err=SyntaxError: unterminated string literal (detected at line 7",
+  "[  298.4s]   [base-kernelbench] kb_l2_09_matmul_sub_mul_relu     tok=1024 ok=False sp=0.000x err=AssertionError: kernel_fn not defined",
+  "[  501.7s] RESULTS_BASE_JSON:{\"arena\": {\"total\": 12, \"correct\": 0, \"correct_rate\": 0.0, \"fast_ge_1_05x\": 0, \"fast_rate\": 0.0, \"mean_speedup_correct\": 0.0, \"truncated\": 12}, \"fresh\": {\"total\": 8, \"correct\": 1, \"correct_rate\": 0.125, \"fast_ge_1_05x\": 0, \"fast_rate\": 0.0, \"mean_speedup_correct\": 1.0039, \"truncated\": 8}, \"kernelbench\": {\"total\": 12, \"correct\": 0, \"correct_rate\": 0.0, \"fast_ge_1_05x\": 0, \"fast_rate\": 0.0, \"mean_speedup_correct\": 0.0, \"truncated\": 12}, \"gsm8k\": {\"correct\": 26, \"total\": 32, \"accuracy\": 0.8125}, \"mbpp\": {\"correct\": 9, \"total\": 16, \"pass_at_1\": 0.5625}, \"arena_details\": [{\"id\": \"k01_softcapped_swiglu\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": false, \"correct\": false, \"error\": \"SyntaxError: invalid decimal literal (<cand>, line 10)\"}, {\"id\": \"k02_rmsnorm_silu_mul\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": false, \"correct\": false, \"error\": \"SyntaxError: unterminated string literal (detected at line 19) (<cand>, line 19)\"}, {\"id\": \"k03_residual_rmsnorm\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": false, \"correct\": false, \"error\": \"SyntaxError: unterminated string literal (detected at line 9) (<cand>, line 9)\"}, {\"id\": \"k04_geglu_proj\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": true, \"correct\": false, \"error\": \"AssertionError: kernel_fn not defined\"}, {\"id\": \"k05_rope_apply\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": false, \"correct\": false, \"error\": \"SyntaxError: invalid syntax (<cand>, line 1)\"}, {\"id\": \"k06_fused_softmax_mask\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": false, \"correct\": false, \"error\": \"SyntaxError: unterminated string literal (detected at line 3) (<cand>, line 3)\"}, {\"id\": \"k07_qk_norm_scale\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": false, \"correct\": false, \"error\": \"SyntaxError: unterminated string literal (detected at line 11) (<cand>, line 11)\"}, {\"id\": \"k08_squared_relu_ffn\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": false, \"correct\": false, \"error\": \"SyntaxError: unterminated string literal (detected at line 3) (<cand>, line 3)\"}, {\"id\": \"k09_fused_l2_normalize_cosine\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": false, \"correct\": false, \"error\": \"SyntaxError: invalid decimal literal (<cand>, line 9)\"}, {\"id\": \"k10_fused_logsumexp_ce\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": false, \"correct\": false, \"error\": \"SyntaxError: unterminated string literal (detected at line 5) (<cand>, line 5)\"}, {\"id\": \"k11_loop_gate_blend\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": true, \"correct\": false, \"error\": \"AssertionError: kernel_fn not defined\"}, {\"id\": \"k12_top2_moe_router\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": true, \"correct\": false, \"error\": \"AssertionError: kernel_fn not defined\"}], \"fresh_details\": [{\"id\": \"u01_fused_rmsnorm_gelu\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": true, \"correct\": false, \"error\": \"AssertionError: kernel_fn not defined\"}, {\"id\": \"u02_4d_scaled_causal_softmax\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": true, \"correct\": true, \"max_err\": 0.0, \"ref_ms\": 0.0549, \"cand_ms\": 0.0547, \"speedup\": 1.0039}, {\"id\": \"u03_dual_rmsnorm_pair\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": false, \"correct\": false, \"error\": \"SyntaxError: unterminated string literal (detected at line 12) (<cand>, line 12)\"}, {\"id\": \"u04_fused_bias_silu_mul\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": false, \"correct\": false, \"error\": \"SyntaxError: unterminated string literal (detected at line 5) (<cand>, line 5)\"}, {\"id\": \"u05_fused_row_cosine_sim\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": false, \"correct\": false, \"error\": \"SyntaxError: unterminated string literal (detected at line 13) (<cand>, line 13)\"}, {\"id\": \"u06_fused_softcap_silu\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": true, \"correct\": false, \"error\": \"AssertionError: kernel_fn not defined\"}, {\"id\": \"u07_fused_top3_router\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": false, \"correct\": false, \"error\": \"SyntaxError: unterminated string literal (detected at line 5) (<cand>, line 5)\"}, {\"id\": \"u08_fused_residual_layernorm\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": false, \"correct\": false, \"error\": \"SyntaxError: unterminated string literal (detected at line 9) (<cand>, line 9)\"}], \"kernelbench_details\": [{\"id\": \"kb_l1_23_softmax\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": false, \"correct\": false, \"error\": \"SyntaxError: unterminated string literal (detected at line 3) (<cand>, line 3)\"}, {\"id\": \"kb_l1_24_log_softmax\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": false, \"correct\": false, \"error\": \"SyntaxError: invalid decimal literal (<cand>, line 3)\"}, {\"id\": \"kb_l1_25_swish\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": false, \"correct\": false, \"error\": \"SyntaxError: unterminated string literal (detected at line 7) (<cand>, line 7)\"}, {\"id\": \"kb_l1_29_softplus\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": false, \"correct\": false, \"error\": \"SyntaxError: invalid character '\\u2014' (U+2014) (<cand>, line 3)\"}, {\"id\": \"kb_l1_30_softsign\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": false, \"correct\": false, \"error\": \"SyntaxError: invalid character '\\u00b1' (U+00B1) (<cand>, line 5)\"}, {\"id\": \"kb_l1_31_elu\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": false, \"correct\": false, \"error\": \"SyntaxError: invalid syntax (<cand>, line 1)\"}, {\"id\": \"kb_l1_38_l1_norm\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": true, \"correct\": false, \"error\": \"AssertionError: kernel_fn not defined\"}, {\"id\": \"kb_l1_40_layernorm\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": false, \"correct\": false, \"error\": \"SyntaxError: invalid character '\\u2014' (U+2014) (<cand>, line 9)\"}, {\"id\": \"kb_l1_47_sum_reduction\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": false, \"correct\": false, \"error\": \"SyntaxError: invalid character '\\u2014' (U+2014) (<cand>, line 7)\"}, {\"id\": \"kb_l1_88_mingpt_new_gelu\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": false, \"correct\": false, \"error\": \"SyntaxError: invalid syntax (<cand>, line 1)\"}, {\"id\": \"kb_l1_100_hinge_loss\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": false, \"correct\": false, \"error\": \"SyntaxError: unterminated string literal (detected at line 7) (<cand>, line 7)\"}, {\"id\": \"kb_l2_09_matmul_sub_mul_relu\", \"n_tok\": 1024, \"truncated\": true, \"compiled\": true, \"correct\": false, \"error\": \"AssertionError: kernel_fn not defined\"}]}",
+  "[  501.7s] === Evaluating final ===",
+  "[  504.9s] === Generating 32 kernel responses for final ===",
+  "[  672.6s] === Generated 32 kernel responses for final ===",
+  "[  684.4s]   [final-arena] k01_softcapped_swiglu            tok= 919 ok=False sp=0.000x err= line 28, in <module>",
+  "[  684.4s]     from triton_kernels import fused_s",
+  "[  684.4s]   [final-arena] k02_rmsnorm_silu_mul             tok= 919 ok=True  sp=3.888x err=",
+  "[  684.4s]   [final-arena] k03_residual_rmsnorm             tok= 919 ok=True  sp=3.887x err=",
+  "[  684.4s]   [final-arena] k04_geglu_proj                   tok= 919 ok=False sp=0.000x err=RuntimeError: shape '[16, 256, 1024]' is invalid for input o",
+  "[  684.4s]   [final-arena] k05_rope_apply                   tok= 919 ok=False sp=0.000x err=ValueError: too many values to unpack (expected 2)",
+  "[  684.4s]   [final-arena] k06_fused_softmax_mask           tok= 919 ok=False sp=0.000x err=AcceleratorError: CUDA error: an illegal memory access was e",
+  "[  684.4s]   [final-arena] k07_qk_norm_scale                tok= 919 ok=True  sp=2.056x err=",
+  "[  684.4s]   [final-arena] k08_squared_relu_ffn             tok= 919 ok=False sp=0.000x err=ValueError: too many values to unpack (expected 2)",
+  "[  684.4s]   [final-arena] k09_fused_l2_normalize_cosine    tok= 919 ok=True  sp=2.058x err=",
+  "[  684.4s]   [final-arena] k10_fused_logsumexp_ce           tok= 919 ok=True  sp=5.424x err=",
+  "[  684.4s]   [final-arena] k11_loop_gate_blend              tok= 919 ok=False sp=0.000x err=AssertionError: max_err=0.25",
+  "[  684.4s]   [final-arena] k12_top2_moe_router              tok= 919 ok=False sp=0.000x err=CompilationError: at 5:13:",
+  "[  684.4s] def _router_top2(x_ptr, w_ptr, v_",
+  "[  692.5s]   [final-fresh] u01_fused_rmsnorm_gelu           tok= 919 ok=True  sp=3.907x err=",
+  "[  692.5s]   [final-fresh] u02_4d_scaled_causal_softmax     tok= 919 ok=False sp=0.000x err=AcceleratorError: CUDA error: an illegal memory access was e",
+  "[  692.5s]   [final-fresh] u03_dual_rmsnorm_pair            tok= 919 ok=True  sp=2.669x err=",
+  "[  692.5s]   [final-fresh] u04_fused_bias_silu_mul          tok= 919 ok=True  sp=1.565x err=",
+  "[  692.5s]   [final-fresh] u05_fused_row_cosine_sim         tok= 919 ok=True  sp=4.538x err=",
+  "[  692.5s]   [final-fresh] u06_fused_softcap_silu           tok= 919 ok=True  sp=3.646x err=",
+  "[  692.5s]   [final-fresh] u07_fused_top3_router            tok= 919 ok=False sp=0.000x err=AssertionError: max_err=0.279296875",
+  "[  692.5s]   [final-fresh] u08_fused_residual_layernorm     tok= 919 ok=True  sp=7.714x err=",
+  "[  703.8s]   [final-kernelbench] kb_l1_23_softmax                 tok= 919 ok=True  sp=2.419x err=",
+  "[  703.8s]   [final-kernelbench] kb_l1_24_log_softmax             tok= 919 ok=True  sp=1.420x err=",
+  "[  703.8s]   [final-kernelbench] kb_l1_25_swish                   tok= 919 ok=False sp=0.000x err=RuntimeError: Cannot call @triton.jit'd outside of the scope",
+  "[  703.8s]   [final-kernelbench] kb_l1_29_softplus                tok= 919 ok=True  sp=1.419x err=",
+  "[  703.8s]   [final-kernelbench] kb_l1_30_softsign                tok= 919 ok=True  sp=5.522x err=",
+  "[  703.8s]   [final-kernelbench] kb_l1_31_elu                     tok= 919 ok=True  sp=3.106x err=",
+  "[  703.8s]   [final-kernelbench] kb_l1_38_l1_norm                 tok= 919 ok=True  sp=3.973x err=",
+  "[  703.8s]   [final-kernelbench] kb_l1_40_layernorm               tok= 919 ok=False sp=0.000x err=ValueError: too many values to unpack (expected 2)",
+  "[  703.8s]   [final-kernelbench] kb_l1_47_sum_reduction           tok= 919 ok=False sp=0.000x err=ValueError: too many values to unpack (expected 2)",
+  "[  703.8s]   [final-kernelbench] kb_l1_88_mingpt_new_gelu         tok= 919 ok=True  sp=15.964x err=",
+  "[  703.8s]   [final-kernelbench] kb_l1_100_hinge_loss             tok= 919 ok=True  sp=4.185x err=",
+  "[  703.8s]   [final-kernelbench] kb_l2_09_matmul_sub_mul_relu     tok= 919 ok=False sp=0.000x err=AssertionError: max_err=1.2109375",
+  "[  788.8s] RESULTS_FINAL_JSON:{\"arena\": {\"total\": 12, \"correct\": 5, \"correct_rate\": 0.4167, \"fast_ge_1_05x\": 5, \"fast_rate\": 0.4167, \"mean_speedup_correct\": 3.4626, \"truncated\": 0}, \"fresh\": {\"total\": 8, \"correct\": 6, \"correct_rate\": 0.75, \"fast_ge_1_05x\": 6, \"fast_rate\": 0.75, \"mean_speedup_correct\": 4.0065, \"truncated\": 0}, \"kernelbench\": {\"total\": 12, \"correct\": 8, \"correct_rate\": 0.6667, \"fast_ge_1_05x\": 8, \"fast_rate\": 0.6667, \"mean_speedup_correct\": 4.751, \"truncated\": 0}, \"gsm8k\": {\"correct\": 27, \"total\": 32, \"accuracy\": 0.8438}, \"mbpp\": {\"correct\": 13, \"total\": 16, \"pass_at_1\": 0.8125}, \"arena_details\": [{\"id\": \"k01_softcapped_swiglu\", \"n_tok\": 919, \"truncated\": false, \"compiled\": false, \"correct\": false, \"error\": \" line 28, in <module>\\n    from triton_kernels import fused_swiglu_softcap\\nImportError: cannot import name 'fused_swiglu_softcap' from 'triton_kernels' (/usr/local/lib/python3.12/dist-packages/triton_kernels/__init__.py)\\n\"}, {\"id\": \"k02_rmsnorm_silu_mul\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": true, \"max_err\": 2.0, \"ref_ms\": 1.5006, \"cand_ms\": 0.386, \"speedup\": 3.8879}, {\"id\": \"k03_residual_rmsnorm\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": true, \"max_err\": 0.03125, \"ref_ms\": 1.4976, \"cand_ms\": 0.3853, \"speedup\": 3.8867}, {\"id\": \"k04_geglu_proj\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": false, \"error\": \"RuntimeError: shape '[16, 256, 1024]' is invalid for input of size 8388608\"}, {\"id\": \"k05_rope_apply\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": false, \"error\": \"ValueError: too many values to unpack (expected 2)\"}, {\"id\": \"k06_fused_softmax_mask\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": false, \"error\": \"AcceleratorError: CUDA error: an illegal memory access was encountered\\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\\nCUDA kernel errors might be async\"}, {\"id\": \"k07_qk_norm_scale\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": true, \"max_err\": 0.03125, \"ref_ms\": 1.1047, \"cand_ms\": 0.5373, \"speedup\": 2.0561}, {\"id\": \"k08_squared_relu_ffn\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": false, \"error\": \"ValueError: too many values to unpack (expected 2)\"}, {\"id\": \"k09_fused_l2_normalize_cosine\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": true, \"max_err\": 0.000122, \"ref_ms\": 1.1048, \"cand_ms\": 0.5368, \"speedup\": 2.0581}, {\"id\": \"k10_fused_logsumexp_ce\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": true, \"max_err\": 4e-06, \"ref_ms\": 0.2357, \"cand_ms\": 0.0435, \"speedup\": 5.4242}, {\"id\": \"k11_loop_gate_blend\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": false, \"error\": \"AssertionError: max_err=0.25\"}, {\"id\": \"k12_top2_moe_router\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": false, \"error\": \"CompilationError: at 5:13:\\ndef _router_top2(x_ptr, w_ptr, v_ptr, i_ptr, N, D: tl.constexpr, E: tl.constexpr, BLOCK_N: tl.constexpr):\\n    pid = tl.program_id(0)\\n    offs_n = pid * BLOCK_N + tl.arange(0, BLOCK_N)\\n    n_mask = offs_n < N\\n   \"}], \"fresh_details\": [{\"id\": \"u01_fused_rmsnorm_gelu\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": true, \"max_err\": 0.03125, \"ref_ms\": 0.1445, \"cand_ms\": 0.037, \"speedup\": 3.9071}, {\"id\": \"u02_4d_scaled_causal_softmax\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": false, \"error\": \"AcceleratorError: CUDA error: an illegal memory access was encountered\\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\\nCUDA kernel errors might be async\"}, {\"id\": \"u03_dual_rmsnorm_pair\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": true, \"max_err\": 0.03125, \"ref_ms\": 0.1117, \"cand_ms\": 0.0419, \"speedup\": 2.6694}, {\"id\": \"u04_fused_bias_silu_mul\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": true, \"max_err\": 8.0, \"ref_ms\": 0.0559, \"cand_ms\": 0.0357, \"speedup\": 1.5646}, {\"id\": \"u05_fused_row_cosine_sim\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": true, \"max_err\": 0.000122, \"ref_ms\": 0.1725, \"cand_ms\": 0.038, \"speedup\": 4.5381}, {\"id\": \"u06_fused_softcap_silu\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": true, \"max_err\": 0.0, \"ref_ms\": 0.1178, \"cand_ms\": 0.0323, \"speedup\": 3.6457}, {\"id\": \"u07_fused_top3_router\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": false, \"error\": \"AssertionError: max_err=0.279296875\"}, {\"id\": \"u08_fused_residual_layernorm\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": true, \"max_err\": 0.03125, \"ref_ms\": 0.2725, \"cand_ms\": 0.0353, \"speedup\": 7.714}], \"kernelbench_details\": [{\"id\": \"kb_l1_23_softmax\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": true, \"max_err\": 1.5e-05, \"ref_ms\": 0.0724, \"cand_ms\": 0.0299, \"speedup\": 2.419}, {\"id\": \"kb_l1_24_log_softmax\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": true, \"max_err\": 0.25, \"ref_ms\": 0.4518, \"cand_ms\": 0.318, \"speedup\": 1.4204}, {\"id\": \"kb_l1_25_swish\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": false, \"error\": \"RuntimeError: Cannot call @triton.jit'd outside of the scope of a kernel\"}, {\"id\": \"kb_l1_29_softplus\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": true, \"max_err\": 3.1e-05, \"ref_ms\": 0.452, \"cand_ms\": 0.3186, \"speedup\": 1.4186}, {\"id\": \"kb_l1_30_softsign\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": true, \"max_err\": 0.0, \"ref_ms\": 0.2059, \"cand_ms\": 0.0373, \"speedup\": 5.5224}, {\"id\": \"kb_l1_31_elu\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": true, \"max_err\": 0.0, \"ref_ms\": 0.1226, \"cand_ms\": 0.0395, \"speedup\": 3.1056}, {\"id\": \"kb_l1_38_l1_norm\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": true, \"max_err\": 0.015625, \"ref_ms\": 0.1092, \"cand_ms\": 0.0275, \"speedup\": 3.9733}, {\"id\": \"kb_l1_40_layernorm\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": false, \"error\": \"ValueError: too many values to unpack (expected 2)\"}, {\"id\": \"kb_l1_47_sum_reduction\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": false, \"error\": \"ValueError: too many values to unpack (expected 2)\"}, {\"id\": \"kb_l1_88_mingpt_new_gelu\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": true, \"max_err\": 0.0, \"ref_ms\": 0.6879, \"cand_ms\": 0.0431, \"speedup\": 15.964}, {\"id\": \"kb_l1_100_hinge_loss\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": true, \"max_err\": 0.0, \"ref_ms\": 0.1387, \"cand_ms\": 0.0331, \"speedup\": 4.1847}, {\"id\": \"kb_l2_09_matmul_sub_mul_relu\", \"n_tok\": 919, \"truncated\": false, \"compiled\": true, \"correct\": false, \"error\": \"AssertionError: max_err=1.2109375\"}]}",
+  "[  788.8s] Wrote /tmp/ft_inkling_eval_results.json"
+ ],
+ "total_job_sec": 866.82,
+ "local_wall_including_queue_sec": 872.49
+}

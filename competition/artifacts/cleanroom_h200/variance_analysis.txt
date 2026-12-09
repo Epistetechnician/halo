@@ -1,0 +1,136 @@
+FILES
+R1 /tmp/ft_inkling_cleanroom_eval_result_run1.json head 15d5ef981bdc13c226a2e8da3e25074a3f44fdf9 ok True
+R2 /tmp/ft_inkling_cleanroom_eval_result_capture2_1796847885.json head 15d5ef981bdc13c226a2e8da3e25074a3f44fdf9 ok True
+R3 /tmp/ft_inkling_cleanroom_eval_result_capture3_1796848192.json head 15d5ef981bdc13c226a2e8da3e25074a3f44fdf9 ok True
+
+AGGREGATE (columns are runs in argument order)
+metric                                            R1        R2        R3 |   mean        min        max
+wall_command_s                                849.15    790.16    884.82 | mean   841.38 min   790.16 max   884.82
+wall_totaljob_s                               951.83    866.82    982.88 | mean   933.84 min   866.82 max   982.88
+base/arena/correct                                 0         0         0 | mean        0 min        0 max        0
+base/arena/fast_ge_1_05x                           0         0         0 | mean        0 min        0 max        0
+base/arena/mean_speedup_correct                    0         0         0 | mean        0 min        0 max        0
+base/arena/truncated                              12        12        12 | mean       12 min       12 max       12
+base/fresh/correct                                 1         1         1 | mean        1 min        1 max        1
+base/fresh/fast_ge_1_05x                           0         0         0 | mean        0 min        0 max        0
+base/fresh/mean_speedup_correct               1.0288    1.0039    1.0332 | mean    1.022 min   1.0039 max   1.0332
+base/fresh/truncated                               8         8         8 | mean        8 min        8 max        8
+base/kernelbench/correct                           0         0         0 | mean        0 min        0 max        0
+base/kernelbench/fast_ge_1_05x                     0         0         0 | mean        0 min        0 max        0
+base/kernelbench/mean_speedup_correct              0         0         0 | mean        0 min        0 max        0
+base/kernelbench/truncated                        12        12        12 | mean       12 min       12 max       12
+base/mbpp/correct                                  9         9         9 | mean        9 min        9 max        9
+base/mbpp/pass_at_1                           0.5625    0.5625    0.5625 | mean   0.5625 min   0.5625 max   0.5625
+base/gsm8k/correct                                26        26        26 | mean       26 min       26 max       26
+base/gsm8k/accuracy                           0.8125    0.8125    0.8125 | mean   0.8125 min   0.8125 max   0.8125
+final/arena/correct                                5         5         5 | mean        5 min        5 max        5
+final/arena/fast_ge_1_05x                          5         5         5 | mean        5 min        5 max        5
+final/arena/mean_speedup_correct              5.5849    3.4626    4.1191 | mean   4.3889 min   3.4626 max   5.5849
+final/arena/truncated                              0         0         0 | mean        0 min        0 max        0
+final/fresh/correct                                6         6         6 | mean        6 min        6 max        6
+final/fresh/fast_ge_1_05x                          6         6         5 | mean   5.6667 min        5 max        6
+final/fresh/mean_speedup_correct              3.3713    4.0065    3.2288 | mean   3.5355 min   3.2288 max   4.0065
+final/fresh/truncated                              0         0         0 | mean        0 min        0 max        0
+final/kernelbench/correct                          8         8         8 | mean        8 min        8 max        8
+final/kernelbench/fast_ge_1_05x                    8         8         8 | mean        8 min        8 max        8
+final/kernelbench/mean_speedup_correct        4.3458     4.751    3.2895 | mean   4.1288 min   3.2895 max    4.751
+final/kernelbench/truncated                        0         0         0 | mean        0 min        0 max        0
+final/mbpp/correct                                13        13        13 | mean       13 min       13 max       13
+final/mbpp/pass_at_1                          0.8125    0.8125    0.8125 | mean   0.8125 min   0.8125 max   0.8125
+final/gsm8k/correct                               27        27        27 | mean       27 min       27 max       27
+final/gsm8k/accuracy                          0.8438    0.8438    0.8438 | mean   0.8438 min   0.8438 max   0.8438
+
+PER-ITEM correctness patterns and speedups (1=correct, 0=incorrect; F=fast if correct and >=1.05x)
+
+base/arena
+k01_softcapped_swiglu                correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+k02_rmsnorm_silu_mul                 correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+k03_residual_rmsnorm                 correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+k04_geglu_proj                       correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+k05_rope_apply                       correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+k06_fused_softmax_mask               correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+k07_qk_norm_scale                    correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+k08_squared_relu_ffn                 correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+k09_fused_l2_normalize_cosine        correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+k10_fused_logsumexp_ce               correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+k11_loop_gate_blend                  correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+k12_top2_moe_router                  correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+correctness flips: none
+
+base/fresh
+u01_fused_rmsnorm_gelu               correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+u02_4d_scaled_causal_softmax         correct 111 fast fff   sp [1.0288 1.0039 1.0332] mean_correct_sp   1.0220 tok [1024 1024 1024]
+u03_dual_rmsnorm_pair                correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+u04_fused_bias_silu_mul              correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+u05_fused_row_cosine_sim             correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+u06_fused_softcap_silu               correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+u07_fused_top3_router                correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+u08_fused_residual_layernorm         correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+correctness flips: none
+
+base/kernelbench
+kb_l1_23_softmax                     correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+kb_l1_24_log_softmax                 correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+kb_l1_25_swish                       correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+kb_l1_29_softplus                    correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+kb_l1_30_softsign                    correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+kb_l1_31_elu                         correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+kb_l1_38_l1_norm                     correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+kb_l1_40_layernorm                   correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+kb_l1_47_sum_reduction               correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+kb_l1_88_mingpt_new_gelu             correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+kb_l1_100_hinge_loss                 correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+kb_l2_09_matmul_sub_mul_relu         correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [1024 1024 1024]
+correctness flips: none
+
+final/arena
+k01_softcapped_swiglu                correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [919 919 919]
+k02_rmsnorm_silu_mul                 correct 111 fast FFF   sp [3.9533 3.8879 3.5052] mean_correct_sp   3.7821 tok [919 919 919]
+k03_residual_rmsnorm                 correct 111 fast FFF   sp [3.9570 3.8867 3.5081] mean_correct_sp   3.7839 tok [919 919 919]
+k04_geglu_proj                       correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [919 919 919]
+k05_rope_apply                       correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [919 919 919]
+k06_fused_softmax_mask               correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [919 919 919]
+k07_qk_norm_scale                    correct 111 fast FFF   sp [1.9289 2.0561 1.9185] mean_correct_sp   1.9678 tok [919 919 919]
+k08_squared_relu_ffn                 correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [919 919 919]
+k09_fused_l2_normalize_cosine        correct 111 fast FFF   sp [6.6557 2.0581 6.4348] mean_correct_sp   5.0495 tok [919 919 919]
+k10_fused_logsumexp_ce               correct 111 fast FFF   sp [11.4298 5.4242 5.2289] mean_correct_sp   7.3610 tok [919 919 919]
+k11_loop_gate_blend                  correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [919 919 919]
+k12_top2_moe_router                  correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [919 919 919]
+correctness flips: none
+
+final/fresh
+u01_fused_rmsnorm_gelu               correct 111 fast FFF   sp [1.6116 3.9071 3.7053] mean_correct_sp   3.0747 tok [919 919 919]
+u02_4d_scaled_causal_softmax         correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [919 919 919]
+u03_dual_rmsnorm_pair                correct 111 fast FFF   sp [1.6142 2.6694 1.3400] mean_correct_sp   1.8745 tok [919 919 919]
+u04_fused_bias_silu_mul              correct 111 fast FFF   sp [1.6059 1.5646 1.3397] mean_correct_sp   1.5034 tok [919 919 919]
+u05_fused_row_cosine_sim             correct 111 fast FFF   sp [4.4059 4.5381 4.0819] mean_correct_sp   4.3420 tok [919 919 919]
+u06_fused_softcap_silu               correct 111 fast FFf   sp [3.6181 3.6457 0.7382] mean_correct_sp   2.6673 tok [919 919 919]
+u07_fused_top3_router                correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [919 919 919]
+u08_fused_residual_layernorm         correct 111 fast FFF   sp [7.3723 7.7140 8.1677] mean_correct_sp   7.7513 tok [919 919 919]
+correctness flips: none
+
+final/kernelbench
+kb_l1_23_softmax                     correct 111 fast FFF   sp [2.4457 2.4190 1.4309] mean_correct_sp   2.0985 tok [919 919 919]
+kb_l1_24_log_softmax                 correct 111 fast FFF   sp [2.4101 1.4204 2.3011] mean_correct_sp   2.0439 tok [919 919 919]
+kb_l1_25_swish                       correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [919 919 919]
+kb_l1_29_softplus                    correct 111 fast FFF   sp [2.5328 1.4186 1.4082] mean_correct_sp   1.7865 tok [919 919 919]
+kb_l1_30_softsign                    correct 111 fast FFF   sp [5.4860 5.5224 5.4783] mean_correct_sp   5.4956 tok [919 919 919]
+kb_l1_31_elu                         correct 111 fast FFF   sp [1.6067 3.1056 1.6041] mean_correct_sp   2.1055 tok [919 919 919]
+kb_l1_38_l1_norm                     correct 111 fast FFF   sp [1.6060 3.9733 1.6018] mean_correct_sp   2.3937 tok [919 919 919]
+kb_l1_40_layernorm                   correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [919 919 919]
+kb_l1_47_sum_reduction               correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [919 919 919]
+kb_l1_88_mingpt_new_gelu             correct 111 fast FFF   sp [15.0103 15.9640 8.6378] mean_correct_sp  13.2040 tok [919 919 919]
+kb_l1_100_hinge_loss                 correct 111 fast FFF   sp [3.6687 4.1847 3.8540] mean_correct_sp   3.9025 tok [919 919 919]
+kb_l2_09_matmul_sub_mul_relu         correct 000 fast ---   sp [- - -] mean_correct_sp        - tok [919 919 919]
+correctness flips: none
+
+SPEEDUP STABILITY OF SUITE MEANS (final; range/mean pct)
+arena: values [5.5849, 3.4626, 4.1191], spread 2.1223, range/mean 48.4%
+fresh: values [3.3713, 4.0065, 3.2288], spread 0.7777, range/mean 22.0%
+kernelbench: values [4.3458, 4.751, 3.2895], spread 1.4615, range/mean 35.4%
+
+BASE/FINAL SMALL-SAMPLE REGRESSION STABILITY
+base/mbpp: values [0.5625, 0.5625, 0.5625], spread 0.00 percentage points
+base/gsm8k: values [0.8125, 0.8125, 0.8125], spread 0.00 percentage points
+final/mbpp: values [0.8125, 0.8125, 0.8125], spread 0.00 percentage points
+final/gsm8k: values [0.8438, 0.8438, 0.8438], spread 0.00 percentage points
