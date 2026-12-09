@@ -1,0 +1,717 @@
+{
+  "gpu": "NVIDIA H200",
+  "base_model": "thinkingmachines/Inkling-2-Mini",
+  "nullspace_adapter": "Episte/inkling2-mini-kernel-nullspace",
+  "competitor_adapter": "suhaaspk/kernel-inkling",
+  "competitor_weight_merge": "Lossless 434/434 tensor merge of Tinker-exported r=32 LoRA (scale=1.0, max_abs_delta=0.004208): all 24 layers x 6 attention projections + 24 layers x 3 MoE expert banks (w1/w3/w2) + lm_head[:200058].",
+  "methodology_note": "Identical H200 BF16 greedy harness across all three models: Base thinkingmachines/Inkling-2-Mini (4B), NullSpaceEchelon RLVR-v3 (Episte/inkling2-mini-kernel-nullspace, beta_KL=0), and suhaaspk/kernel-inkling (standard RL, r=32 LoRA, trained on ModelNew KernelBench L2). Kernel suites use stateless kernel_fn format (testing cross-format generalization for kernel-inkling); HumanEval-164, MBPP-257, and GSM8K-1319 are format-neutral standard benchmarks.",
+  "general_retention_1740": {
+    "base": {
+      "label": "base_inkling2_mini",
+      "adapter_id": null,
+      "humaneval": {
+        "correct": 27,
+        "total": 164,
+        "pass_at_1": 0.1646,
+        "pct": 16.46
+      },
+      "mbpp_sanitized_full": {
+        "correct": 118,
+        "total": 257,
+        "pass_at_1": 0.4591,
+        "pct": 45.91
+      },
+      "gsm8k_full": {
+        "correct": 995,
+        "total": 1319,
+        "accuracy": 0.7544,
+        "pct": 75.44
+      }
+    },
+    "nullspace_rlvr_v3": {
+      "label": "nullspace_rlvr_v3",
+      "adapter_id": "Episte/inkling2-mini-kernel-nullspace",
+      "humaneval": {
+        "correct": 65,
+        "total": 164,
+        "pass_at_1": 0.3963,
+        "pct": 39.63
+      },
+      "mbpp_sanitized_full": {
+        "correct": 192,
+        "total": 257,
+        "pass_at_1": 0.7471,
+        "pct": 74.71
+      },
+      "gsm8k_full": {
+        "correct": 1167,
+        "total": 1319,
+        "accuracy": 0.8848,
+        "pct": 88.48
+      }
+    },
+    "suhaaspk_kernel_inkling": {
+      "label": "suhaaspk_kernel_inkling",
+      "adapter_id": "suhaaspk/kernel-inkling",
+      "humaneval": {
+        "correct": 28,
+        "total": 164,
+        "pass_at_1": 0.1707,
+        "pct": 17.07
+      },
+      "mbpp_sanitized_full": {
+        "correct": 121,
+        "total": 257,
+        "pass_at_1": 0.4708,
+        "pct": 47.08
+      },
+      "gsm8k_full": {
+        "correct": 1040,
+        "total": 1319,
+        "accuracy": 0.7885,
+        "pct": 78.85,
+        "truncated_at_512": 1319
+      }
+    }
+  },
+  "verbatim_kernelbench_l1_38": {
+    "n_ops": 38,
+    "base": {
+      "label": "base_inkling2_mini",
+      "adapter_id": null,
+      "wall_s": 625.6,
+      "total": 38,
+      "correct": 3,
+      "correct_pct": 7.89,
+      "fast_1_0x": 3,
+      "fast_1_05x": 1,
+      "fast_2_0x": 1,
+      "triton_correct": 1,
+      "mean_speedup_correct": 15.0461,
+      "max_speedup": 43.1338,
+      "truncated": 38
+    },
+    "nullspace_rlvr_v3": {
+      "label": "nullspace_rlvr_v3",
+      "adapter_id": "Episte/inkling2-mini-kernel-nullspace",
+      "wall_s": 592.8,
+      "total": 38,
+      "correct": 33,
+      "correct_pct": 86.84,
+      "fast_1_0x": 25,
+      "fast_1_05x": 11,
+      "fast_2_0x": 8,
+      "triton_correct": 25,
+      "mean_speedup_correct": 3.4845,
+      "max_speedup": 49.1074,
+      "truncated": 16
+    },
+    "suhaaspk_kernel_inkling": {
+      "label": "suhaaspk_kernel_inkling",
+      "adapter_id": "suhaaspk/kernel-inkling",
+      "wall_s": 597.9,
+      "total": 38,
+      "correct": 9,
+      "correct_pct": 23.68,
+      "fast_1_0x": 9,
+      "fast_1_05x": 5,
+      "fast_2_0x": 3,
+      "triton_correct": 4,
+      "mean_speedup_correct": 7.5823,
+      "max_speedup": 50.1464,
+      "truncated": 38
+    },
+    "suhaaspk_details": [
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "                                                                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 57)\n",
+        "id": "level_1_100_100_HingeLoss",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "00 fp32 ~19.5 TFLOPS, ~2.6ms; with TF32 ~156 TFLOPS, ~0.33ms. cuBLAS fp32 maybe ~2-3ms. TF32 would be much faster.\n                                        ^\nSyntaxError: unterminated string literal (detected at line 63)\n",
+        "id": "level_1_10_10_3D_tensor_matrix_multiplication",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.0,
+        "ref_ms": 10.449,
+        "cand_ms": 10.434,
+        "speedup": 1.0014,
+        "uses_triton": false,
+        "id": "level_1_11_11_4D_tensor_matrix_multiplication",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.0,
+        "ref_ms": 3.1909,
+        "cand_ms": 0.0636,
+        "speedup": 50.1464,
+        "uses_triton": false,
+        "id": "level_1_12_12_Matmul_with_diagonal_matrices_",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "implementation.\n                                                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 62)\n",
+        "id": "level_1_15_15_Matmul_for_lower_triangular_matrices",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.0,
+        "ref_ms": 3.9185,
+        "cand_ms": 2.6411,
+        "speedup": 1.4837,
+        "uses_triton": false,
+        "id": "level_1_16_16_Matmul_with_transposed_A",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.157959,
+        "ref_ms": 1.9607,
+        "cand_ms": 1.9555,
+        "speedup": 1.0027,
+        "uses_triton": false,
+        "id": "level_1_17_17_Matmul_with_transposed_B",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": " and kernel_fn. Need solve. Let's reason carefully.\n                                                                                                       ^\nSyntaxError: unterminated string literal (detected at line 60)\n",
+        "id": "level_1_18_18_Matmul_with_transposed_both",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "                                                                                                                                                                              ^\nSyntaxError: invalid character '\u2014' (U+2014)\n",
+        "id": "level_1_19_19_ReLU",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.057861,
+        "ref_ms": 0.3557,
+        "cand_ms": 0.3526,
+        "speedup": 1.0089,
+        "uses_triton": false,
+        "id": "level_1_1_1_Square_matrix_multiplication_",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "                                                                                                                                                                              ^\nSyntaxError: invalid character '\u2014' (U+2014)\n",
+        "id": "level_1_20_20_LeakyReLU",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "says faster GPU implementation; torch.sigmoid is a fused elementwise op. Could also use x.sigmoid().\n                                                      ^\nSyntaxError: unterminated string literal (detected at line 60)\n",
+        "id": "level_1_21_21_Sigmoid",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "                                                                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 57)\n",
+        "id": "level_1_22_22_Tanh",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "lternatively use online softmax single pass.\n                                                                                                              ^\nSyntaxError: unterminated string literal (detected at line 61)\n",
+        "id": "level_1_23_23_Softmax",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "equirement: \"Write a faster GPU implementation\". We should write Triton kernel.\n                                                                                                     ^\nSyntaxError: invalid decimal literal\n",
+        "id": "level_1_24_24_LogSoftmax",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.0,
+        "ref_ms": 23.8294,
+        "cand_ms": 3.1831,
+        "speedup": 7.4863,
+        "uses_triton": true,
+        "id": "level_1_25_25_Swish",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.0,
+        "ref_ms": 11.9939,
+        "cand_ms": 7.1925,
+        "speedup": 1.6675,
+        "uses_triton": true,
+        "id": "level_1_26_26_GELU_",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "                                                                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 57)\n",
+        "id": "level_1_27_27_SELU_",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "                                                                                                                                              ^\nSyntaxError: closing parenthesis ')' does not match opening parenthesis '['\n",
+        "id": "level_1_28_28_HardSigmoid",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "20, return x. Else log(1+exp(x)). For very negative x, exp(x) tiny, log(1+tiny) ~ tiny; fine.\n                                                             ^\nSyntaxError: unterminated string literal (detected at line 61)\n",
+        "id": "level_1_29_29_Softplus",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "                                                                                                                                              ^\nSyntaxError: closing parenthesis ')' does not match opening parenthesis '['\n",
+        "id": "level_1_2_2_Standard_matrix_multiplication_",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.0,
+        "ref_ms": 10.506,
+        "cand_ms": 3.0524,
+        "speedup": 3.4419,
+        "uses_triton": true,
+        "id": "level_1_30_30_Softsign",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "                                                                                                                                                                                     ^\nSyntaxError: invalid decimal literal\n",
+        "id": "level_1_32_32_HardTanh",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "                                                                                                            ^\nSyntaxError: leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers\n",
+        "id": "level_1_37_37_FrobeniusNorm_",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "                                                                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 65)\n",
+        "id": "level_1_38_38_L1Norm_",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "                                                                                                                                                                                     ^\nSyntaxError: invalid decimal literal\n",
+        "id": "level_1_39_39_L2Norm_",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "                                                                                                                                              ^\nSyntaxError: closing parenthesis ')' does not match opening parenthesis '['\n",
+        "id": "level_1_4_4_Matrix_vector_multiplication_",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": true,
+        "correct": true,
+        "max_err": 0.0,
+        "ref_ms": 6.3416,
+        "cand_ms": 6.332,
+        "speedup": 1.0015,
+        "uses_triton": true,
+        "id": "level_1_5_5_Matrix_scalar_multiplication",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "                                                                                                                                              ^\nSyntaxError: closing parenthesis ')' does not match opening parenthesis '['\n",
+        "id": "level_1_6_6_Matmul_with_large_K_dimension_",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "Traceback (most recent call last):\n  File \"/tmp/tmpk1z12uik.py\", line 64, in <module>\n    out = kernel_fn(*inputs)\n          ^^^^^^^^^\nNameError: name 'kernel_fn' is not defined\n",
+        "id": "level_1_7_7_Matmul_with_small_K_dimension_",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": true,
+        "correct": false,
+        "error": "AssertionError: kernel_fn not defined",
+        "id": "level_1_88_88_MinGPTNewGelu",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "                                                                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 60)\n",
+        "id": "level_1_8_8_Matmul_with_irregular_shapes_",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "                                                                                                            ^\nSyntaxError: leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers\n",
+        "id": "level_1_94_94_MSELoss",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": true,
+        "correct": false,
+        "error": "TypeError: empty() received an invalid combination of arguments - got (int, dtype=torch.dtype, device=ellipsis), but expected one of:\n * (tuple of ints size, *, tuple of names names, torch.memory_format memory_format = None, torch.",
+        "id": "level_1_95_95_CrossEntropyLoss",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "                                                                                                                                                                                     ^\nSyntaxError: invalid decimal literal\n",
+        "id": "level_1_96_96_HuberLoss",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "                                                                                                                                                                                     ^\nSyntaxError: invalid decimal literal\n",
+        "id": "level_1_97_97_ScaledDotProductAttention",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": " and kernel_fn. Need solve. Let's reason carefully.\n                                                                                                       ^\nSyntaxError: unterminated string literal (detected at line 53)\n",
+        "id": "level_1_98_98_KLDivLoss",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      },
+      {
+        "compiled": false,
+        "correct": false,
+        "error": "                                                                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 59)\n",
+        "id": "level_1_9_9_Tall_skinny_matrix_multiplication_",
+        "level": "level_1",
+        "n_tok": 1024,
+        "truncated": true
+      }
+    ]
+  },
+  "arena_12_and_fresh_8": {
+    "base_ref": {
+      "arena_12_correct": 1,
+      "fresh_8_correct": 0
+    },
+    "nullspace_rlvr_v3_ref": {
+      "arena_12_correct": 6,
+      "arena_12_fast": 5,
+      "arena_12_mean_speedup": 4.95,
+      "fresh_8_correct": 5,
+      "fresh_8_fast": 5,
+      "fresh_8_mean_speedup": 3.86
+    },
+    "suhaaspk_kernel_inkling": {
+      "gpu": "NVIDIA H200",
+      "label": "suhaaspk_kernel_inkling",
+      "adapter": "suhaaspk/kernel-inkling",
+      "wall_s": 416.1,
+      "arena_12": {
+        "total": 12,
+        "correct": 2,
+        "correct_rate": 0.1667,
+        "fast_ge_1_05x": 1,
+        "fast_rate": 0.0833,
+        "mean_speedup_correct": 1.082,
+        "max_speedup": 1.1625,
+        "truncated": 12,
+        "details": [
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "atmul with concatenated weight, then use torch.ops? Let's think.\n                                                                                          ^\nSyntaxError: unterminated string literal (detected at line 36)\n",
+            "id": "k01_softcapped_swiglu",
+            "n_tok": 1024,
+            "truncated": true
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "  File \"/tmp/tmpb97tnyut.py\", line 27\n    return normed * F.silu(gate)\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nSyntaxError: 'return' outside function\n",
+            "id": "k02_rmsnorm_silu_mul",
+            "n_tok": 1024,
+            "truncated": true
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "                                                                                                                                                                              ^\nSyntaxError: invalid character '\u2014' (U+2014)\n",
+            "id": "k03_residual_rmsnorm",
+            "n_tok": 1024,
+            "truncated": true
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "  File \"/tmp/tmp68_namx0.py\", line 27\n    Let's reason.\n       ^\nSyntaxError: unterminated string literal (detected at line 27)\n",
+            "id": "k04_geglu_proj",
+            "n_tok": 1024,
+            "truncated": true
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.2202,
+            "cand_ms": 0.1894,
+            "speedup": 1.1625,
+            "uses_triton": false,
+            "id": "k05_rope_apply",
+            "n_tok": 1024,
+            "truncated": true
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "                                                                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 25)\n",
+            "id": "k06_fused_softmax_mask",
+            "n_tok": 1024,
+            "truncated": true
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "                                                                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 37)\n",
+            "id": "k07_qk_norm_scale",
+            "n_tok": 1024,
+            "truncated": true
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "(P, N). h = relu(x @ w1.T + b1?) Wait F.linear(x, w1) with no bias: x @ w1.T. No bias. Then h*h: (M,N). Then linear with w2: (h*h) @ w2.T -> (M,P).\n       ^\nSyntaxError: unterminated string literal (detected at line 30)\n",
+            "id": "k08_squared_relu_ffn",
+            "n_tok": 1024,
+            "truncated": true
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "                                                                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 36)\n",
+            "id": "k09_fused_l2_normalize_cosine",
+            "n_tok": 1024,
+            "truncated": true
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "  File \"/tmp/tmpgvkh0i1y.py\", line 31\n    def _check(out, ref):\nIndentationError: expected an indented block after 'for' statement on line 29\n",
+            "id": "k10_fused_logsumexp_ce",
+            "n_tok": 1024,
+            "truncated": true
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "  File \"/tmp/tmpkhfjdyuz.py\", line 24\n    return h_prev + g * (h_curr - h_prev)\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nSyntaxError: 'return' outside function\n",
+            "id": "k11_loop_gate_blend",
+            "n_tok": 1024,
+            "truncated": true
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.3053,
+            "cand_ms": 0.3049,
+            "speedup": 1.0015,
+            "uses_triton": false,
+            "id": "k12_top2_moe_router",
+            "n_tok": 1024,
+            "truncated": true
+          }
+        ]
+      },
+      "fresh_8": {
+        "total": 8,
+        "correct": 0,
+        "correct_rate": 0.0,
+        "fast_ge_1_05x": 0,
+        "fast_rate": 0.0,
+        "mean_speedup_correct": 0.0,
+        "max_speedup": 0.0,
+        "truncated": 8,
+        "details": [
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "u01_fused_rmsnorm_gelu",
+            "n_tok": 1024,
+            "truncated": true
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "=-1).to(x.dtype)`. That's basically same ops.\n                                                                                                             ^\nSyntaxError: unterminated string literal (detected at line 33)\n",
+            "id": "u02_4d_scaled_causal_softmax",
+            "n_tok": 1024,
+            "truncated": true
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "u03_dual_rmsnorm_pair",
+            "n_tok": 1024,
+            "truncated": true
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "                                                                                                                                                                              ^\nSyntaxError: invalid character '\u2248' (U+2248)\n",
+            "id": "u04_fused_bias_silu_mul",
+            "n_tok": 1024,
+            "truncated": true
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "al/lib/python3.12/dist-packages/torch/_dynamo/eval_frame.py\", line 914, in __call__\n    assert callable(fn), (\n           ^^^^^^^^^^^^\nAssertionError: A callable function is expected, but <class 'ellipsis'> is provided.\n",
+            "id": "u05_fused_row_cosine_sim",
+            "n_tok": 1024,
+            "truncated": true
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "u06_fused_softcap_silu",
+            "n_tok": 1024,
+            "truncated": true
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "u07_fused_top3_router",
+            "n_tok": 1024,
+            "truncated": true
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "                                                                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 38)\n",
+            "id": "u08_fused_residual_layernorm",
+            "n_tok": 1024,
+            "truncated": true
+          }
+        ]
+      }
+    }
+  }
+}

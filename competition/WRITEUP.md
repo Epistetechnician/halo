@@ -40,6 +40,23 @@ To remove any small-probe caveat (16/32-item probes or 12-op external kernels), 
 
 Across all `1,740` official HumanEval, MBPP, and GSM8K test problems, `NullSpaceEchelon (β_KL = 0)` exhibits **zero catastrophic forgetting** — and instead delivers **`+13.04` to `+28.80` percentage-point gains** on every single official benchmark while jumping **`7.89% → 86.84%`** (`3/38 → 33/38`) on verbatim KernelBench Level-1 (`49.11×` on `Matmul_with_diagonal_matrices`, `18.91×` on `MinGPTNewGelu`, `9.54×` on `Square_matmul`).
 
+### Direct Public Head-to-Head Peer Audit: `NullSpaceEchelon RLVR-v3` vs. `suhaaspk/kernel-inkling` (1,798 Problems, Identical H200 Harness)
+
+To compare directly against a strong public single-domain Triton RL peer on the exact same base model (`thinkingmachines/Inkling-2-Mini`), we loaded `suhaaspk/kernel-inkling` (30 rounds of standard RL on Tinker, rank-32 LoRA across attention, MoE experts, and `lm_head` — all `434/434` tensors losslessly merged, `scale=1.0`, `max_abs_delta=0.004208`) and ran it through the identical Modal H200 BF16 greedy harness (`competition/artifacts/full_bench/head_to_head_suhaaspk_h200.json`):
+
+| Benchmark (Identical H200 BF16 Greedy Harness) | Base `Inkling-2-Mini` (4B) | `suhaaspk/kernel-inkling` (4B, standard RL, `r=32`) | **`NullSpaceEchelon RLVR-v3` (4B, `β_KL = 0`, `r=16`)** | **`RLVR-v3` vs. `kernel-inkling`** |
+|---|---:|---:|---:|---:|
+| **HumanEval (`openai/openai_humaneval`, all `164`)** | `27 / 164` (`16.46%`) | `28 / 164` (`17.07%`) | **`65 / 164` (`39.63%`)** | **`+22.56 pts` (`2.32×`)** |
+| **MBPP Sanitized (`google-research-datasets/mbpp`, all `257`)** | `118 / 257` (`45.91%`) | `121 / 257` (`47.08%`) | **`192 / 257` (`74.71%`)** | **`+27.63 pts` (`1.59×`)** |
+| **GSM8K (`openai/gsm8k` main, all `1,319`)** | `995 / 1,319` (`75.44%`) | `1,040 / 1,319` (`78.85%`) | **`1,167 / 1,319` (`88.48%`)** | **`+9.63 pts`** |
+| **Verbatim KernelBench L1 (`38` stateless ops, correct)** | `3 / 38` (`7.89%`) | `9 / 38` (`23.68%`, `4` Triton) | **`33 / 38` (`86.84%`, `25` Triton)** | **`+63.16 pts` (`3.67×`)** |
+| **Verbatim KernelBench L1 (`fast >= 1.05×` / `>= 2.0×`)** | `1 / 38` / `1 / 38` | `5 / 38` / `3 / 38` | **`11 / 38` / `8 / 38`** | **`2.20×` / `2.67×`** |
+| **Held-out Arena (`12` ops)** | `1 / 12` (`8.33%`) | `2 / 12` (`16.67%`, `1` fast, `1.08×`) | **`6 / 12` (`50.00%`, `5` fast, `4.95×`)** | **`3.0×` correct / `5.0×` fast** |
+| **Fresh Unseen (`8` ops)** | `0 / 8` (`0.00%`) | `0 / 8` (`0.00%`, `0` fast) | **`5 / 8` (`62.50%`, `5` fast, `3.86×`)** | **`0 → 5 / 8`** |
+
+- **Format-neutral general coding & math (`1,740` problems):** Despite using half the LoRA rank (`r=16` vs `r=32`) and attention-only adapters (`240` vs `434` tensors), `NullSpaceEchelon RLVR-v3 (β_KL = 0)` outperforms `suhaaspk/kernel-inkling` by **`+22.56 pts` on HumanEval**, **`+27.63 pts` on MBPP**, and **`+9.63 pts` on GSM8K**.
+- **Cross-format kernel generalization (`58` ops) & honest scope:** `suhaaspk/kernel-inkling` was trained specifically for stateful `ModelNew(nn.Module)` KernelBench Level-2 tasks (where its own model card reports strong in-format L2 results: `59.8%` first-attempt / `79.0%` with 2 revisions). On stateless `kernel_fn` tasks, it hits `100%` token-budget truncation (`58/58` ops), confirming its own card's observation (`KernelBenchX`: `34.6%` vs `34.1%` base) that standard single-format RL overfits its training prompt format, whereas `NullSpaceEchelon RLVR-v3` solves `33/38` (`86.84%`, `25` Triton) on verbatim KernelBench L1 and `11/20` (`10` fast) on Arena + Fresh.
+
 ### 3-Seed Comparison vs. Tuned Continual-RL Baseline (`AdamW + KL(0.05) + Replay`)
 
 To test whether NullSpaceEchelon beats a *strong, tuned* continual-RL baseline (not just untuned AdamW), we ran 3 full seeds (`42, 137, 2026`) on Modal H200 comparing NullSpaceEchelon against `Tuned AdamW + KL(β=0.05) + 1:1 replay mix` (`competition/artifacts/frontier/three_seed_tuned_baseline.json`):

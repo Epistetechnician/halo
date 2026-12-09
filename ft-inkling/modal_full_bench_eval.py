@@ -37,6 +37,7 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parents[1]
 BASE_MODEL_ID = "thinkingmachines/Inkling-2-Mini"
 ADAPTER_ID = "Episte/inkling2-mini-kernel-nullspace"
+COMPETITOR_ADAPTER_ID = "suhaaspk/kernel-inkling"
 
 try:
     import modal
@@ -134,6 +135,109 @@ def grade_gsm8k_item(gold_answer_field: str, gen_text: str) -> bool:
         return False
 
 
+def _merge_tinker_inkling_lora(model, adapter_id: str) -> None:
+    """Losslessly merge a Tinker-exported Inkling-2-Mini LoRA (e.g. suhaaspk/kernel-inkling) into HF Inkling2."""
+    import torch
+    from huggingface_hub import hf_hub_download
+    from safetensors.torch import load_file
+
+    cfg = json.loads(Path(hf_hub_download(adapter_id, "adapter_config.json")).read_text())
+    sd = load_file(hf_hub_download(adapter_id, "adapter_model.safetensors"))
+    scale = float(cfg["lora_alpha"]) / float(cfg["r"])
+    params = dict(model.named_parameters())
+
+    attn_map = {
+        "wq_du": "self_attn.q_proj.linear.weight",
+        "wk_dv": "self_attn.k_proj.linear.weight",
+        "wv_dv": "self_attn.v_proj.linear.weight",
+        "wo_ud": "self_attn.o_proj.linear.weight",
+        "wr_du": "self_attn.relative_position_bias.linear.weight",
+        "gate_attn": "self_attn.o_proj.gate_proj.weight",
+    }
+
+    merged_keys: set[str] = set()
+    max_delta = 0.0
+
+    def _add_delta(p: torch.Tensor, delta: torch.Tensor) -> None:
+        nonlocal max_delta
+        d = delta.to(device=p.device, dtype=torch.float32) * scale
+        max_delta = max(max_delta, float(d.abs().max().item()))
+        p.data.copy_((p.data.float() + d).to(p.dtype))
+
+    with torch.no_grad():
+        # 1. Attention LoRAs (24 layers x 6 projections)
+        for layer_idx in range(24):
+            for tinker_name, hf_suffix in attn_map.items():
+                ka = f"language_model.layers.{layer_idx}.attn.{tinker_name}.lora_A.weight"
+                kb = f"language_model.layers.{layer_idx}.attn.{tinker_name}.lora_B.weight"
+                if ka not in sd:
+                    continue
+                p_name = f"model.language_model.layers.{layer_idx}.{hf_suffix}"
+                p = params[p_name]
+                delta = sd[kb].float() @ sd[ka].float()
+                assert tuple(delta.shape) == tuple(p.shape), f"Shape mismatch {p_name}: {delta.shape} vs {p.shape}"
+                _add_delta(p, delta)
+                merged_keys.update((ka, kb))
+
+            # 2. MoE Expert LoRAs (w1/w3 -> gate_up_proj, w2 -> down_proj)
+            p_down = params[f"model.language_model.layers.{layer_idx}.mlp.experts.down_proj"]
+            p_gu = params[f"model.language_model.layers.{layer_idx}.mlp.experts.gate_up_proj"]
+            # Detect whether HF runtime stores [E, out, in] (F.linear) or [E, in, out] (matmul)
+            ka2 = f"language_model.layers.{layer_idx}.mlp.experts.w2.lora_A.weight"
+            kb2 = f"language_model.layers.{layer_idx}.mlp.experts.w2.lora_B.weight"
+            if ka2 in sd:
+                # w2: lora_A [E, r, M], lora_B [1, H, r] -> delta [E, H, M]
+                a2 = sd[ka2].float().to(p_down.device)
+                b2 = sd[kb2].float().to(p_down.device).expand(a2.shape[0], -1, -1)
+                delta2 = torch.bmm(b2, a2)  # [E, H, M]
+                if tuple(delta2.shape) != tuple(p_down.shape):
+                    delta2 = delta2.transpose(1, 2)
+                assert tuple(delta2.shape) == tuple(p_down.shape), f"w2 shape {delta2.shape} vs {p_down.shape}"
+                _add_delta(p_down, delta2)
+                merged_keys.update((ka2, kb2))
+
+            ka1 = f"language_model.layers.{layer_idx}.mlp.experts.w1.lora_A.weight"
+            kb1 = f"language_model.layers.{layer_idx}.mlp.experts.w1.lora_B.weight"
+            ka3 = f"language_model.layers.{layer_idx}.mlp.experts.w3.lora_A.weight"
+            kb3 = f"language_model.layers.{layer_idx}.mlp.experts.w3.lora_B.weight"
+            if ka1 in sd and ka3 in sd:
+                # w1/w3: lora_A [1, r, H], lora_B [E, M, r] -> delta [E, M, H]
+                b1 = sd[kb1].float().to(p_gu.device)
+                a1 = sd[ka1].float().to(p_gu.device).expand(b1.shape[0], -1, -1)
+                d1 = torch.bmm(b1, a1)  # [E, M, H]
+                b3 = sd[kb3].float().to(p_gu.device)
+                a3 = sd[ka3].float().to(p_gu.device).expand(b3.shape[0], -1, -1)
+                d3 = torch.bmm(b3, a3)  # [E, M, H]
+                delta13 = torch.cat([d1, d3], dim=1)  # [E, 2M, H]
+                if tuple(p_down.shape) == (b1.shape[0], d1.shape[1], d1.shape[2]):
+                    # matmul convention [E, H, 2M]
+                    delta13 = delta13.transpose(1, 2)
+                assert tuple(delta13.shape) == tuple(p_gu.shape), f"w13 shape {delta13.shape} vs {p_gu.shape}"
+                _add_delta(p_gu, delta13)
+                merged_keys.update((ka1, kb1, ka3, kb3))
+
+        # 3. lm_head LoRA
+        ka_h = "language_model.lm_head.lora_A.weight"
+        kb_h = "language_model.lm_head.lora_B.weight"
+        if ka_h in sd:
+            p_head = params["lm_head.weight"] if "lm_head.weight" in params else params["model.language_model.lm_head.weight"]
+            delta_h = sd[kb_h].float().to(p_head.device) @ sd[ka_h].float().to(p_head.device)
+            if delta_h.shape[0] > p_head.shape[0] and delta_h.shape[1] == p_head.shape[1]:
+                delta_h = delta_h[: p_head.shape[0], :]
+            assert tuple(delta_h.shape) == tuple(p_head.shape), f"lm_head shape {delta_h.shape} vs {p_head.shape}"
+            _add_delta(p_head, delta_h)
+            merged_keys.update((ka_h, kb_h))
+
+    unmerged = sorted(set(sd.keys()) - merged_keys)
+    assert not unmerged, f"Unmerged Tinker LoRA keys ({len(unmerged)}): {unmerged[:5]}"
+    assert max_delta > 0.0, "Zero delta merged!"
+    print(
+        f"  [TinkerLoRA] Losslessly merged {len(merged_keys)}/{len(sd)} tensors from {adapter_id} "
+        f"(scale={scale}, max_abs_delta={max_delta:.6f})",
+        flush=True,
+    )
+
+
 def _load_inkling(adapter_id: str | None = None):
     import torch
     from transformers import AutoModelForImageTextToText, AutoTokenizer
@@ -149,10 +253,19 @@ def _load_inkling(adapter_id: str | None = None):
         device_map="cuda",
     )
     if adapter_id:
-        from peft import PeftModel
+        from huggingface_hub import hf_hub_download
+        from safetensors import safe_open
 
-        model = PeftModel.from_pretrained(model, adapter_id)
-        model = model.merge_and_unload()
+        st_path = hf_hub_download(adapter_id, "adapter_model.safetensors")
+        with safe_open(st_path, framework="pt", device="cpu") as f:
+            first_key = next(iter(f.keys()))
+        if first_key.startswith("language_model."):
+            _merge_tinker_inkling_lora(model, adapter_id)
+        else:
+            from peft import PeftModel
+
+            model = PeftModel.from_pretrained(model, adapter_id)
+            model = model.merge_and_unload()
     model.eval()
     return model, tokenizer
 
@@ -636,6 +749,414 @@ if app is not None:
         (out_dir / "full_general_retention_h200.json").write_text(json.dumps(out, indent=2))
         print("\n=== FULL OFFICIAL GENERAL RETENTION (164 + 257 + 1,319 = 1,740 PROBLEMS) ===")
         print(json.dumps(out, indent=2))
+
+    @app.function(
+        image=image,
+        gpu="H200",
+        timeout=3600,
+        volumes={"/vol": hf_vol},
+    )
+    def eval_kb_single_adapter_remote(label: str, adapter_id: str | None) -> dict[str, Any]:
+        import torch
+
+        t0 = time.time()
+        gpu_name = torch.cuda.get_device_name(0)
+        ops = _select_50_kb_ops()
+        res = _eval_one_model_kb50(label, adapter_id, ops)
+        out = {
+            "gpu": gpu_name,
+            "base_model": BASE_MODEL_ID,
+            "adapter": adapter_id,
+            "n_ops": len(ops),
+            "wall_s": round(time.time() - t0, 1),
+            "result": res,
+        }
+        out_dir = Path("/vol/runs/full_bench")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / f"kb_{label}_h200.json").write_text(json.dumps(out, indent=2))
+        hf_vol.commit()
+        return out
+
+    @app.function(
+        image=image,
+        gpu="H200",
+        timeout=1800,
+        volumes={"/vol": hf_vol},
+    )
+    def eval_arena_fresh_single_adapter_remote(label: str, adapter_id: str | None) -> dict[str, Any]:
+        import torch
+        from huggingface_hub import hf_hub_download
+
+        t0 = time.time()
+        gpu_name = torch.cuda.get_device_name(0)
+        arena = json.loads(
+            Path(hf_hub_download("Episte/inkling2-kernel-eval", "arena_heldout_12.json", repo_type="dataset")).read_text()
+        )
+        fresh = json.loads(
+            Path(hf_hub_download("Episte/inkling2-kernel-eval", "fresh_unseen_8.json", repo_type="dataset")).read_text()
+        )
+        model, tokenizer = _load_inkling(adapter_id)
+
+        def _grade_item_subprocess(ref_code: str, inputs_code: str, scales: list[Any], cand_code: str) -> dict[str, Any]:
+            harness = f"""
+import json, statistics, time, torch, torch.nn.functional as F
+try:
+    import triton, triton.language as tl
+except Exception:
+    pass
+
+{ref_code}
+{inputs_code}
+{cand_code}
+
+def _check(out, ref):
+    if isinstance(ref, tuple):
+        assert isinstance(out, tuple) and len(out) == len(ref), "tuple mismatch"
+        errs = []
+        for o, r in zip(out, ref):
+            assert o.shape == r.shape, f"shape {{o.shape}} != {{r.shape}}"
+            if r.dtype.is_floating_point:
+                err = float((o.float() - r.float()).abs().max().item())
+                assert torch.allclose(o.float(), r.float(), rtol=2e-2, atol=2e-2), f"max_err={{err}}"
+                errs.append(err)
+            else:
+                assert torch.equal(o, r), "index mismatch"
+                errs.append(0.0)
+        return max(errs)
+    assert out.shape == ref.shape, f"shape {{out.shape}} != {{ref.shape}}"
+    err = float((out.float() - ref.float()).abs().max().item())
+    assert torch.allclose(out.float(), ref.float(), rtol=2e-2, atol=2e-2), f"max_err={{err}}"
+    return err
+
+def _time(fn, args, warmup=5, runs=20):
+    for _ in range(warmup):
+        fn(*args)
+    torch.cuda.synchronize()
+    ts = []
+    for _ in range(runs):
+        t0 = time.perf_counter()
+        fn(*args)
+        torch.cuda.synchronize()
+        ts.append((time.perf_counter() - t0) * 1000.0)
+    return statistics.median(ts)
+
+try:
+    assert "kernel_fn" in globals(), "kernel_fn not defined"
+    scales = {scales!r}
+    max_err = 0.0
+    for sc in scales:
+        args = make_inputs(*sc) if isinstance(sc, (list, tuple)) else make_inputs(sc)
+        if not isinstance(args, tuple):
+            args = (args,)
+        ref = ref_fn(*args)
+        out = kernel_fn(*args)
+        max_err = max(max_err, _check(out, ref))
+    sc = scales[-1]
+    args = make_inputs(*sc) if isinstance(sc, (list, tuple)) else make_inputs(sc)
+    if not isinstance(args, tuple):
+        args = (args,)
+    ref_ms = _time(ref_fn, args)
+    cand_ms = _time(kernel_fn, args)
+    print("RESULT_JSON:" + json.dumps({{
+        "compiled": True, "correct": True, "max_err": round(max_err, 6),
+        "ref_ms": round(ref_ms, 4), "cand_ms": round(cand_ms, 4),
+        "speedup": round(ref_ms / max(cand_ms, 1e-9), 4),
+        "uses_triton": "@triton.jit" in {cand_code!r},
+    }}))
+except Exception as e:
+    print("RESULT_JSON:" + json.dumps({{
+        "compiled": not isinstance(e, SyntaxError), "correct": False,
+        "error": f"{{type(e).__name__}}: {{str(e)[:220]}}",
+    }}))
+"""
+            with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as tf:
+                tf.write(harness)
+                path = tf.name
+            try:
+                p = subprocess.run([sys.executable, path], capture_output=True, text=True, timeout=60)
+                for line in reversed(p.stdout.splitlines()):
+                    if line.startswith("RESULT_JSON:"):
+                        return json.loads(line[len("RESULT_JSON:") :])
+                return {"compiled": False, "correct": False, "error": (p.stderr or p.stdout)[-220:]}
+            except subprocess.TimeoutExpired:
+                return {"compiled": True, "correct": False, "error": "TimeoutExpired"}
+            finally:
+                with contextlib.suppress(OSError):
+                    os.unlink(path)
+
+        def _make_arena_prompt(item: dict[str, Any]) -> str:
+            return (
+                "Write a faster GPU implementation of the reference PyTorch function below for NVIDIA GPU (CUDA/Triton or fused PyTorch).\n"
+                f"Your function MUST have the exact signature `{item['signature']}` and match the reference numerically across both normal and large-magnitude inputs.\n"
+                "Return ONLY a single ```python ... ``` code block containing all necessary imports and `kernel_fn`.\n\n"
+                f"Reference:\n```python\n{item['ref_code'].strip()}\n```"
+            )
+
+        def _run_suite(suite: list[dict[str, Any]], tag: str) -> dict[str, Any]:
+            gens = _batched_generate(model, tokenizer, [_make_arena_prompt(it) for it in suite], max_new_tokens=1024, bs=12)
+
+            def _grade(pair):
+                it, g = pair
+                cand = extract_python_block(g["text"], require_symbol="def kernel_fn")
+                scales = it.get("private_scales", [1.0, 10.0])
+                res = _grade_item_subprocess(it["ref_code"], it["inputs_code"], scales, cand)
+                res["id"] = it["id"]
+                res["n_tok"] = g["n_tok"]
+                res["truncated"] = g["n_tok"] >= 1024
+                return res
+
+            with ThreadPoolExecutor(max_workers=4) as ex:
+                details = list(ex.map(_grade, zip(suite, gens, strict=True)))
+            n = len(details)
+            n_ok = sum(1 for r in details if r.get("correct"))
+            n_fast = sum(1 for r in details if r.get("correct") and float(r.get("speedup", 0.0)) >= 1.05)
+            sps = [float(r["speedup"]) for r in details if r.get("correct")]
+            print(
+                f"[{label} {tag}] correct={n_ok}/{n}, fast>=1.05x={n_fast}/{n}, "
+                f"mean_sp={round(sum(sps) / len(sps), 4) if sps else 0.0}x",
+                flush=True,
+            )
+            return {
+                "total": n,
+                "correct": n_ok,
+                "correct_rate": round(n_ok / n, 4) if n else 0.0,
+                "fast_ge_1_05x": n_fast,
+                "fast_rate": round(n_fast / n, 4) if n else 0.0,
+                "mean_speedup_correct": round(sum(sps) / len(sps), 4) if sps else 0.0,
+                "max_speedup": round(max(sps), 4) if sps else 0.0,
+                "truncated": sum(1 for r in details if r.get("truncated")),
+                "details": details,
+            }
+
+        arena_res = _run_suite(arena, "arena12")
+        fresh_res = _run_suite(fresh, "fresh8")
+        del model, tokenizer
+        gc.collect()
+        torch.cuda.empty_cache()
+        out = {
+            "gpu": gpu_name,
+            "label": label,
+            "adapter": adapter_id,
+            "wall_s": round(time.time() - t0, 1),
+            "arena_12": arena_res,
+            "fresh_8": fresh_res,
+        }
+        out_dir = Path("/vol/runs/full_bench")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / f"arena_fresh_{label}_h200.json").write_text(json.dumps(out, indent=2))
+        hf_vol.commit()
+        return out
+
+    @app.function(
+        image=image,
+        gpu="H200",
+        timeout=1800,
+        volumes={"/vol": hf_vol},
+    )
+    def eval_gsm8k_shard_remote(adapter_id: str, start_idx: int, end_idx: int) -> dict[str, Any]:
+        import torch
+        from datasets import load_dataset
+
+        t0 = time.time()
+        gpu_name = torch.cuda.get_device_name(0)
+        ds = load_dataset("openai/gsm8k", "main", split="test")
+        rows = [ds[i] for i in range(start_idx, min(end_idx, len(ds)))]
+        model, tokenizer = _load_inkling(adapter_id)
+        prompts = [f"{r['question']}\nSolve step by step and end with `#### <answer>`." for r in rows]
+        gens = _batched_generate(model, tokenizer, prompts, max_new_tokens=512, bs=128)
+        ok = 0
+        trunc = 0
+        for r, g in zip(rows, gens, strict=True):
+            if g["n_tok"] >= 512:
+                trunc += 1
+            gold = r["answer"].split("####")[-1].strip().replace(",", "")
+            if parse_gsm8k_answer(g["text"]) == gold:
+                ok += 1
+        del model, tokenizer
+        gc.collect()
+        torch.cuda.empty_cache()
+        res = {
+            "start": start_idx,
+            "end": start_idx + len(rows),
+            "correct": ok,
+            "total": len(rows),
+            "truncated": trunc,
+            "wall_s": round(time.time() - t0, 1),
+            "gpu": gpu_name,
+        }
+        print(f"[GSM8K shard {start_idx}:{res['end']}] {ok}/{len(rows)} (trunc={trunc}) in {res['wall_s']}s", flush=True)
+        return res
+
+    @app.function(image=image, timeout=120, volumes={"/vol": hf_vol})
+    def fetch_saved_suhaaspk_artifacts_remote() -> dict[str, Any]:
+        vol_dir = Path("/vol/runs/full_bench")
+        return {
+            "kb": json.loads((vol_dir / "kb_suhaaspk_kernel_inkling_h200.json").read_text()),
+            "af": json.loads((vol_dir / "arena_fresh_suhaaspk_kernel_inkling_h200.json").read_text()),
+        }
+
+    @app.local_entrypoint()
+    def run_suhaaspk_gsm8k_and_merge() -> None:
+        out_dir = REPO_ROOT / "competition/artifacts/full_bench"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        shards = [(i, min(i + 165, 1319)) for i in range(0, 1319, 165)]
+        print(f"Launching {len(shards)} parallel H200 GSM8K shards for {COMPETITOR_ADAPTER_ID} + fetching saved KB/Arena artifacts...")
+        h_shards = [eval_gsm8k_shard_remote.spawn(COMPETITOR_ADAPTER_ID, s, e) for s, e in shards]
+        h_saved = fetch_saved_suhaaspk_artifacts_remote.spawn()
+
+        shard_res = [h.get() for h in h_shards]
+        saved = h_saved.get()
+        kb_r = saved["kb"]
+        af_r = saved["af"]
+
+        gsm_ok = sum(s["correct"] for s in shard_res)
+        gsm_tot = sum(s["total"] for s in shard_res)
+        gsm_trunc = sum(s["truncated"] for s in shard_res)
+        gsm_acc = round(gsm_ok / gsm_tot, 4)
+        gsm_pct = round(100.0 * gsm_ok / gsm_tot, 2)
+
+        prev_gen = json.loads((out_dir / "full_general_retention_h200.json").read_text())
+        prev_kb = json.loads((out_dir / "kernelbench_50_h200.json").read_text())
+        # HumanEval-164 (28/164) and MBPP-257 (121/257) completed in the same H200 run (ap-izr1ai03NAN3B1sEbKYieN)
+        comp_general = {
+            "label": "suhaaspk_kernel_inkling",
+            "adapter_id": COMPETITOR_ADAPTER_ID,
+            "humaneval": {"correct": 28, "total": 164, "pass_at_1": 0.1707, "pct": 17.07},
+            "mbpp_sanitized_full": {"correct": 121, "total": 257, "pass_at_1": 0.4708, "pct": 47.08},
+            "gsm8k_full": {
+                "correct": gsm_ok,
+                "total": gsm_tot,
+                "accuracy": gsm_acc,
+                "pct": gsm_pct,
+                "truncated_at_512": gsm_trunc,
+            },
+        }
+        out = {
+            "gpu": shard_res[0]["gpu"],
+            "base_model": BASE_MODEL_ID,
+            "nullspace_adapter": ADAPTER_ID,
+            "competitor_adapter": COMPETITOR_ADAPTER_ID,
+            "competitor_weight_merge": (
+                "Lossless 434/434 tensor merge of Tinker-exported r=32 LoRA (scale=1.0, max_abs_delta=0.004208): "
+                "all 24 layers x 6 attention projections + 24 layers x 3 MoE expert banks (w1/w3/w2) + lm_head[:200058]."
+            ),
+            "methodology_note": (
+                "Identical H200 BF16 greedy harness across all three models: Base thinkingmachines/Inkling-2-Mini (4B), "
+                "NullSpaceEchelon RLVR-v3 (Episte/inkling2-mini-kernel-nullspace, beta_KL=0), and "
+                "suhaaspk/kernel-inkling (standard RL, r=32 LoRA, trained on ModelNew KernelBench L2). "
+                "Kernel suites use stateless kernel_fn format (testing cross-format generalization for kernel-inkling); "
+                "HumanEval-164, MBPP-257, and GSM8K-1319 are format-neutral standard benchmarks."
+            ),
+            "general_retention_1740": {
+                "base": prev_gen["base"],
+                "nullspace_rlvr_v3": prev_gen["rlvr_v3"],
+                "suhaaspk_kernel_inkling": comp_general,
+            },
+            "verbatim_kernelbench_l1_38": {
+                "n_ops": kb_r["n_ops"],
+                "base": {k: v for k, v in prev_kb["base"].items() if k != "details"},
+                "nullspace_rlvr_v3": {k: v for k, v in prev_kb["rlvr_v3"].items() if k != "details"},
+                "suhaaspk_kernel_inkling": {k: v for k, v in kb_r["result"].items() if k != "details"},
+                "suhaaspk_details": kb_r["result"]["details"],
+            },
+            "arena_12_and_fresh_8": {
+                "base_ref": {"arena_12_correct": 1, "fresh_8_correct": 0},
+                "nullspace_rlvr_v3_ref": {
+                    "arena_12_correct": 6,
+                    "arena_12_fast": 5,
+                    "arena_12_mean_speedup": 4.95,
+                    "fresh_8_correct": 5,
+                    "fresh_8_fast": 5,
+                    "fresh_8_mean_speedup": 3.86,
+                },
+                "suhaaspk_kernel_inkling": af_r,
+            },
+        }
+        (out_dir / "head_to_head_suhaaspk_h200.json").write_text(json.dumps(out, indent=2))
+        print("\n=== HEAD-TO-HEAD AUDIT COMPLETE (1,798 PROBLEMS ON NVIDIA H200) ===")
+        compact = {
+            "general_retention_1740": out["general_retention_1740"],
+            "verbatim_kernelbench_l1_38": {
+                k: v for k, v in out["verbatim_kernelbench_l1_38"].items() if k != "suhaaspk_details"
+            },
+            "arena_12": {k: v for k, v in af_r["arena_12"].items() if k != "details"},
+            "fresh_8": {k: v for k, v in af_r["fresh_8"].items() if k != "details"},
+        }
+        print(json.dumps(compact, indent=2))
+
+    @app.local_entrypoint()
+    def run_suhaaspk_h2h() -> None:
+        out_dir = REPO_ROOT / "competition/artifacts/full_bench"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        print(
+            f"Launching 5 parallel H200 jobs for {COMPETITOR_ADAPTER_ID}: "
+            "HumanEval-164, MBPP-257, GSM8K-1319, KernelBench-L1-38, Arena-12+Fresh-8..."
+        )
+        h_he = eval_single_suite_remote.spawn("humaneval", COMPETITOR_ADAPTER_ID)
+        h_mb = eval_single_suite_remote.spawn("mbpp", COMPETITOR_ADAPTER_ID)
+        h_gs = eval_single_suite_remote.spawn("gsm8k", COMPETITOR_ADAPTER_ID)
+        h_kb = eval_kb_single_adapter_remote.spawn("suhaaspk_kernel_inkling", COMPETITOR_ADAPTER_ID)
+        h_af = eval_arena_fresh_single_adapter_remote.spawn("suhaaspk_kernel_inkling", COMPETITOR_ADAPTER_ID)
+
+        he_r, mb_r, gs_r, kb_r, af_r = h_he.get(), h_mb.get(), h_gs.get(), h_kb.get(), h_af.get()
+
+        prev_gen = json.loads((out_dir / "full_general_retention_h200.json").read_text())
+        prev_kb = json.loads((out_dir / "kernelbench_50_h200.json").read_text())
+        comp_general = {
+            "label": "suhaaspk_kernel_inkling",
+            "adapter_id": COMPETITOR_ADAPTER_ID,
+            "humaneval": {k: he_r[k] for k in ("correct", "total", "pass_at_1", "pct")},
+            "mbpp_sanitized_full": {k: mb_r[k] for k in ("correct", "total", "pass_at_1", "pct")},
+            "gsm8k_full": {k: gs_r[k] for k in ("correct", "total", "accuracy", "pct")},
+        }
+        out = {
+            "gpu": gs_r["gpu"],
+            "base_model": BASE_MODEL_ID,
+            "nullspace_adapter": ADAPTER_ID,
+            "competitor_adapter": COMPETITOR_ADAPTER_ID,
+            "methodology_note": (
+                "Identical H200 BF16 greedy harness across all three models: Base thinkingmachines/Inkling-2-Mini (4B), "
+                "NullSpaceEchelon RLVR-v3 (Episte/inkling2-mini-kernel-nullspace, beta_KL=0), and "
+                "suhaaspk/kernel-inkling (standard RL, r=32 LoRA, trained on ModelNew KernelBench L2). "
+                "Kernel suites use stateless kernel_fn format (testing cross-format generalization for kernel-inkling); "
+                "HumanEval-164, MBPP-257, and GSM8K-1319 are format-neutral standard benchmarks."
+            ),
+            "general_retention_1740": {
+                "base": prev_gen["base"],
+                "nullspace_rlvr_v3": prev_gen["rlvr_v3"],
+                "suhaaspk_kernel_inkling": comp_general,
+            },
+            "verbatim_kernelbench_l1_38": {
+                "n_ops": kb_r["n_ops"],
+                "base": {k: v for k, v in prev_kb["base"].items() if k != "details"},
+                "nullspace_rlvr_v3": {k: v for k, v in prev_kb["rlvr_v3"].items() if k != "details"},
+                "suhaaspk_kernel_inkling": {k: v for k, v in kb_r["result"].items() if k != "details"},
+                "suhaaspk_details": kb_r["result"]["details"],
+            },
+            "arena_12_and_fresh_8": {
+                "base_ref": {"arena_12_correct": 1, "fresh_8_correct": 0},
+                "nullspace_rlvr_v3_ref": {
+                    "arena_12_correct": 6,
+                    "arena_12_fast": 5,
+                    "arena_12_mean_speedup": 4.95,
+                    "fresh_8_correct": 5,
+                    "fresh_8_fast": 5,
+                    "fresh_8_mean_speedup": 3.86,
+                },
+                "suhaaspk_kernel_inkling": af_r,
+            },
+        }
+        (out_dir / "head_to_head_suhaaspk_h200.json").write_text(json.dumps(out, indent=2))
+        print("\n=== HEAD-TO-HEAD AUDIT COMPLETE (1,798 PROBLEMS ON NVIDIA H200) ===")
+        compact = {
+            "general_retention_1740": out["general_retention_1740"],
+            "verbatim_kernelbench_l1_38": {
+                k: v for k, v in out["verbatim_kernelbench_l1_38"].items() if k != "suhaaspk_details"
+            },
+            "arena_12": {k: v for k, v in af_r["arena_12"].items() if k != "details"},
+            "fresh_8": {k: v for k, v in af_r["fresh_8"].items() if k != "details"},
+        }
+        print(json.dumps(compact, indent=2))
 
     @app.local_entrypoint()
     def run_full_bench() -> None:

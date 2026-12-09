@@ -190,6 +190,7 @@ writeup: "https://nullspace-kernel-arena.lovable.app"         # address of your 
 artifacts:
   - "competition/artifacts/full_bench/full_general_retention_h200.json"
   - "competition/artifacts/full_bench/kernelbench_50_h200.json"
+  - "competition/artifacts/full_bench/head_to_head_suhaaspk_h200.json"
   - "competition/artifacts/continual_breakthrough/breakthrough_summary.json"
   - "competition/artifacts/continual_breakthrough/fullparam_vram_proof.json"
   - "competition/artifacts/continual_breakthrough/seq3stage_seed2026_all.json"
