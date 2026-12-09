@@ -83,7 +83,11 @@ partner:
 final_review: false
 trajectories:
   - "https://huggingface.co/datasets/Episte/inkling2-kernel-eval/resolve/main/trajectories.tar.gz"
-builds_on: []
+builds_on:
+  - "ScalingIntelligence/KernelBench (Ouyang et al., 2025, arXiv:2502.10517); selected level_1/level_2 operators are locally converted in ft-inkling/data/kernelbench_eval_12.json"
+  - "openai/gsm8k, main config (Cobbe et al., 2021, arXiv:2110.14168)"
+  - "google-research-datasets/mbpp, sanitized config (Austin et al., 2021, arXiv:2108.07732)"
+  - "openai/openai_humaneval (Chen et al., 2021, arXiv:2107.03374); used only in the extended full-benchmark audit under competition/artifacts/full_bench/"
 writeup: "https://nullspace-kernel-arena.lovable.app"
 artifacts:
   - "competition/artifacts/cleanroom_h200/"
