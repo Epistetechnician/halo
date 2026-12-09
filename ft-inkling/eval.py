@@ -8,7 +8,7 @@ Usage (judges' reproduce command):
     python ft-inkling/eval.py --mode both
 
 Env knobs to shrink the run: EVAL_N_ARENA, EVAL_N_FRESH, EVAL_N_GSM8K, EVAL_N_MBPP,
-EVAL_KERNEL_MAX_TOK.
+EVAL_KERNEL_MAX_TOK, EVAL_KERNEL_BS, EVAL_N_KERNELBENCH.
 """
 # ruff: noqa: PLC0415, T201, B905, B023, SIM115, F821
 from __future__ import annotations
@@ -34,6 +34,12 @@ def extract_code(text: str) -> str:
 
 
 def grade_kernel_subprocess(ref_code: str, inputs_code: str, scales: list, cand_code: str) -> dict:
+    try:
+        compile(cand_code, "<cand>", "exec")
+    except SyntaxError as e:
+        return {"compiled": False, "correct": False, "error": f"SyntaxError: {str(e)[:220]}"}
+    if "kernel_fn" not in cand_code:
+        return {"compiled": True, "correct": False, "error": "AssertionError: kernel_fn not defined"}
     harness = f"""
 import json, statistics, time, torch, torch.nn.functional as F
 try:
@@ -124,19 +130,20 @@ def make_prompt(item: dict) -> str:
     )
 
 
-def eval_kernel_suite(model, tokenizer, suite, tag, max_tok, bs=4):
-    from concurrent.futures import ThreadPoolExecutor
-
+def generate_kernel_gens(model, tokenizer, items, max_tok, bs=32):
+    """Generate kernel responses for a flat list of items, preserving item order."""
     import torch
     model.eval()
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
     prompts = [tokenizer.apply_chat_template(
         [{"role": "user", "content": make_prompt(item)}], tokenize=False, add_generation_prompt=True)
-        for item in suite]
+        for item in items]
     gens = []
-    for i in range(0, len(suite), bs):
-        chunk = prompts[i:i + bs]
+    idx = 0
+    cur_bs = max(1, min(bs, len(items))) if items else 1
+    while idx < len(items):
+        chunk = prompts[idx:idx + cur_bs]
         try:
             enc = tokenizer(chunk, return_tensors="pt", padding=True).to("cuda")
             with torch.no_grad():
@@ -146,10 +153,31 @@ def eval_kernel_suite(model, tokenizer, suite, tag, max_tok, bs=4):
             for seq in out:
                 gen_ids = seq[p_len:]
                 gens.append({"n_tok": int(gen_ids.shape[0]), "text": tokenizer.decode(gen_ids, skip_special_tokens=True)})
+            idx += len(chunk)
+        except torch.cuda.OutOfMemoryError:
+            torch.cuda.empty_cache()
+            if cur_bs > 1:
+                cur_bs = max(1, cur_bs // 2)
+                continue
+            for _ in chunk:
+                gens.append({"n_tok": 0, "text": "", "gen_error": "OutOfMemoryError"})
+            idx += len(chunk)
         except Exception as e:
             for _ in chunk:
                 gens.append({"n_tok": 0, "text": "", "gen_error": f"{type(e).__name__}: {str(e)[:150]}"})
+            idx += len(chunk)
         torch.cuda.empty_cache()
+    return gens
+
+
+def eval_kernel_suite(model, tokenizer, suite, tag, max_tok, bs=32, gens=None):
+    from concurrent.futures import ThreadPoolExecutor
+
+    if gens is None:
+        gens = generate_kernel_gens(model, tokenizer, suite, max_tok, bs=bs)
+    if len(gens) != len(suite):
+        raise ValueError(f"generated {len(gens)} responses for {len(suite)} suite items")
+
     def grade(item, gen):
         res = {"id": item["id"], "n_tok": gen["n_tok"], "truncated": gen["n_tok"] >= max_tok}
         if "gen_error" in gen:
@@ -182,10 +210,11 @@ def eval_kernel_suite(model, tokenizer, suite, tag, max_tok, bs=4):
     }
 
 
-def eval_gsm8k(model, tokenizer, n):
+def eval_gsm8k(model, tokenizer, n, gsm=None):
     import torch
-    from datasets import load_dataset
-    gsm = load_dataset("openai/gsm8k", "main", split="test").select(range(n))
+    if gsm is None:
+        from datasets import load_dataset
+        gsm = load_dataset("openai/gsm8k", "main", split="test").select(range(n))
     ok = 0
     bs = 16
     for i in range(0, n, bs):
@@ -211,12 +240,33 @@ def eval_gsm8k(model, tokenizer, n):
     return {"correct": ok, "total": n, "accuracy": round(ok / n, 4) if n else 0.0}
 
 
-def eval_mbpp(model, tokenizer, n):
+def _run_mbpp_test(code_and_tests):
+    code, test_list = code_and_tests
+    test_code = code + "\n" + "\n".join(test_list) + "\n"
+    with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as tf:
+        tf.write(test_code)
+        tpath = tf.name
+    try:
+        p = subprocess.run([sys.executable, tpath], capture_output=True, text=True, timeout=10)
+        return p.returncode == 0
+    except Exception as exc:
+        print(f"[eval_mbpp] sample error: {type(exc).__name__}", file=sys.stderr)
+        return False
+    finally:
+        with contextlib.suppress(OSError):
+            os.unlink(tpath)
+
+
+def eval_mbpp(model, tokenizer, n, mbpp=None):
+    from concurrent.futures import ThreadPoolExecutor
+
     import torch
-    from datasets import load_dataset
-    mbpp = load_dataset("google-research-datasets/mbpp", "sanitized", split="test").select(range(n))
+    if mbpp is None:
+        from datasets import load_dataset
+        mbpp = load_dataset("google-research-datasets/mbpp", "sanitized", split="test").select(range(n))
     ok = 0
     bs = 16
+    pending = []
     for i in range(0, n, bs):
         batch = [mbpp[j] for j in range(i, min(i + bs, n))]
         prompts = [tokenizer.apply_chat_template(
@@ -235,29 +285,23 @@ def eval_mbpp(model, tokenizer, n):
             txt = tokenizer.decode(seq[p_len:], skip_special_tokens=True)
             blocks = re.findall(r"```(?:python)?\s*\n(.*?)```", txt, flags=re.DOTALL)
             code = blocks[-1] if blocks else txt
-            test_code = code + "\n" + "\n".join(row["test_list"]) + "\n"
-            with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as tf:
-                tf.write(test_code)
-                tpath = tf.name
-            try:
-                p = subprocess.run([sys.executable, tpath], capture_output=True, text=True, timeout=10)
-                if p.returncode == 0:
-                    ok += 1
-            except Exception as exc:
-                print(f"[eval_mbpp] sample error: {type(exc).__name__}", file=sys.stderr)
-            finally:
-                with contextlib.suppress(OSError):
-                    os.unlink(tpath)
+            pending.append((code, row["test_list"]))
+    if pending:
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            ok = sum(1 for passed in ex.map(_run_mbpp_test, pending) if passed)
     return {"correct": ok, "total": n, "pass_at_1": round(ok / n, 4) if n else 0.0}
 
 
-def load_model(model_id, adapter_id=None):
+def load_model(model_id, adapter_id=None, base_model=None, tokenizer=None):
     import torch
     from transformers import AutoModelForImageTextToText, AutoTokenizer
-    tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
-    tokenizer.padding_side = "left"
-    model = AutoModelForImageTextToText.from_pretrained(
-        model_id, trust_remote_code=True, torch_dtype=torch.bfloat16, device_map="cuda")
+    if tokenizer is None:
+        tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
+        tokenizer.padding_side = "left"
+    model = base_model
+    if model is None:
+        model = AutoModelForImageTextToText.from_pretrained(
+            model_id, trust_remote_code=True, dtype=torch.bfloat16, device_map="cuda")
     if adapter_id:
         from peft import PeftModel
         model = PeftModel.from_pretrained(model, adapter_id)
@@ -279,23 +323,52 @@ def main():
     n_fresh = int(os.environ.get("EVAL_N_FRESH", "8"))
     n_gsm = int(os.environ.get("EVAL_N_GSM8K", "32"))
     n_mbpp = int(os.environ.get("EVAL_N_MBPP", "16"))
+    n_kb = int(os.environ.get("EVAL_N_KERNELBENCH", "12"))
     max_tok = int(os.environ.get("EVAL_KERNEL_MAX_TOK", "1024"))
+    kernel_bs = int(os.environ.get("EVAL_KERNEL_BS", "32"))
 
+    from datasets import load_dataset
     from huggingface_hub import hf_hub_download
     arena = json.load(open(hf_hub_download(args.eval_data, "arena_heldout_12.json", repo_type="dataset")))[:n_arena]
     fresh = json.load(open(hf_hub_download(args.eval_data, "fresh_unseen_8.json", repo_type="dataset")))[:n_fresh]
+    kb_path = os.path.join(os.path.dirname(__file__), "data", "kernelbench_eval_12.json")
+    kernelbench = json.load(open(kb_path))[:n_kb]
+    gsm_ds = load_dataset("openai/gsm8k", "main", split="test").select(range(n_gsm)) if n_gsm > 0 else None
+    mbpp_ds = load_dataset("google-research-datasets/mbpp", "sanitized", split="test").select(range(n_mbpp)) if n_mbpp > 0 else None
 
+    modes = ["base", "final"] if args.mode == "both" else [args.mode]
     results = {}
-    for mode in (["base", "final"] if args.mode == "both" else [args.mode]):
+    cached_base = None
+    cached_tok = None
+    for mode in modes:
         print(f"=== Evaluating {mode} ===", flush=True)
         adapter = args.adapter if mode == "final" else None
-        model, tokenizer = load_model(args.model, adapter)
+        model, tokenizer = load_model(args.model, adapter, base_model=cached_base, tokenizer=cached_tok)
+        cached_tok = tokenizer
+        kernel_suites = [("arena", arena), ("fresh", fresh), ("kernelbench", kernelbench)]
+        flat_kernel_items = [item for _, suite in kernel_suites for item in suite]
+        print(f"=== Generating {len(flat_kernel_items)} kernel responses for {mode} ===", flush=True)
+        kernel_gens = generate_kernel_gens(model, tokenizer, flat_kernel_items, max_tok, bs=kernel_bs)
+        print(f"=== Generated {len(kernel_gens)} kernel responses for {mode} ===", flush=True)
+        offsets = {}
+        pos = 0
+        for key, suite in kernel_suites:
+            offsets[key] = (pos, pos + len(suite))
+            pos += len(suite)
+
         r = {}
         for key, fn in [
-            ("arena", lambda: eval_kernel_suite(model, tokenizer, arena, f"{mode}-arena", max_tok)),
-            ("fresh", lambda: eval_kernel_suite(model, tokenizer, fresh, f"{mode}-fresh", max_tok)),
-            ("gsm8k", lambda: eval_gsm8k(model, tokenizer, n_gsm)),
-            ("mbpp", lambda: eval_mbpp(model, tokenizer, n_mbpp)),
+            ("arena", lambda: eval_kernel_suite(
+                model, tokenizer, arena, f"{mode}-arena", max_tok, bs=kernel_bs,
+                gens=kernel_gens[slice(*offsets["arena"])])),
+            ("fresh", lambda: eval_kernel_suite(
+                model, tokenizer, fresh, f"{mode}-fresh", max_tok, bs=kernel_bs,
+                gens=kernel_gens[slice(*offsets["fresh"])])),
+            ("kernelbench", lambda: eval_kernel_suite(
+                model, tokenizer, kernelbench, f"{mode}-kernelbench", max_tok, bs=kernel_bs,
+                gens=kernel_gens[slice(*offsets["kernelbench"])])),
+            ("gsm8k", lambda: eval_gsm8k(model, tokenizer, n_gsm, gsm=gsm_ds)),
+            ("mbpp", lambda: eval_mbpp(model, tokenizer, n_mbpp, mbpp=mbpp_ds)),
         ]:
             try:
                 r[key] = fn()
@@ -314,9 +387,14 @@ def main():
         results[mode] = {k: {kk: vv for kk, vv in v.items() if kk != "details"} for k, v in r.items()}
         results[mode]["arena_details"] = r["arena"]["details"]
         results[mode]["fresh_details"] = r["fresh"]["details"]
-        del model
-        import torch
-        torch.cuda.empty_cache()
+        results[mode]["kernelbench_details"] = r["kernelbench"]["details"]
+        if args.mode == "both" and mode == "base":
+            cached_base = model
+        else:
+            del model
+            cached_base = None
+            import torch
+            torch.cuda.empty_cache()
         print(f"RESULTS_{mode.upper()}_JSON:" + json.dumps(results[mode]), flush=True)
 
     with open(args.out, "w") as f:
