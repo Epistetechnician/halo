@@ -1,0 +1,1977 @@
+{
+  "gpu": "NVIDIA H200",
+  "model": "Qwen/Qwen4-35B-A3B-FP8",
+  "suites": {
+    "kb38_l1": 38,
+    "kb12_l1l2": 12,
+    "kb8_l2l3": 8
+  },
+  "inkling2_mini_reference": {
+    "kb38_l1": {
+      "correct": 33,
+      "total": 38,
+      "fast_1_05x": 11
+    },
+    "kb12_l1l2_v3": {
+      "correct": 10,
+      "total": 12,
+      "fast_1_05x": 8,
+      "mean_speedup": 4.256
+    },
+    "kb12_l1l2_v4b": {
+      "correct": 11,
+      "total": 12
+    },
+    "kb8_l2l3": {
+      "correct": 3,
+      "total": 8
+    }
+  },
+  "modes": {
+    "off": {
+      "summary": {
+        "kb38_l1": {
+          "total": 38,
+          "correct": 30,
+          "correct_pct": 78.95,
+          "fast_1_05x": 10,
+          "fast_2_0x": 5,
+          "triton_correct": 25,
+          "mean_speedup_correct": 2.7872,
+          "max_speedup": 45.3673,
+          "mean_completion_tokens": 389.3
+        },
+        "kb12_l1l2": {
+          "total": 12,
+          "correct": 8,
+          "correct_pct": 66.67,
+          "fast_1_05x": 8,
+          "fast_2_0x": 8,
+          "triton_correct": 8,
+          "mean_speedup_correct": 3.8892,
+          "max_speedup": 5.581,
+          "mean_completion_tokens": 411.5
+        },
+        "kb8_l2l3": {
+          "total": 8,
+          "correct": 4,
+          "correct_pct": 50.0,
+          "fast_1_05x": 4,
+          "fast_2_0x": 2,
+          "triton_correct": 4,
+          "mean_speedup_correct": 2.1041,
+          "max_speedup": 2.6516,
+          "mean_completion_tokens": 877.2
+        }
+      },
+      "details": {
+        "kb38_l1": [
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be async",
+            "id": "level_1_100_100_HingeLoss",
+            "completion_tokens": 284,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.381042,
+            "ref_ms": 1.0642,
+            "cand_ms": 0.6899,
+            "speedup": 1.5425,
+            "uses_triton": true,
+            "id": "level_1_10_10_3D_tensor_matrix_multiplication",
+            "completion_tokens": 760,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.085854,
+            "ref_ms": 10.1304,
+            "cand_ms": 6.2477,
+            "speedup": 1.6215,
+            "uses_triton": true,
+            "id": "level_1_11_11_4D_tensor_matrix_multiplication",
+            "completion_tokens": 936,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 2.7199,
+            "cand_ms": 0.06,
+            "speedup": 45.3673,
+            "uses_triton": true,
+            "id": "level_1_12_12_Matmul_with_diagonal_matrices_",
+            "completion_tokens": 434,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.722656,
+            "ref_ms": 2.751,
+            "cand_ms": 0.9038,
+            "speedup": 3.0439,
+            "uses_triton": true,
+            "id": "level_1_15_15_Matmul_for_lower_triangular_matrices",
+            "completion_tokens": 937,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 2.509521,
+            "ref_ms": 2.6413,
+            "cand_ms": 2.9695,
+            "speedup": 0.8895,
+            "uses_triton": true,
+            "id": "level_1_16_16_Matmul_with_transposed_A",
+            "completion_tokens": 732,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 2.7456,
+            "cand_ms": 2.7459,
+            "speedup": 0.9999,
+            "uses_triton": false,
+            "id": "level_1_17_17_Matmul_with_transposed_B",
+            "completion_tokens": 36,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 1.538818,
+            "ref_ms": 2.8005,
+            "cand_ms": 1.6788,
+            "speedup": 1.6682,
+            "uses_triton": true,
+            "id": "level_1_18_18_Matmul_with_transposed_both",
+            "completion_tokens": 744,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 3.0578,
+            "cand_ms": 3.0582,
+            "speedup": 0.9999,
+            "uses_triton": true,
+            "id": "level_1_19_19_ReLU",
+            "completion_tokens": 201,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 2.7042,
+            "cand_ms": 2.7016,
+            "speedup": 1.001,
+            "uses_triton": false,
+            "id": "level_1_1_1_Square_matrix_multiplication_",
+            "completion_tokens": 35,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 3.0558,
+            "cand_ms": 3.0574,
+            "speedup": 0.9995,
+            "uses_triton": true,
+            "id": "level_1_20_20_LeakyReLU",
+            "completion_tokens": 219,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 3.0619,
+            "cand_ms": 3.0569,
+            "speedup": 1.0016,
+            "uses_triton": true,
+            "id": "level_1_21_21_Sigmoid",
+            "completion_tokens": 199,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "CompilationError: at 6:8:\ndef tanh_kernel(x_ptr, y_ptr, n_elements, BLOCK_SIZE: tl.constexpr):\n    pid = tl.program_id(0)\n    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)\n    mask = offsets < n_elements\n    x = tl.load(x_ptr + of",
+            "id": "level_1_22_22_Tanh",
+            "completion_tokens": 200,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 6.1618,
+            "cand_ms": 6.2001,
+            "speedup": 0.9938,
+            "uses_triton": true,
+            "id": "level_1_23_23_Softmax",
+            "completion_tokens": 562,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 6.1856,
+            "cand_ms": 6.1942,
+            "speedup": 0.9986,
+            "uses_triton": true,
+            "id": "level_1_24_24_LogSoftmax",
+            "completion_tokens": 446,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 7.4582,
+            "cand_ms": 3.0575,
+            "speedup": 2.4393,
+            "uses_triton": true,
+            "id": "level_1_25_25_Swish",
+            "completion_tokens": 208,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "CompilationError: at 9:25:\ndef gelu_kernel(x_ptr, y_ptr, n_elements, BLOCK_SIZE: tl.constexpr):\n    pid = tl.program_id(0)\n    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)\n    mask = offsets < n_elements\n    x = tl.load(x_ptr + o",
+            "id": "level_1_26_26_GELU_",
+            "completion_tokens": 305,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 3.0576,
+            "cand_ms": 3.0574,
+            "speedup": 1.0001,
+            "uses_triton": true,
+            "id": "level_1_27_27_SELU_",
+            "completion_tokens": 388,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 3.0573,
+            "cand_ms": 3.0587,
+            "speedup": 0.9995,
+            "uses_triton": true,
+            "id": "level_1_28_28_HardSigmoid",
+            "completion_tokens": 254,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 3.1274,
+            "cand_ms": 3.0549,
+            "speedup": 1.0238,
+            "uses_triton": true,
+            "id": "level_1_29_29_Softplus",
+            "completion_tokens": 265,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 1.530273,
+            "ref_ms": 2.6827,
+            "cand_ms": 1.7043,
+            "speedup": 1.5741,
+            "uses_triton": true,
+            "id": "level_1_2_2_Standard_matrix_multiplication_",
+            "completion_tokens": 800,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 10.4937,
+            "cand_ms": 3.0562,
+            "speedup": 3.4336,
+            "uses_triton": true,
+            "id": "level_1_30_30_Softsign",
+            "completion_tokens": 208,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 3.06,
+            "cand_ms": 3.0549,
+            "speedup": 1.0017,
+            "uses_triton": true,
+            "id": "level_1_32_32_HardTanh",
+            "completion_tokens": 224,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 7.0686,
+            "cand_ms": 7.2254,
+            "speedup": 0.9783,
+            "uses_triton": true,
+            "id": "level_1_37_37_FrobeniusNorm_",
+            "completion_tokens": 380,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 1e-06,
+            "ref_ms": 12.4195,
+            "cand_ms": 20.3925,
+            "speedup": 0.609,
+            "uses_triton": true,
+            "id": "level_1_38_38_L1Norm_",
+            "completion_tokens": 328,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 8.3754,
+            "cand_ms": 10.5593,
+            "speedup": 0.7932,
+            "uses_triton": true,
+            "id": "level_1_39_39_L2Norm_",
+            "completion_tokens": 490,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.375,
+            "ref_ms": 2.3174,
+            "cand_ms": 28.7205,
+            "speedup": 0.0807,
+            "uses_triton": true,
+            "id": "level_1_4_4_Matrix_vector_multiplication_",
+            "completion_tokens": 515,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 2.0491,
+            "cand_ms": 2.0519,
+            "speedup": 0.9986,
+            "uses_triton": true,
+            "id": "level_1_5_5_Matrix_scalar_multiplication",
+            "completion_tokens": 205,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: max_err=inf",
+            "id": "level_1_6_6_Matmul_with_large_K_dimension_",
+            "completion_tokens": 799,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.019096,
+            "ref_ms": 4.039,
+            "cand_ms": 2.2557,
+            "speedup": 1.7906,
+            "uses_triton": true,
+            "id": "level_1_7_7_Matmul_with_small_K_dimension_",
+            "completion_tokens": 617,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "CompilationError: at 8:25:\ndef gelu_kernel(X_ptr, Y_ptr, n_elements, BLOCK_SIZE: tl.constexpr):\n    pid = tl.program_id(0)\n    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)\n    mask = offsets < n_elements\n    x = tl.load(X_ptr + o",
+            "id": "level_1_88_88_MinGPTNewGelu",
+            "completion_tokens": 266,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.542053,
+            "ref_ms": 6.4807,
+            "cand_ms": 2.3508,
+            "speedup": 2.7568,
+            "uses_triton": true,
+            "id": "level_1_8_8_Matmul_with_irregular_shapes_",
+            "completion_tokens": 812,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: shape torch.Size([1]) != torch.Size([])",
+            "id": "level_1_94_94_MSELoss",
+            "completion_tokens": 264,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.4244,
+            "cand_ms": 0.4217,
+            "speedup": 1.0065,
+            "uses_triton": false,
+            "id": "level_1_95_95_CrossEntropyLoss",
+            "completion_tokens": 33,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: shape torch.Size([1]) != torch.Size([])",
+            "id": "level_1_96_96_HuberLoss",
+            "completion_tokens": 310,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 7.4571,
+            "cand_ms": 7.4528,
+            "speedup": 1.0006,
+            "uses_triton": false,
+            "id": "level_1_97_97_ScaledDotProductAttention",
+            "completion_tokens": 53,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: shape torch.Size([1]) != torch.Size([])",
+            "id": "level_1_98_98_KLDivLoss",
+            "completion_tokens": 319,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 2.5653,
+            "cand_ms": 2.56,
+            "speedup": 1.0021,
+            "uses_triton": false,
+            "id": "level_1_9_9_Tall_skinny_matrix_multiplication_",
+            "completion_tokens": 25,
+            "finish_reason": "stop"
+          }
+        ],
+        "kb12_l1l2": [
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.000977,
+            "ref_ms": 0.0718,
+            "cand_ms": 0.0284,
+            "speedup": 2.5254,
+            "uses_triton": true,
+            "id": "kb_l1_23_softmax",
+            "completion_tokens": 350,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.5,
+            "ref_ms": 0.0679,
+            "cand_ms": 0.0261,
+            "speedup": 2.6025,
+            "uses_triton": true,
+            "id": "kb_l1_24_log_softmax",
+            "completion_tokens": 364,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.1717,
+            "cand_ms": 0.0364,
+            "speedup": 4.7167,
+            "uses_triton": true,
+            "id": "kb_l1_25_swish",
+            "completion_tokens": 215,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 3.1e-05,
+            "ref_ms": 0.1244,
+            "cand_ms": 0.0451,
+            "speedup": 2.7559,
+            "uses_triton": true,
+            "id": "kb_l1_29_softplus",
+            "completion_tokens": 336,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.2069,
+            "cand_ms": 0.0371,
+            "speedup": 5.581,
+            "uses_triton": true,
+            "id": "kb_l1_30_softsign",
+            "completion_tokens": 233,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.1226,
+            "cand_ms": 0.0371,
+            "speedup": 3.3049,
+            "uses_triton": true,
+            "id": "kb_l1_31_elu",
+            "completion_tokens": 260,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.015625,
+            "ref_ms": 0.1095,
+            "cand_ms": 0.025,
+            "speedup": 4.3801,
+            "uses_triton": true,
+            "id": "kb_l1_38_l1_norm",
+            "completion_tokens": 429,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "RuntimeError: shape '[16, 1024]' is invalid for input of size 1048576",
+            "id": "kb_l1_40_layernorm",
+            "completion_tokens": 482,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "CompilationError: at 32:15:\n\n    for n in range(N):\n        x_offs = (offs_m[:, None] * stride_x0 +\n                  n * stride_x1 +\n                  offs_k[None, :] * stride_x2)\n        mask = mask_m[:, None] & mask_k[None, :]\n        ",
+            "id": "kb_l1_47_sum_reduction",
+            "completion_tokens": 548,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "CompilationError: at 16:17:\n    BLOCK_SIZE: tl.constexpr,\n):\n    pid = tl.program_id(0)\n    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)\n    mask = offsets < n_elements\n\n    x = tl.load(x_ptr + offsets, mask=mask).to(tl.float32)\n",
+            "id": "kb_l1_88_mingpt_new_gelu",
+            "completion_tokens": 339,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.1407,
+            "cand_ms": 0.0268,
+            "speedup": 5.247,
+            "uses_triton": true,
+            "id": "kb_l1_100_hinge_loss",
+            "completion_tokens": 358,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "  File \"/tmp/tmp6qebtuvt.py\", line 20\n    ```python\n    ^\nSyntaxError: invalid syntax\n",
+            "id": "kb_l2_09_matmul_sub_mul_relu",
+            "completion_tokens": 1024,
+            "finish_reason": "length"
+          }
+        ],
+        "kb8_l2l3": [
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "  File \"/tmp/tmponeu0ekv.py\", line 18\n    ```python\n    ^\nSyntaxError: invalid syntax\n",
+            "id": "kbl2_01_linear_gelu_scale",
+            "completion_tokens": 1024,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0625,
+            "ref_ms": 0.074,
+            "cand_ms": 0.0279,
+            "speedup": 2.6516,
+            "uses_triton": true,
+            "id": "kbl2_02_rmsnorm_residual_mul",
+            "completion_tokens": 696,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: scale=1.0 max_err=0.06250",
+            "id": "kbl2_03_swiglu_bias_add",
+            "completion_tokens": 857,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "  File \"/tmp/tmp97q0eyl1.py\", line 19\n    ```python\n    ^\nSyntaxError: invalid syntax\n",
+            "id": "kbl2_04_layernorm_affine_gelu",
+            "completion_tokens": 1024,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 8e-06,
+            "ref_ms": 0.0412,
+            "cand_ms": 0.0262,
+            "speedup": 1.5741,
+            "uses_triton": true,
+            "id": "kbl2_05_masked_softmax_scale",
+            "completion_tokens": 663,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 8e-06,
+            "ref_ms": 0.0436,
+            "cand_ms": 0.0283,
+            "speedup": 1.5424,
+            "uses_triton": true,
+            "id": "kbl2_06_logsumexp_sub_softmax",
+            "completion_tokens": 868,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "  File \"/tmp/tmpvmcwfwty.py\", line 18\n    ```python\n    ^\nSyntaxError: invalid syntax\n",
+            "id": "kbl3_07_fused_attention_scores_v",
+            "completion_tokens": 1024,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.125,
+            "ref_ms": 0.0817,
+            "cand_ms": 0.0308,
+            "speedup": 2.6484,
+            "uses_triton": true,
+            "id": "kbl3_08_fused_mlp_residual_norm",
+            "completion_tokens": 862,
+            "finish_reason": "stop"
+          }
+        ]
+      }
+    },
+    "high": {
+      "summary": {
+        "kb38_l1": {
+          "total": 38,
+          "correct": 15,
+          "correct_pct": 39.47,
+          "fast_1_05x": 5,
+          "fast_2_0x": 5,
+          "triton_correct": 14,
+          "mean_speedup_correct": 4.864,
+          "max_speedup": 46.9775,
+          "mean_completion_tokens": 3232.6
+        },
+        "kb12_l1l2": {
+          "total": 12,
+          "correct": 8,
+          "correct_pct": 66.67,
+          "fast_1_05x": 8,
+          "fast_2_0x": 6,
+          "triton_correct": 8,
+          "mean_speedup_correct": 3.3282,
+          "max_speedup": 5.4978,
+          "mean_completion_tokens": 2683.5
+        },
+        "kb8_l2l3": {
+          "total": 8,
+          "correct": 1,
+          "correct_pct": 12.5,
+          "fast_1_05x": 1,
+          "fast_2_0x": 1,
+          "triton_correct": 1,
+          "mean_speedup_correct": 2.5243,
+          "max_speedup": 2.5243,
+          "mean_completion_tokens": 3440.4
+        }
+      },
+      "details": {
+        "kb38_l1": [
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_100_100_HingeLoss",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_10_10_3D_tensor_matrix_multiplication",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 10.1351,
+            "cand_ms": 10.1661,
+            "speedup": 0.9969,
+            "uses_triton": true,
+            "id": "level_1_11_11_4D_tensor_matrix_multiplication",
+            "completion_tokens": 1816,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 2.7183,
+            "cand_ms": 0.0579,
+            "speedup": 46.9775,
+            "uses_triton": true,
+            "id": "level_1_12_12_Matmul_with_diagonal_matrices_",
+            "completion_tokens": 2128,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_15_15_Matmul_for_lower_triangular_matrices",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_16_16_Matmul_with_transposed_A",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_17_17_Matmul_with_transposed_B",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_18_18_Matmul_with_transposed_both",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 3.0586,
+            "cand_ms": 3.1901,
+            "speedup": 0.9588,
+            "uses_triton": true,
+            "id": "level_1_19_19_ReLU",
+            "completion_tokens": 1323,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_1_1_Square_matrix_multiplication_",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 3.0569,
+            "cand_ms": 3.06,
+            "speedup": 0.999,
+            "uses_triton": true,
+            "id": "level_1_20_20_LeakyReLU",
+            "completion_tokens": 1271,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 3.0576,
+            "cand_ms": 3.0584,
+            "speedup": 0.9997,
+            "uses_triton": true,
+            "id": "level_1_21_21_Sigmoid",
+            "completion_tokens": 3864,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "  File \"/tmp/tmp_swwg2bv.py\", line 46\n    ```python\n    ^\nSyntaxError: invalid syntax\n",
+            "id": "level_1_22_22_Tanh",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_23_23_Softmax",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_24_24_LogSoftmax",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 7.4611,
+            "cand_ms": 3.1434,
+            "speedup": 2.3736,
+            "uses_triton": true,
+            "id": "level_1_25_25_Swish",
+            "completion_tokens": 2307,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_26_26_GELU_",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 3.0586,
+            "cand_ms": 3.0558,
+            "speedup": 1.0009,
+            "uses_triton": true,
+            "id": "level_1_27_27_SELU_",
+            "completion_tokens": 2677,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 3.0554,
+            "cand_ms": 3.1455,
+            "speedup": 0.9713,
+            "uses_triton": true,
+            "id": "level_1_28_28_HardSigmoid",
+            "completion_tokens": 2181,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 3.1418,
+            "cand_ms": 3.0998,
+            "speedup": 1.0136,
+            "uses_triton": true,
+            "id": "level_1_29_29_Softplus",
+            "completion_tokens": 2059,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 2.6802,
+            "cand_ms": 2.6784,
+            "speedup": 1.0006,
+            "uses_triton": false,
+            "id": "level_1_2_2_Standard_matrix_multiplication_",
+            "completion_tokens": 889,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 10.4971,
+            "cand_ms": 3.1348,
+            "speedup": 3.3486,
+            "uses_triton": true,
+            "id": "level_1_30_30_Softsign",
+            "completion_tokens": 647,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 3.06,
+            "cand_ms": 3.139,
+            "speedup": 0.9749,
+            "uses_triton": true,
+            "id": "level_1_32_32_HardTanh",
+            "completion_tokens": 2227,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_37_37_FrobeniusNorm_",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_38_38_L1Norm_",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_39_39_L2Norm_",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_4_4_Matrix_vector_multiplication_",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 2.0438,
+            "cand_ms": 2.1124,
+            "speedup": 0.9675,
+            "uses_triton": true,
+            "id": "level_1_5_5_Matrix_scalar_multiplication",
+            "completion_tokens": 1520,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_6_6_Matmul_with_large_K_dimension_",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_7_7_Matmul_with_small_K_dimension_",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 1.163,
+            "cand_ms": 0.1477,
+            "speedup": 7.873,
+            "uses_triton": true,
+            "id": "level_1_88_88_MinGPTNewGelu",
+            "completion_tokens": 2000,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_8_8_Matmul_with_irregular_shapes_",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_94_94_MSELoss",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 9e-06,
+            "ref_ms": 0.4264,
+            "cand_ms": 0.1703,
+            "speedup": 2.5035,
+            "uses_triton": true,
+            "id": "level_1_95_95_CrossEntropyLoss",
+            "completion_tokens": 1722,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_96_96_HuberLoss",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_97_97_ScaledDotProductAttention",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_98_98_KLDivLoss",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_9_9_Tall_skinny_matrix_multiplication_",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          }
+        ],
+        "kb12_l1l2": [
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "kb_l1_23_softmax",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "kb_l1_24_log_softmax",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.1717,
+            "cand_ms": 0.0378,
+            "speedup": 4.5452,
+            "uses_triton": true,
+            "id": "kb_l1_25_swish",
+            "completion_tokens": 673,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.124,
+            "cand_ms": 0.0467,
+            "speedup": 2.6567,
+            "uses_triton": true,
+            "id": "kb_l1_29_softplus",
+            "completion_tokens": 3240,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.2065,
+            "cand_ms": 0.0376,
+            "speedup": 5.4978,
+            "uses_triton": true,
+            "id": "kb_l1_30_softsign",
+            "completion_tokens": 790,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.1225,
+            "cand_ms": 0.0372,
+            "speedup": 3.2905,
+            "uses_triton": true,
+            "id": "kb_l1_31_elu",
+            "completion_tokens": 1907,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.015625,
+            "ref_ms": 0.1094,
+            "cand_ms": 0.0281,
+            "speedup": 3.9009,
+            "uses_triton": true,
+            "id": "kb_l1_38_l1_norm",
+            "completion_tokens": 2080,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.007812,
+            "ref_ms": 0.0375,
+            "cand_ms": 0.0251,
+            "speedup": 1.4964,
+            "uses_triton": true,
+            "id": "kb_l1_40_layernorm",
+            "completion_tokens": 2960,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "ValueError: Conflicting meta-parameters: BLOCK_N. Make sure that you don't re-define auto-tuned symbols.",
+            "id": "kb_l1_47_sum_reduction",
+            "completion_tokens": 3854,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "  File \"/tmp/tmppyvn9hn5.py\", line 17\n    ```python\n    ^\nSyntaxError: invalid syntax\n",
+            "id": "kb_l1_88_mingpt_new_gelu",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.1395,
+            "cand_ms": 0.0338,
+            "speedup": 4.1342,
+            "uses_triton": true,
+            "id": "kb_l1_100_hinge_loss",
+            "completion_tokens": 1272,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.25,
+            "ref_ms": 0.0558,
+            "cand_ms": 0.0506,
+            "speedup": 1.1037,
+            "uses_triton": true,
+            "id": "kb_l2_09_matmul_sub_mul_relu",
+            "completion_tokens": 3138,
+            "finish_reason": "stop"
+          }
+        ],
+        "kb8_l2l3": [
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: fused_linear_gelu_scale not defined",
+            "id": "kbl2_01_linear_gelu_scale",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0625,
+            "ref_ms": 0.0716,
+            "cand_ms": 0.0284,
+            "speedup": 2.5243,
+            "uses_triton": true,
+            "id": "kbl2_02_rmsnorm_residual_mul",
+            "completion_tokens": 1952,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "  File \"/tmp/tmpjohecja6.py\", line 20\n    from __future__ import annotations\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nSyntaxError: from __future__ imports must occur at the beginning of the file\n",
+            "id": "kbl2_03_swiglu_bias_add",
+            "completion_tokens": 3007,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": " normalized (masked lanes are exactly 0)\n\n    w = tl.load(W + cols, mask=mask, other=0.0).to(tl.float32)\n    b = tl.load(B + cols, mask=mask, other=0.0).to(tl.float32)\n\n    y = xn * w + b\n    y = _gelu_tanh(y)\n        ^\n",
+            "id": "kbl2_04_layernorm_affine_gelu",
+            "completion_tokens": 2084,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: fused_masked_softmax_scale not defined",
+            "id": "kbl2_05_masked_softmax_scale",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: fused_log_softmax_kl not defined",
+            "id": "kbl2_06_logsumexp_sub_softmax",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "  File \"/tmp/tmpexmgmwa3.py\", line 18\n    ```python\n    ^\nSyntaxError: invalid syntax\n",
+            "id": "kbl3_07_fused_attention_scores_v",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "  File \"/tmp/tmpnt7grff_.py\", line 22\n    ```python\n    ^\nSyntaxError: invalid syntax\n",
+            "id": "kbl3_08_fused_mlp_residual_norm",
+            "completion_tokens": 4096,
+            "finish_reason": "length"
+          }
+        ]
+      }
+    },
+    "high_16384": {
+      "summary": {
+        "kb38_l1": {
+          "total": 38,
+          "correct": 26,
+          "correct_pct": 68.42,
+          "fast_1_05x": 15,
+          "fast_2_0x": 11,
+          "triton_correct": 23,
+          "mean_speedup_correct": 4.1115,
+          "max_speedup": 48.2188,
+          "mean_completion_tokens": 7679.2
+        },
+        "kb12_l1l2": {
+          "total": 12,
+          "correct": 10,
+          "correct_pct": 83.33,
+          "fast_1_05x": 10,
+          "fast_2_0x": 8,
+          "triton_correct": 10,
+          "mean_speedup_correct": 4.0558,
+          "max_speedup": 10.9938,
+          "mean_completion_tokens": 4755.2
+        },
+        "kb8_l2l3": {
+          "total": 8,
+          "correct": 2,
+          "correct_pct": 25.0,
+          "fast_1_05x": 2,
+          "fast_2_0x": 1,
+          "triton_correct": 2,
+          "mean_speedup_correct": 2.2752,
+          "max_speedup": 2.7555,
+          "mean_completion_tokens": 6916.0
+        }
+      },
+      "details": {
+        "kb38_l1": [
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 5e-06,
+            "ref_ms": 8.0529,
+            "cand_ms": 0.9851,
+            "speedup": 8.1745,
+            "uses_triton": true,
+            "id": "level_1_100_100_HingeLoss",
+            "completion_tokens": 3460,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 1.0576,
+            "cand_ms": 1.0547,
+            "speedup": 1.0028,
+            "uses_triton": false,
+            "id": "level_1_10_10_3D_tensor_matrix_multiplication",
+            "completion_tokens": 790,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.008018,
+            "ref_ms": 10.294,
+            "cand_ms": 1.6958,
+            "speedup": 6.0703,
+            "uses_triton": false,
+            "id": "level_1_11_11_4D_tensor_matrix_multiplication",
+            "completion_tokens": 2836,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 2.7052,
+            "cand_ms": 0.0561,
+            "speedup": 48.2188,
+            "uses_triton": true,
+            "id": "level_1_12_12_Matmul_with_diagonal_matrices_",
+            "completion_tokens": 1923,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_15_15_Matmul_for_lower_triangular_matrices",
+            "completion_tokens": 16384,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 1.53833,
+            "ref_ms": 2.6341,
+            "cand_ms": 2.164,
+            "speedup": 1.2172,
+            "uses_triton": true,
+            "id": "level_1_16_16_Matmul_with_transposed_A",
+            "completion_tokens": 10214,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.013428,
+            "ref_ms": 2.7495,
+            "cand_ms": 2.5848,
+            "speedup": 1.0637,
+            "uses_triton": true,
+            "id": "level_1_17_17_Matmul_with_transposed_B",
+            "completion_tokens": 16121,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_18_18_Matmul_with_transposed_both",
+            "completion_tokens": 16384,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 3.0488,
+            "cand_ms": 3.133,
+            "speedup": 0.9731,
+            "uses_triton": true,
+            "id": "level_1_19_19_ReLU",
+            "completion_tokens": 1101,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.756226,
+            "ref_ms": 2.6956,
+            "cand_ms": 1.0557,
+            "speedup": 2.5534,
+            "uses_triton": true,
+            "id": "level_1_1_1_Square_matrix_multiplication_",
+            "completion_tokens": 7227,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 3.0445,
+            "cand_ms": 3.1589,
+            "speedup": 0.9638,
+            "uses_triton": true,
+            "id": "level_1_20_20_LeakyReLU",
+            "completion_tokens": 1293,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 3.045,
+            "cand_ms": 3.1254,
+            "speedup": 0.9743,
+            "uses_triton": true,
+            "id": "level_1_21_21_Sigmoid",
+            "completion_tokens": 2018,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "CompilationError: at 15:16:\n\n    if EVEN:\n        x = tl.load(x_ptr + offs)\n    else:\n        m = offs < n_elements\n        x = tl.load(x_ptr + offs, mask=m, other=0.0)\n\n    xf = x.to(tl.float32)\n    # numerically stable for all finite/in",
+            "id": "level_1_22_22_Tanh",
+            "completion_tokens": 2620,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_23_23_Softmax",
+            "completion_tokens": 16384,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_24_24_LogSoftmax",
+            "completion_tokens": 16384,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "CompilationError: at 8:25:\ndef _swish_kernel_unmasked(X, Y, BLOCK: tl.constexpr, USE_I64: tl.constexpr):\n    pid = tl.program_id(0)\n    if USE_I64:\n        offs = pid.to(tl.int64) * BLOCK + tl.arange(0, BLOCK).to(tl.int64)\n    else:\n     ",
+            "id": "level_1_25_25_Swish",
+            "completion_tokens": 2164,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 3.0457,
+            "cand_ms": 3.1091,
+            "speedup": 0.9796,
+            "uses_triton": true,
+            "id": "level_1_26_26_GELU_",
+            "completion_tokens": 2016,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 3.0458,
+            "cand_ms": 3.1162,
+            "speedup": 0.9774,
+            "uses_triton": true,
+            "id": "level_1_27_27_SELU_",
+            "completion_tokens": 2508,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 3.0441,
+            "cand_ms": 3.123,
+            "speedup": 0.9747,
+            "uses_triton": true,
+            "id": "level_1_28_28_HardSigmoid",
+            "completion_tokens": 1812,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 3.1213,
+            "cand_ms": 3.0462,
+            "speedup": 1.0247,
+            "uses_triton": true,
+            "id": "level_1_29_29_Softplus",
+            "completion_tokens": 2366,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "  File \"/tmp/tmp8nz0__qr.py\", line 49\n    ```python\n    ^\nSyntaxError: invalid syntax\n",
+            "id": "level_1_2_2_Standard_matrix_multiplication_",
+            "completion_tokens": 16384,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 10.4962,
+            "cand_ms": 3.2704,
+            "speedup": 3.2095,
+            "uses_triton": true,
+            "id": "level_1_30_30_Softsign",
+            "completion_tokens": 1708,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 3.0527,
+            "cand_ms": 3.1752,
+            "speedup": 0.9614,
+            "uses_triton": true,
+            "id": "level_1_32_32_HardTanh",
+            "completion_tokens": 1795,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 7.009,
+            "cand_ms": 5.3395,
+            "speedup": 1.3127,
+            "uses_triton": true,
+            "id": "level_1_37_37_FrobeniusNorm_",
+            "completion_tokens": 11260,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_38_38_L1Norm_",
+            "completion_tokens": 16384,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_39_39_L2Norm_",
+            "completion_tokens": 16384,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_4_4_Matrix_vector_multiplication_",
+            "completion_tokens": 16384,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 2.0372,
+            "cand_ms": 2.1269,
+            "speedup": 0.9578,
+            "uses_triton": true,
+            "id": "level_1_5_5_Matrix_scalar_multiplication",
+            "completion_tokens": 1237,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_6_6_Matmul_with_large_K_dimension_",
+            "completion_tokens": 16384,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.004587,
+            "ref_ms": 4.0363,
+            "cand_ms": 1.3775,
+            "speedup": 2.93,
+            "uses_triton": true,
+            "id": "level_1_7_7_Matmul_with_small_K_dimension_",
+            "completion_tokens": 14688,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 1.1633,
+            "cand_ms": 0.1489,
+            "speedup": 7.8104,
+            "uses_triton": true,
+            "id": "level_1_88_88_MinGPTNewGelu",
+            "completion_tokens": 976,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 6.4322,
+            "cand_ms": 6.4249,
+            "speedup": 1.0011,
+            "uses_triton": false,
+            "id": "level_1_8_8_Matmul_with_irregular_shapes_",
+            "completion_tokens": 883,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 5.9631,
+            "cand_ms": 1.929,
+            "speedup": 3.0912,
+            "uses_triton": true,
+            "id": "level_1_94_94_MSELoss",
+            "completion_tokens": 2811,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 1e-06,
+            "ref_ms": 0.4258,
+            "cand_ms": 0.1595,
+            "speedup": 2.6691,
+            "uses_triton": true,
+            "id": "level_1_95_95_CrossEntropyLoss",
+            "completion_tokens": 4625,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 3.9466,
+            "cand_ms": 1.9331,
+            "speedup": 2.0416,
+            "uses_triton": true,
+            "id": "level_1_96_96_HuberLoss",
+            "completion_tokens": 2908,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: kernel_fn not defined",
+            "id": "level_1_97_97_ScaledDotProductAttention",
+            "completion_tokens": 16384,
+            "finish_reason": "length"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 2.7589,
+            "cand_ms": 0.6525,
+            "speedup": 4.228,
+            "uses_triton": true,
+            "id": "level_1_98_98_KLDivLoss",
+            "completion_tokens": 8456,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.012402,
+            "ref_ms": 2.5614,
+            "cand_ms": 1.6871,
+            "speedup": 1.5183,
+            "uses_triton": true,
+            "id": "level_1_9_9_Tall_skinny_matrix_multiplication_",
+            "completion_tokens": 16152,
+            "finish_reason": "stop"
+          }
+        ],
+        "kb12_l1l2": [
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "  File \"/tmp/tmpj43eli7p.py\", line 16\n    ```python\n    ^\nSyntaxError: invalid syntax\n",
+            "id": "kb_l1_23_softmax",
+            "completion_tokens": 6584,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.25,
+            "ref_ms": 0.0668,
+            "cand_ms": 0.0282,
+            "speedup": 2.3645,
+            "uses_triton": true,
+            "id": "kb_l1_24_log_softmax",
+            "completion_tokens": 2237,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.1721,
+            "cand_ms": 0.0383,
+            "speedup": 4.4968,
+            "uses_triton": true,
+            "id": "kb_l1_25_swish",
+            "completion_tokens": 1035,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 3.1e-05,
+            "ref_ms": 0.1233,
+            "cand_ms": 0.0448,
+            "speedup": 2.7538,
+            "uses_triton": true,
+            "id": "kb_l1_29_softplus",
+            "completion_tokens": 1435,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.2067,
+            "cand_ms": 0.0371,
+            "speedup": 5.5705,
+            "uses_triton": true,
+            "id": "kb_l1_30_softsign",
+            "completion_tokens": 804,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.1211,
+            "cand_ms": 0.0349,
+            "speedup": 3.471,
+            "uses_triton": true,
+            "id": "kb_l1_31_elu",
+            "completion_tokens": 1072,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.015625,
+            "ref_ms": 0.1086,
+            "cand_ms": 0.0285,
+            "speedup": 3.8107,
+            "uses_triton": true,
+            "id": "kb_l1_38_l1_norm",
+            "completion_tokens": 7896,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "  File \"/tmp/tmp5edx_4gb.py\", line 18\n    ```python\n    ^\nSyntaxError: invalid syntax\n",
+            "id": "kb_l1_40_layernorm",
+            "completion_tokens": 9740,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.0867,
+            "cand_ms": 0.0517,
+            "speedup": 1.6756,
+            "uses_triton": true,
+            "id": "kb_l1_47_sum_reduction",
+            "completion_tokens": 15064,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 2e-06,
+            "ref_ms": 0.3946,
+            "cand_ms": 0.0359,
+            "speedup": 10.9938,
+            "uses_triton": true,
+            "id": "kb_l1_88_mingpt_new_gelu",
+            "completion_tokens": 1668,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.139,
+            "cand_ms": 0.0333,
+            "speedup": 4.1695,
+            "uses_triton": true,
+            "id": "kb_l1_100_hinge_loss",
+            "completion_tokens": 3316,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.0,
+            "ref_ms": 0.0549,
+            "cand_ms": 0.0438,
+            "speedup": 1.2518,
+            "uses_triton": true,
+            "id": "kb_l2_09_matmul_sub_mul_relu",
+            "completion_tokens": 6212,
+            "finish_reason": "stop"
+          }
+        ],
+        "kb8_l2l3": [
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "  File \"/tmp/tmpv8hq31_n.py\", line 36\n    from __future__ import annotations\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nSyntaxError: from __future__ imports must occur at the beginning of the file\n",
+            "id": "kbl2_01_linear_gelu_scale",
+            "completion_tokens": 13885,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "  File \"/tmp/tmppmzs3t57.py\", line 20\n    ```python\n    ^\nSyntaxError: invalid syntax\n",
+            "id": "kbl2_02_rmsnorm_residual_mul",
+            "completion_tokens": 10899,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "AssertionError: scale=1.0 max_err=0.06250",
+            "id": "kbl2_03_swiglu_bias_add",
+            "completion_tokens": 2434,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": false,
+            "error": "CompilationError: at 27:8:\n    xc = tl.where(mask, x - mean, 0.0)\n    var = tl.sum(xc * xc, axis=0) / D\n    rstd = 1.0 / tl.sqrt(var + eps)\n\n    w = tl.load(W + cols, mask=mask, other=0.0).to(tl.float32)\n    b = tl.load(B + cols, mask=mas",
+            "id": "kbl2_04_layernorm_affine_gelu",
+            "completion_tokens": 1970,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "  File \"/tmp/tmpj81selwq.py\", line 16\n    ```python\n    ^\nSyntaxError: invalid syntax\n",
+            "id": "kbl2_05_masked_softmax_scale",
+            "completion_tokens": 9285,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 4e-06,
+            "ref_ms": 0.0457,
+            "cand_ms": 0.0255,
+            "speedup": 1.795,
+            "uses_triton": true,
+            "id": "kbl2_06_logsumexp_sub_softmax",
+            "completion_tokens": 3689,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": false,
+            "correct": false,
+            "error": "  File \"/tmp/tmpurycga6r.py\", line 18\n    ```python\n    ^\nSyntaxError: invalid syntax\n",
+            "id": "kbl3_07_fused_attention_scores_v",
+            "completion_tokens": 5814,
+            "finish_reason": "stop"
+          },
+          {
+            "compiled": true,
+            "correct": true,
+            "max_err": 0.125,
+            "ref_ms": 0.0746,
+            "cand_ms": 0.0271,
+            "speedup": 2.7555,
+            "uses_triton": true,
+            "id": "kbl3_08_fused_mlp_residual_norm",
+            "completion_tokens": 7352,
+            "finish_reason": "stop"
+          }
+        ]
+      }
+    }
+  },
+  "wall_s": 1269.9,
+  "wall_s_high": 880.5
+}

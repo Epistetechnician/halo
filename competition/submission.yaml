@@ -116,6 +116,16 @@ result:
     - {label: "head-to-head vs suhaaspk/kernel-inkling Arena correct/12 & Fresh/8 (H200)", baseline: 2, value: 6}
     - {label: "AdamW control arena correct/12 (RTX 6000 PRO)", baseline: 0, value: 0}
     - {label: "AdamW control MBPP pass@1 pct (RTX 6000 PRO)", baseline: 50.0, value: 12.5}
+    - {label: "head-to-head vs Qwen4-35B-A3B-FP8 (off) verbatim KernelBench L1 correct/38 (H200)", baseline: 30, value: 33}
+    - {label: "head-to-head vs Qwen4-35B-A3B-FP8 (high 16k) verbatim KernelBench L1 correct/38 (H200)", baseline: 26, value: 33}
+    - {label: "head-to-head vs Qwen4-35B-A3B-FP8 (off) external KernelBench L1/L2 correct/12 (H200)", baseline: 8, value: 10}
+    - {label: "head-to-head vs Qwen4-35B-A3B-FP8 (high 16k) external KernelBench L1/L2 mean speedup (x, H200)", baseline: 4.056, value: 4.256}
+    - {label: "Hunch-in-the-NullSpace 3-seed fast kernels/24 (Arena+KB12) vs AdamW (H200)", baseline: 3.667, value: 15.333}
+    - {label: "Hunch-in-the-NullSpace 3-seed fast kernels/24 (Arena+KB12) vs AdamW+KL(0.25) (H200)", baseline: 8.333, value: 15.333}
+    - {label: "Hunch-in-the-NullSpace 3-seed MBPP n=64 pass@1 pct vs AdamW+KL(0.25) (H200)", baseline: 68.75, value: 82.81}
+    - {label: "Hunch-in-the-NullSpace 3-seed ID mirrored decision acc pct vs kernel_only (H200)", baseline: 68.18, value: 91.41}
+    - {label: "Hunch-in-the-NullSpace 3-seed OOD mirrored decision acc pct vs kernel_only (H200)", baseline: 65.97, value: 75.0}
+    - {label: "Hunch-in-the-NullSpace 3-seed max 120-layer subspace leakage vs AdamW+KL(0.25) (H200)", baseline: 0.7007, value: 0.0}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -196,6 +206,8 @@ artifacts:
   - "competition/artifacts/full_bench/full_general_retention_h200.json"
   - "competition/artifacts/full_bench/kernelbench_50_h200.json"
   - "competition/artifacts/full_bench/head_to_head_suhaaspk_h200.json"
+  - "competition/artifacts/full_bench/qwen4_35b_a3b_kb_h200.json"
+  - "competition/artifacts/continual_breakthrough/hunch_nullspace_3seed_inkling2.json"
   - "competition/artifacts/continual_breakthrough/breakthrough_summary.json"
   - "competition/artifacts/continual_breakthrough/fullparam_vram_proof.json"
   - "competition/artifacts/continual_breakthrough/seq3stage_seed2026_all.json"
