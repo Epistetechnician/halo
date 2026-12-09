@@ -212,9 +212,18 @@ FORBIDDEN_PATTERNS = [
 ]
 
 
+def _strip_think(raw: str) -> str:
+    cleaned = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL | re.IGNORECASE)
+    return re.sub(r"<think>.*$", "", cleaned, flags=re.DOTALL | re.IGNORECASE).strip()
+
+
 def _extract_code(raw: str) -> str:
-    m = re.search(r"```(?:python|sql)?\s*\n(.*?)```", raw, re.DOTALL | re.IGNORECASE)
-    return m.group(1).strip() if m else raw.strip()
+    cleaned = _strip_think(raw)
+    m = re.search(r"```(?:python|sql)?\s*\n(.*?)```", cleaned, re.DOTALL | re.IGNORECASE)
+    if m:
+        return m.group(1).strip()
+    m_open = re.search(r"```(?:python|sql)?\s*\n(.*)$", cleaned, re.DOTALL | re.IGNORECASE)
+    return m_open.group(1).strip() if m_open else cleaned
 
 
 def _sign_receipt(payload: dict[str, Any], prev_hash: str, task_kind: str = "triton_kernel") -> dict[str, Any]:
@@ -615,13 +624,15 @@ class ArenaVerifier:
 
 
 def _extract_kernel_fn_code(text: str) -> str:
-    blocks = re.findall(r"```(?:python)?\s*\n(.*?)```", text, flags=re.DOTALL)
+    cleaned = _strip_think(text)
+    blocks = re.findall(r"```(?:python)?\s*\n(.*?)```", cleaned, flags=re.DOTALL | re.IGNORECASE)
     if blocks:
         for blk in reversed(blocks):
             if "def kernel_fn" in blk:
                 return blk.strip()
         return blocks[-1].strip()
-    return text.strip()
+    m_open = re.search(r"```(?:python)?\s*\n(.*)$", cleaned, flags=re.DOTALL | re.IGNORECASE)
+    return m_open.group(1).strip() if m_open else cleaned
 
 
 def _grade_kernel_fn_subprocess(
