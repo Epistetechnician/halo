@@ -2,9 +2,9 @@
 
 Builds a fresh clone from a bare repository snapshot of the committed `work` branch,
 runs exactly `python ft-inkling/eval.py --mode both --report_to none` inside it, and
-returns the result JSON plus coarse timing phases. The local entrypoint rebuilds the
-bare-repository tarball from committed `work` before launching Modal, so uncommitted
-working-tree edits are never tested accidentally.
+returns the result JSON plus coarse timing phases. The bare-repository tarball is rebuilt from committed `work` locally before the
+Modal image is materialized, so uncommitted working-tree edits are never tested
+accidentally.
 """
 
 from __future__ import annotations
@@ -51,6 +51,20 @@ def _build_bare_snapshot() -> str:
     print(f"Built clean-room snapshot of work@{head} at {tarball}", flush=True)
     return head
 
+
+def _snapshot_head_if_local() -> str | None:
+    """Build the snapshot before image materialization when imported locally.
+
+    Modal also imports this module inside the container, where the checkout and its
+    `.git` metadata do not exist; image construction there must not shell out to git.
+    """
+    repo_root = Path(__file__).resolve().parents[1]
+    if not (repo_root / ".git").exists():
+        return None
+    return _build_bare_snapshot()
+
+
+EXPECTED_HEAD = _snapshot_head_if_local()
 
 app = modal.App(APP_NAME)
 
@@ -227,9 +241,10 @@ def cleanroom_eval(expected_head: str) -> dict:
 @app.local_entrypoint()
 def main() -> None:
     started = time.time()
-    expected_head = _build_bare_snapshot()
+    if EXPECTED_HEAD is None:
+        raise RuntimeError("clean-room snapshot was not built locally")
     print("Launching one Modal H200 clean-room reproduction job...", flush=True)
-    out = cleanroom_eval.remote(expected_head)
+    out = cleanroom_eval.remote(EXPECTED_HEAD)
     out["local_wall_including_queue_sec"] = round(time.time() - started, 2)
     Path(LOCAL_OUTPUT).write_text(json.dumps(out, indent=1))
     print(f"Wrote {LOCAL_OUTPUT}")
