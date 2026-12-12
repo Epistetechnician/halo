@@ -2,6 +2,7 @@
 
 from types import SimpleNamespace
 
+import pytest
 import torch
 import torch.nn as nn
 
@@ -98,3 +99,7 @@ def test_zero_grad_and_full_rank_basis_guards():
     opt = NullSpaceEchelon([lora_b], lr=1e-3, rank=16)
     opt.set_nullspace_basis(lora_b, torch.eye(16))
     assert id(lora_b) not in opt.nullspace_bases
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))

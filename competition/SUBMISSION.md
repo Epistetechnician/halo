@@ -6,6 +6,7 @@
 - Model: `thinkingmachines/Inkling-2-Mini`
 - Best-use tracks: `modal`, `baseten`, `lovable`, `white-circle`
 - Writeup: `https://nullspace-kernel-arena.lovable.app`
+- X post: `https://x.com/epistetechnic/status/2131833436188864554`
 - Team lead: `@Epistetechnician`
 - Branch of the public fork that holds the final code: `work`
 
@@ -29,11 +30,11 @@ One GPU; measured on Modal H200. The command downloads only public HuggingFace m
 
 ## What it builds on
 
-The draft records no reused published implementation beyond Halo, the base model, and the public evaluation datasets/benchmarks named in the manifest. `builds_on` is left empty pending participant confirmation.
+Halo, `thinkingmachines/Inkling-2-Mini`, and the public evaluation benchmarks listed in `builds_on` in `competition/submission.yaml`: `ScalingIntelligence/KernelBench` (locally converted L1/L2 subset), `openai/gsm8k` (`main`), `google-research-datasets/mbpp` (`sanitized`), and `openai/openai_humaneval` (extended full-benchmark audit).
 
 ## What it does not cover
 
-The trained model still fails **7/12** Arena items, **2/8** Fresh items, and **4/12** local KernelBench-conversion items. In run3, Fresh item `u06` was correct but slower than reference at **0.7382x**. The KernelBench suite is a local conversion of selected L1/L2 tasks, not the official harness verbatim. The general checks are probes of **16** MBPP and **32** GSM8K items, not full official splits. Speedups vary across repetitions because four concurrent grading subprocesses measure CUDA wall-clock; correctness did not change across repetitions. `final_review` is not set, and the X post plus final public-fork push remain undone.
+The trained model still fails **7/12** Arena items, **2/8** Fresh items, and **4/12** local KernelBench-conversion items. In run3, Fresh item `u06` was correct but slower than reference at **0.7382x**. The KernelBench suite is a local conversion of selected L1/L2 tasks, not the official harness verbatim. The general checks are probes of **16** MBPP and **32** GSM8K items, not full official splits. Speedups vary across repetitions because four concurrent grading subprocesses measure CUDA wall-clock; correctness did not change across repetitions.
 
 ## Acknowledgment
 

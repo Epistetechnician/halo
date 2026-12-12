@@ -3,6 +3,7 @@
 import json
 import sqlite3
 
+import pytest
 import torch
 from peft import LoraConfig, get_peft_model
 from transformers import GPT2Config, GPT2LMHeadModel
@@ -79,3 +80,7 @@ def test_capture_basis_keys_match_peft_lora_parameters():
     assert trainable
     assert set(bases) == trainable
     assert all(name.endswith((".lora_A.default.weight", ".lora_B.default.weight")) for name in bases)
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))

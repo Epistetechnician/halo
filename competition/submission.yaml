@@ -73,14 +73,14 @@ finetune:
   generated_with: ["Modal H200: thinkingmachines/Inkling-2-Mini"]
   eval_command: "python ft-inkling/eval.py --mode both --report_to none"
   eval_data: "Episte/inkling2-kernel-eval"
-  post: ""
+  post: "https://x.com/epistetechnic/status/2131833436188864554"
 
 partner:
   used: "Modal: H200/A100/L4 training and evaluation jobs in ft-inkling/modal_*.py, including the clean-room H200 repetitions in competition/artifacts/cleanroom_h200. Baseten: Serverless Model API benchmark and Truss package in ft-inkling/scripts/baseten_frontier_eval.py, ft-inkling/baseten_truss/, and competition/artifacts/frontier/baseten_model_api_eval.json. Lovable: public writeup and arena at partner.url. White Circle: Events API policy audit in ft-inkling/scripts/whitecircle_safety_eval.py and competition/artifacts/round4/whitecircle_eval_results.json."
   url: "https://nullspace-kernel-arena.lovable.app"
-  video: ""
+  video: "https://x.com/epistetechnic/status/2131833436188864554"
 
-final_review: false
+final_review: true
 trajectories:
   - "https://huggingface.co/datasets/Episte/inkling2-kernel-eval/resolve/main/trajectories.tar.gz"
 builds_on:
@@ -100,7 +100,7 @@ agents:
   - {name: "Devin", model: "SWE-2.1 Max (Cognition)"}
   - {name: "Claude Code", model: "Claude CLI"}
 notes: "The three clean-room repetitions were run from fresh clones at commit 15d5ef981bdc13c226a2e8da3e25074a3f44fdf9 with the exact run.command, one Modal H200 each, base and trained model in the same job. Their JSON outputs, launch logs, and variance analysis are under competition/artifacts/cleanroom_h200/. Training-pipeline audits and ablations are separate evidence under the other artifacts paths; they are not produced by run.command. The KernelBench items in eval.py are a local conversion of selected L1/L2 tasks, not the official KernelBench harness verbatim."
-limitations: "The reproduce eval leaves 7/12 Arena items, 2/8 Fresh items, and 4/12 local-conversion KernelBench items incorrect for the trained model. In run3, Fresh item u06 was correct but slower than reference at 0.7382x, reducing the fast count to 5/8. KernelBench is a local conversion rather than the official harness verbatim. Speedups are noisy because four concurrent subprocess graders measure CUDA wall-clock; correctness was bit-stable across the three repetitions. The eval uses 12 Arena, 8 Fresh, 12 KernelBench-conversion, 16 MBPP, and 32 GSM8K items, not the full official general-benchmark splits. final_review is not set; the X post and final public-fork push remain participant actions."
+limitations: "The reproduce eval leaves 7/12 Arena items, 2/8 Fresh items, and 4/12 local-conversion KernelBench items incorrect for the trained model. In run3, Fresh item u06 was correct but slower than reference at 0.7382x, reducing the fast count to 5/8. KernelBench is a local conversion rather than the official harness verbatim. Speedups are noisy because four concurrent subprocess graders measure CUDA wall-clock; correctness was bit-stable across the three repetitions. The eval uses 12 Arena, 8 Fresh, 12 KernelBench-conversion, 16 MBPP, and 32 GSM8K items, not the full official general-benchmark splits."
 extra:
   model: "thinkingmachines/Inkling-2-Mini"
   arena_correct_items: "k02_rmsnorm_silu_mul, k03_residual_rmsnorm, k07_qk_norm_scale, k09_fused_l2_normalize_cosine, k10_fused_logsumexp_ce"
