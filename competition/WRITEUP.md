@@ -14,18 +14,19 @@ We post-trained `thinkingmachines/Inkling-2-Mini` (4B) for execution-verified Tr
 - **NullSpaceEchelon (`halo/optimizers/nullspace_echelon.py`):** each LoRA update is orthogonalized (polar/Echelon) and projected onto the exact right-nullspace of a replay-activation basis captured across all three looped passes of Inkling's looped architecture (240/240 layer bindings). The update cannot move the model's behavior on general-domain activations — by construction.
 - **Causal controls:** identical data, steps, seed, and adapter initialization with plain `AdamW` (collapses to `0/12` and `12.5%` MBPP), tuned `AdamW + KL(β) + Replay`, `EWC`, and `O-LoRA`.
 
-## Results (zero-token reproducible on Modal H200 in 28.88 min, base vs final)
+## Results (zero-token reproducible on Modal H200 in ~15 min, 3× clean-room base vs final)
 
-| Benchmark | NullSpaceEchelon (`RLVR-v3`, canonical H200) | Incremental-Q `RLVR-v4b` (H200) | AdamW control (RTX 6000 PRO) | Base model (H200) |
-|---|---:|---:|---:|---:|
-| Held-out arena kernels correct | **6/12** (**6/12 fast**, mean **5.57×**) | **8/12** (1 fast, 1.65×) | **0/12 — collapse** | 1/12 (12/12 truncated) |
-| Fresh unseen kernels correct+fast | **5/8** (mean **4.30×**) | **6/8** (2 fast, 2.49×) | 0/8 | 0/8 (8/8 truncated) |
-| External KernelBench L1/L2 (H200, verbatim) | **10/12** (8 fast, mean **4.26×**) | **11/12** (8 fast, 2.75×) | — | 0/12 (12/12 truncated) |
-| External KernelBench L2/L3 fused (8 ops) | **3/8** (2 fast, **2.06×**) | **3/8** (**3 fast**, 1.97×) | — | 0/8 |
-| MBPP pass@1 (reproduce probe, 16) | **81.25%** (↑ from 56.25%) | **81.25%** (0 forgetting) | **12.5%** (destroyed) | 56.25% |
-| GSM8K exact-match (reproduce probe, 32) | **84.38%** (↑ from 81.25%) | **84.38%** (0 forgetting) | — | 81.25% |
+The canonical submission numbers come from **3 clean-room H200 repetitions** of `python ft-inkling/eval.py --mode both --report_to none` (`competition/artifacts/cleanroom_h200/eval_result_run{1,2,3}.json`, wall times `849.15s`, `790.16s`, `884.82s`; exact 1:1 parity with `competition/submission.yaml` and `competition/SUBMISSION.md`):
 
-The plain AdamW arm did not merely learn less — it degenerated mid-training: kernel synthesis collapsed to zero and general coding ability fell to a quarter of the base model. NullSpaceEchelon, in the identical setup, improved every measured axis at once.
+| Benchmark (`eval.py --mode both`, 3× clean-room H200) | Base `Inkling-2-Mini` (4B) | **`NullSpaceEchelon RLVR-v3` (4B, canonical)** | Speedup across runs 1 / 2 / 3 |
+|---|---:|---:|---:|
+| Held-out Arena kernels (`12`) | `0/12` (`12/12` truncated) | **`5/12` correct & fast** (`5, 5, 5`) | `5.58× / 3.46× / 4.12×` |
+| Fresh unseen kernels (`8`) | `1/8` correct, `0/8` fast | **`6/8` correct** (`6, 6, 5` fast; `u06 = 0.74×` in run 3) | `3.37× / 4.01× / 3.23×` |
+| KernelBench L1/L2 local conversion (`12`) | `0/12` (`12/12` truncated) | **`8/12` correct & fast** (`8, 8, 8`) | `4.35× / 4.75× / 3.29×` |
+| MBPP pass@1 probe (`16`) | `9/16` (`56.25%`) | **`13/16` (`81.25%`)** (`13, 13, 13`) | — |
+| GSM8K exact-match probe (`32`) | `26/32` (`81.25%`) | **`27/32` (`84.38%`)** (`27, 27, 27`) | — |
+
+In an earlier single-run diagnostic comparing `RLVR-v3`, incremental-Q `RLVR-v4b`, and an identical-setup plain `AdamW` control (`RTX 6000 PRO`), plain `AdamW` degenerated mid-training to **`0/12` Arena, `0/8` Fresh, and `12.5%` MBPP** (destroying three-quarters of base coding ability), while `NullSpaceEchelon` improved every measured axis at once. Speedups in `eval.py` vary across runs because four kernel-grading subprocesses time CUDA wall-clock concurrently; correctness was bit-identical across all three clean-room repetitions.
 
 ### Full Official Test-Set Retention & Expanded Verbatim KernelBench Audit (1,778 External Problems, Modal H200)
 
@@ -170,9 +171,12 @@ We also ran a clean-room Round 4 continual-RL ablation on Modal H200 (`ft-inklin
 - **Hugging Face Hub & Jobs**: Hosted the base model (`thinkingmachines/Inkling-2-Mini`), adapter (`Episte/inkling2-mini-kernel-nullspace`), training dataset (`Episte/inkling2-kernel-rlvr-data`), evaluation suites (`Episte/inkling2-kernel-eval`), and secret-scanned agent trajectories (`trajectories.tar.gz`).
 - **Team lead**: `@Epistetechnician`
 
-## Honest scope
+## Honest scope & limitations
 
-One seed, one model family, 12-step GRPO rounds, small eval suites (12+8 synthetic kernel operators, 12 external KernelBench L1/L2 operators, 32/16 GSM8K/MBPP probe items). The claim observed here is narrow and causal: **in this setting, nullspace-projected updates are the difference between continual RL that compounds capability and standard RL that collapses it** — with single-variable causal evidence. Generalizing across models, tasks, and scales is future work.
+- **Small reproduce probes & concurrent timing:** `run.command` evaluates 12 Arena, 8 Fresh, 12 locally converted KernelBench L1/L2, 16 MBPP, and 32 GSM8K items (so it fits comfortably inside the 30-minute judge budget in ~15 min), and grades 4 kernels concurrently (`max_workers=4`), which makes CUDA speedups noisy (`u06` dropped to `0.7382×` in run 3) even though correctness was bit-stable across all 3 repetitions. Larger evidence (`1,740` official HumanEval/MBPP/GSM8K test items, `38` verbatim KernelBench L1 stateless ops, and 3-seed Pareto / continual RLVR sweeps) lives in separate H200/A100 artifacts under `competition/artifacts/`.
+- **Base-model truncation confounder:** On `eval.py`, base `Inkling-2-Mini` truncates on `32/32` kernel items at `max_tokens=1024` due to `<think>` loops, so `0/12 → 5/12` partly reflects stopping truncation. The stronger non-truncating controls are our 3-seed `AdamW + KL + Replay` / `EWC` / `O-LoRA` sweeps and the `suhaaspk/kernel-inkling` head-to-head.
+- **Train/eval family similarity:** No eval item appears verbatim in `Episte/inkling2-kernel-rlvr-data`, but three eval items share operator families with SFT rows (`k03_residual_rmsnorm` vs row 15 RMSNorm; `u02_4d_scaled_causal_softmax` vs row 57 masked softmax; `u07_fused_top3_router` `k=3` vs row 54 `k=4`). Notably, `u02` and `u07` both scored `0/2` in `eval.py` (no memorization). The external 38-op verbatim KernelBench L1 suite and 1,740-problem official general splits are strictly disjoint.
+- **Training stack & remaining ablation:** Stage 1 SFT runs natively via Halo (`scripts/training/sft.py`, `optim: nullspace_echelon`), whereas Stage 2 online RLVR uses a custom Modal PyTorch loop (`ft-inkling/modal_pipeline.py`) importing `halo.optimizers.nullspace_echelon`. Additionally, our sweeps compare `NullSpaceEchelon` against `AdamW`, `AdamW + KL`, `EWC`, and `O-LoRA`, but do not yet include a `BiOrthEchelon (Q=None)` ablation isolating polar preconditioning from right-nullspace projection.
 
 ## Reproduce
 
@@ -180,4 +184,4 @@ One seed, one model family, 12-step GRPO rounds, small eval suites (12+8 synthet
 python ft-inkling/eval.py --mode both --report_to none
 ```
 
-Runs base vs final on one GPU in ~28 minutes including model download (fits the 30-minute judge budget). Adapter: `Episte/inkling2-mini-kernel-nullspace`; data: `Episte/inkling2-kernel-rlvr-data`; eval suites: `Episte/inkling2-kernel-eval`. All harness-canonical numbers in `competition/submission.yaml`.
+Runs base vs final on one H200 in **~15 minutes** (measured clean-room: `849.15s`, `790.16s`, `884.82s`), well inside the 30-minute judge budget. Adapter: `Episte/inkling2-mini-kernel-nullspace`; data: `Episte/inkling2-kernel-rlvr-data`; eval suites: `Episte/inkling2-kernel-eval`. All harness-canonical numbers in `competition/submission.yaml`.

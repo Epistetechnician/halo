@@ -34,7 +34,7 @@ Halo, `thinkingmachines/Inkling-2-Mini`, and the public evaluation benchmarks li
 
 ## What it does not cover
 
-The trained model still fails **7/12** Arena items, **2/8** Fresh items, and **4/12** local KernelBench-conversion items. In run3, Fresh item `u06` was correct but slower than reference at **0.7382x**. The KernelBench suite is a local conversion of selected L1/L2 tasks, not the official harness verbatim. The general checks are probes of **16** MBPP and **32** GSM8K items, not full official splits. Speedups vary across repetitions because four concurrent grading subprocesses measure CUDA wall-clock; correctness did not change across repetitions.
+The trained model still fails **7/12** Arena items, **2/8** Fresh items, and **4/12** local KernelBench-conversion items. In run3, Fresh item `u06` was correct but slower than reference at **0.7382x**. The KernelBench suite is a local conversion of selected L1/L2 tasks, not the official harness verbatim. The general checks are probes of **16** MBPP and **32** GSM8K items, not full official splits. Speedups vary across repetitions because four concurrent grading subprocesses measure CUDA wall-clock; correctness did not change across repetitions. Base `Inkling-2-Mini` truncates at 1,024 tokens on the kernel probes due to thinking loops, and three eval items share operator families with SFT rows (`k03` vs RMSNorm, `u02` vs masked softmax, `u07` `k=3` vs `k=4` router; `u02` and `u07` both scored `0/2`).
 
 ## Acknowledgment
 
